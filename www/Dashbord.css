@@ -870,11 +870,16 @@ main {
 
 @media screen and (max-width: 768px) {
     .container {
-        padding: 0.5rem;
+        padding: 0.5rem calc(0.5rem + env(safe-area-inset-right)) calc(1.25rem + env(safe-area-inset-bottom)) calc(0.5rem + env(safe-area-inset-left));
         gap: 1rem;
     }
     .main-header .title-group h1 {
-        font-size: 1.5rem;
+        font-size: 1.45rem;
+        flex-wrap: wrap;
+    }
+    .main-header .actions-group {
+        width: 100%;
+        flex-wrap: wrap;
     }
     .bento-grid {
         grid-template-columns: 1fr;
@@ -882,10 +887,30 @@ main {
     .col-span-12, .col-span-8, .col-span-7, .col-span-6, .col-span-5, .col-span-4, .col-span-3 {
         grid-column: span 1;
     }
+    .bento-card {
+        overflow-x: auto;
+    }
     .cluster-table th:nth-child(2),
     .cluster-table td:nth-child(2),
     .cluster-table th:nth-child(3),
     .cluster-table td:nth-child(3) {
         display: none;
+    }
+}
+
+@media screen and (max-width: 440px) {
+    .donut-stats-grid {
+        grid-template-columns: 1fr;
+    }
+    .btn {
+        padding: 0.6rem 0.9rem;
+        min-height: 42px;
+    }
+}
+
+@media (hover: none), (pointer: coarse) {
+    aside .sidebar a,
+    .btn {
+        min-height: 44px;
     }
 }

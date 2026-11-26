@@ -2525,3 +2525,62 @@ html, body {
     border-top: 1px solid var(--border);
     margin: 14px 0;
 }
+
+/* ======================================================================
+   ALL-DEVICE HARDENING (Phones, Foldables, Tablets, Notches & Touch)
+   ====================================================================== */
+@media (max-width: 768px) {
+    .app-layout {
+        height: 100vh;
+        height: 100dvh;
+    }
+
+    .composer-fixed-footer {
+        padding: 10px 12px max(12px, env(safe-area-inset-bottom)) 12px;
+    }
+
+    .composer-input-card textarea {
+        font-size: 16px;
+    }
+
+    .chatgpt-plus-menu {
+        width: min(280px, calc(100vw - 24px));
+        left: 6px;
+    }
+
+    .ls-tabs-bar {
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
+    }
+
+    .ls-tabs-bar::-webkit-scrollbar {
+        display: none;
+    }
+
+    .ls-tab-btn {
+        white-space: nowrap;
+        flex-shrink: 0;
+    }
+}
+
+@media (max-width: 540px) {
+    .live-server-dialog {
+        width: 100vw;
+        height: 100dvh;
+        max-width: none;
+        border-radius: 0;
+    }
+
+    .ls-status-pill {
+        display: none;
+    }
+}
+
+@media (hover: none), (pointer: coarse) {
+    .composer-tool-btn,
+    .composer-send-btn,
+    .plus-menu-item {
+        min-height: 40px;
+    }
+}

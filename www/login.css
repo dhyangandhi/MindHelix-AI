@@ -1112,3 +1112,88 @@ body.light-theme .pwd-match-badge.mismatch {
         transition-duration: 0.01ms !important;
     }
 }
+
+/* ============================================================================
+   ALL-DEVICE COMPATIBILITY MATRIX (Phones, Foldables, Tablets, Touch)
+   ============================================================================ */
+body {
+    min-height: 100vh;
+    min-height: 100dvh;
+    padding-top: env(safe-area-inset-top);
+    padding-bottom: env(safe-area-inset-bottom);
+}
+
+.showcase-item {
+    min-width: 0;
+}
+
+.showcase-item > div:last-child {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.google-modal-overlay {
+    padding: max(16px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(16px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+}
+
+.google-modal-card {
+    max-height: 90dvh;
+    overflow-y: auto;
+}
+
+/* Small Phones & Foldables (<= 420px) */
+@media (max-width: 420px) {
+    .auth-topbar {
+        width: calc(100% - 16px - env(safe-area-inset-left) - env(safe-area-inset-right));
+        margin-top: 10px;
+    }
+
+    .brand-version {
+        display: none;
+    }
+
+    .auth-card {
+        padding: 22px 16px;
+        border-radius: 18px;
+    }
+
+    .auth-card-header h1 {
+        font-size: 1.5rem;
+    }
+
+    .remember-forget {
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+}
+
+/* Short Landscape Viewports */
+@media (max-height: 600px) and (orientation: landscape) {
+    .auth-main {
+        padding-top: 16px;
+        padding-bottom: 24px;
+        align-items: flex-start;
+    }
+}
+
+/* Touch Devices */
+@media (hover: none), (pointer: coarse) {
+    .cursor-glow {
+        display: none !important;
+    }
+
+    .btn:hover,
+    .btn-login-primary:hover:not(:disabled),
+    .btn-google-oauth:hover:not(:disabled) {
+        transform: none;
+    }
+
+    .btn,
+    .theme-toggle-btn,
+    .btn-login-primary,
+    .btn-google-oauth,
+    .password-toggle-btn {
+        min-height: 44px;
+    }
+}
+

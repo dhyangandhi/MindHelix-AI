@@ -513,13 +513,77 @@ body {
 @media (max-width: 900px) {
     .contact-container {
         grid-template-columns: 1fr;
+        gap: 24px;
     }
-    
+
     .nav-links {
         display: none;
     }
-    
+
     .contact-card {
         padding: 28px;
+    }
+
+    .contact-wrapper {
+        padding: 36px 5%;
+    }
+}
+
+@media (max-width: 600px) {
+    .navbar {
+        padding: 14px 4%;
+        padding-top: max(14px, env(safe-area-inset-top));
+        gap: 10px;
+    }
+
+    .brand-text {
+        font-size: 18px;
+    }
+
+    .nav-actions {
+        gap: 8px;
+    }
+
+    .nav-actions .btn {
+        padding: 8px 12px;
+        font-size: 13px;
+    }
+
+    .contact-wrapper {
+        padding: 24px 14px 40px;
+    }
+
+    .contact-card {
+        padding: 22px 18px;
+        border-radius: 18px;
+    }
+
+    .card-title {
+        font-size: 26px;
+    }
+
+    .form-input {
+        font-size: 16px;
+    }
+
+    .info-card {
+        padding: 18px;
+    }
+
+    .footer {
+        padding: 20px 5% calc(20px + env(safe-area-inset-bottom));
+    }
+
+    .footer-container {
+        flex-direction: column;
+        text-align: center;
+        gap: 12px;
+    }
+}
+
+@media (hover: none), (pointer: coarse) {
+    .btn,
+    .btn-submit {
+        min-height: 44px;
     }
 }
