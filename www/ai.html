@@ -4,370 +4,401 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover">
-    <title>MindHelix AI</title>
+    <title>MindHelix AI — Next-Gen Neural Platform</title>
+    <meta name="description" content="MindHelix AI - Premium AI Platform with multi-model cascade, live sandbox, and neural assistant.">
     <!-- Google Fonts & FontAwesome -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap"
-        rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="shadcn.css">
     <link rel="stylesheet" href="ai.css">
     <link rel="stylesheet" href="responsive.css">
     <script src="responsive.js" defer></script>
-    <style>
-        /* Precision Center Alignment for AI Model Selector Bar */
-        @media (min-width: 769px) {
-            .navbar {
-                position: relative !important;
-                display: flex !important;
-                align-items: center !important;
-                justify-content: space-between !important;
-            }
-            .navbar .brand-section {
-                position: relative !important;
-                z-index: 2 !important;
-            }
-            .navbar .navbar-ai-bar,
-            #advancedAiBar {
-                position: absolute !important;
-                left: 50% !important;
-                top: 50% !important;
-                transform: translate(-50%, -50%) !important;
-                margin: 0 !important;
-                z-index: 10 !important;
-                display: flex !important;
-                align-items: center !important;
-                justify-content: center !important;
-            }
-            .navbar .nav-actions {
-                position: relative !important;
-                margin-left: auto !important;
-                z-index: 2 !important;
-            }
-        }
-    </style>
 </head>
 
 <body>
-
-    <div class="app-layout">
-        <!-- SESSIONS SIDEBAR -->
+    <canvas id="neuralCanvas" style="display:none;"></canvas>
+    <div class="app-layout" id="appLayout">
+        <!-- SIDEBAR -->
         <aside class="sidebar" id="sidebar">
-            <div class="sidebar-header">
-                <button class="new-chat-btn" onclick="createNewSession()" title="Start New Chat Session">
-                    <i class="fa-solid fa-plus"></i> New Chat
-                </button>
-                <button class="close-sidebar-btn" onclick="toggleSidebar()" id="closeSidebarBtn" title="Close Sidebar">
-                    <i class="fa-solid fa-xmark"></i>
+            <!-- Brand Header -->
+            <div class="sidebar-brand-row">
+                <a href="/dashboard" class="brand-identity">
+                    <div class="brand-emblem-wrap">
+                        <img src="1logo.svg" alt="MindHelix AI Logo" onerror="this.src='logo.svg'" class="brand-logo-img">
+                    </div>
+                    <div class="brand-title-wrap">
+                        <span class="brand-name">Mind<span class="brand-accent">Helix</span> AI</span>
+                        <span class="brand-tier-badge" style="display:none;">Enterprise Edition</span>
+                    </div>
+                </a>
+                <button class="sidebar-collapse-btn" onclick="toggleSidebar()" id="sidebarCollapseBtn" title="Collapse Sidebar">
+                    <i class="fa-solid fa-chevron-left"></i>
                 </button>
             </div>
-            <div class="sessions-list" id="sessionsList">
-                <!-- Sessions list rendered dynamically -->
+
+            <!-- New Chat Button -->
+            <div class="new-chat-wrapper">
+                <button class="new-chat-action-btn" onclick="createNewSession()" title="Start New Conversation">
+                    <div class="btn-left">
+                        <i class="fa-solid fa-plus"></i>
+                        <span>New Chat</span>
+                    </div>
+                    <kbd class="shortcut-key">⌘N</kbd>
+                </button>
+            </div>
+
+            <!-- Search Conversations -->
+            <div class="sidebar-search-wrap">
+                <div class="sidebar-search-box">
+                    <i class="fa-solid fa-magnifying-glass search-icon"></i>
+                    <input type="text" id="sidebarSearchInput" placeholder="Search conversations..." oninput="handleSearchSessions(this.value)">
+                    <button class="search-clear-btn" id="searchClearBtn" onclick="clearSearchSessions()" style="display:none;" title="Clear search">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Quick Navigation Items -->
+            <div class="sidebar-quick-nav">
+                <a href="/dashboard" class="quick-nav-link" title="Cluster Telemetry & Dashboard">
+                    <i class="fa-solid fa-gauge-high"></i>
+                    <span>Dashboard</span>
+                </a>
+                <a href="/firewall" class="quick-nav-link" title="4-Layer WAF Security Center">
+                    <i class="fa-solid fa-shield-halved"></i>
+                    <span>Firewall WAF</span>
+                    <span class="nav-pill-waf" style="display:none;">Active</span>
+                </a>
+                <button class="quick-nav-link" onclick="openLiveServerModal()" title="Live Code Sandbox & noVNC">
+                    <i class="fa-solid fa-terminal"></i>
+                    <span>Live Sandbox</span>
+                </button>
+            </div>
+
+            <!-- Chat History Grouped Container -->
+            <div class="sessions-scroll-area" id="sessionsList">
+                <!-- Grouped by Pinned, Today, Yesterday, Previous Days -->
+            </div>
+
+            <!-- Sidebar User Profile Footer -->
+            <div class="sidebar-footer">
+                <div class="user-profile-card" onclick="toggleUserMenu(event)" id="userProfileCard" title="Account Settings">
+                    <div class="user-avatar-wrap">
+                        <img src="profile-1.jpg" alt="User Profile" onerror="this.src='1logo.svg'" class="user-avatar-img">
+                        <span class="user-status-online"></span>
+                    </div>
+                    <div class="user-details">
+                        <span class="user-name" id="sidebarUserName">Admin</span>
+                        <span class="user-plan-badge">Pro Access</span>
+                    </div>
+                    <button class="user-menu-trigger" type="button">
+                        <i class="fa-solid fa-ellipsis"></i>
+                    </button>
+                </div>
+
+                <!-- Popover Menu -->
+                <div class="user-popup-menu" id="userPopupMenu" style="display:none;">
+                    <a href="/dashboard" class="popup-menu-item">
+                        <i class="fa-solid fa-gauge"></i> <span>Dashboard & Metrics</span>
+                    </a>
+                    <a href="/firewall" class="popup-menu-item">
+                        <i class="fa-solid fa-shield-halved"></i> <span>Firewall Status</span>
+                    </a>
+                    <button class="popup-menu-item" type="button" onclick="exportChatMarkdown(); closeUserMenu();">
+                        <i class="fa-solid fa-arrow-up-from-bracket"></i> <span>Export Chat (.md)</span>
+                    </button>
+                    <button class="popup-menu-item" onclick="clearAllChatSessions()">
+                        <i class="fa-solid fa-trash-can"></i> <span>Clear All History</span>
+                    </button>
+                    <div class="popup-menu-divider"></div>
+                    <button class="popup-menu-item danger" onclick="handleAuthNavClick()">
+                        <i class="fa-solid fa-right-from-bracket"></i> <span>Sign Out</span>
+                    </button>
+                </div>
             </div>
         </aside>
 
-        <!-- OVERLAY FOR MOBILE SIDEBAR -->
+        <!-- Sidebar Mobile Drawer Overlay -->
         <div class="sidebar-overlay" id="sidebarOverlay" onclick="toggleSidebar()"></div>
 
-        <!-- MAIN WRAPPER -->
-        <div class="main-wrapper">
-            <!-- NAVBAR -->
-            <nav class="navbar">
-                <div class="brand-section">
-                    <button class="toggle-sidebar-btn" onclick="toggleSidebar()" title="Toggle Chat History Sidebar">
+        <!-- Main Workspace -->
+        <main class="main-wrapper">
+            <!-- Top Navigation Bar -->
+            <header class="top-navbar">
+                <div class="nav-left-cluster">
+                    <button class="sidebar-toggle-btn" onclick="toggleSidebar()" title="Toggle Sidebar">
                         <i class="fa-solid fa-bars-staggered"></i>
                     </button>
-                    <div class="brand-logo">
-                        <img src="logo.svg" alt="OpenRouter Logo">
+                    <div class="navbar-brand-mobile">
+                        <img src="1logo.svg" alt="MindHelix AI" onerror="this.src='logo.svg'" class="navbar-logo-img">
+                        <span class="navbar-brand-name">Mind<span style="color:var(--primary-red);">Helix</span></span>
                     </div>
-                    <div class="brand-info">
-                        <h1>MindHelix AI</h1>
-                        <div class="badge">
-                            <span class="badge-dot"></span>
-                            OpenRouter Online
+                    <div class="connection-status-pill" title="MindHelix Neural Gateway">
+                        <span class="pulse-indicator-dot"></span>
+                        <span class="status-label">Online</span>
+                        <span class="status-latency-pill" id="navLatencyBadge" style="display:none;">184ms</span>
+                    </div>
+                </div>
+
+                <!-- AI Model Selector Dropdown -->
+                <div class="nav-center-cluster">
+                    <div class="model-dropdown-wrapper" id="modelDropdownWrapper">
+                        <button class="model-selector-btn" id="modelSelectorBtn" onclick="toggleModelDropdown(event)" title="Switch AI Neural Model">
+                            <span class="model-icon-badge" id="activeModelIcon">⚡</span>
+                            <div class="model-label-block">
+                                <span class="model-caption" style="display:none;">NEURAL MODEL</span>
+                                <span class="model-display-name" id="activeModelTitle">Nemotron 3.5 Super VL</span>
+                            </div>
+                            <i class="fa-solid fa-chevron-down model-chevron" id="modelChevron"></i>
+                        </button>
+
+                        <div class="model-dropdown-menu" id="modelDropdownMenu" style="display: none;">
+                            <div class="model-menu-header">Select Intelligence Engine</div>
+                            <div class="model-menu-item active" data-model="nvidia/nemotron-3.5-super-vl:free" onclick="selectModelOption('nvidia/nemotron-3.5-super-vl:free', '⚡', 'Nemotron 3.5 Super VL', 'Ultra-fast multimodal & reasoning')">
+                                <span class="model-menu-icon">⚡</span>
+                                <div class="model-menu-info">
+                                    <div class="model-menu-name">Nemotron 3.5 Super VL <span class="badge-free">Free</span></div>
+                                    <div class="model-menu-desc">NVIDIA flagship multimodal reasoning</div>
+                                </div>
+                                <i class="fa-solid fa-check check-indicator"></i>
+                            </div>
+                            <div class="model-menu-item" data-model="deepseek/deepseek-r1:free" onclick="selectModelOption('deepseek/deepseek-r1:free', '🧠', 'DeepSeek R1 Reasoning', 'Chain-of-thought mathematical & logic solver')">
+                                <span class="model-menu-icon">🧠</span>
+                                <div class="model-menu-info">
+                                    <div class="model-menu-name">DeepSeek R1 Reasoning <span class="badge-free">Free</span></div>
+                                    <div class="model-menu-desc">Deep chain-of-thought logic engine</div>
+                                </div>
+                                <i class="fa-solid fa-check check-indicator"></i>
+                            </div>
+                            <div class="model-menu-item" data-model="meta-llama/llama-3.3-70b-instruct:free" onclick="selectModelOption('meta-llama/llama-3.3-70b-instruct:free', '🦙', 'Meta Llama 3.3 70B', '70-billion parameter general purpose engine')">
+                                <span class="model-menu-icon">🦙</span>
+                                <div class="model-menu-info">
+                                    <div class="model-menu-name">Meta Llama 3.3 70B <span class="badge-free">Free</span></div>
+                                    <div class="model-menu-desc">High-capacity versatile intelligence</div>
+                                </div>
+                                <i class="fa-solid fa-check check-indicator"></i>
+                            </div>
+                            <div class="model-menu-item" data-model="qwen/qwen-2.5-coder-32b-instruct:free" onclick="selectModelOption('qwen/qwen-2.5-coder-32b-instruct:free', '💻', 'Qwen 2.5 Coder 32B', 'Expert syntax & architectural code synthesis')">
+                                <span class="model-menu-icon">💻</span>
+                                <div class="model-menu-info">
+                                    <div class="model-menu-name">Qwen 2.5 Coder 32B <span class="badge-free">Free</span></div>
+                                    <div class="model-menu-desc">Specialized coding & system design</div>
+                                </div>
+                                <i class="fa-solid fa-check check-indicator"></i>
+                            </div>
+                            <div class="model-menu-item" data-model="mistralai/mistral-nemo:free" onclick="selectModelOption('mistralai/mistral-nemo:free', '💎', 'Mistral Nemo 12B', 'Fast, articulate European multilingual intelligence')">
+                                <span class="model-menu-icon">💎</span>
+                                <div class="model-menu-info">
+                                    <div class="model-menu-name">Mistral Nemo 12B <span class="badge-free">Free</span></div>
+                                    <div class="model-menu-desc">Low-latency articulate response engine</div>
+                                </div>
+                                <i class="fa-solid fa-check check-indicator"></i>
+                            </div>
                         </div>
                     </div>
+
+                    <!-- Hidden controls to preserve full API parity -->
+                    <select class="opt-select" id="aiModelSelect" onchange="handleModelChange()" style="display:none;">
+                        <option value="nvidia/nemotron-3.5-super-vl:free">Nemotron 3.5 Super VL</option>
+                        <option value="deepseek/deepseek-r1:free">DeepSeek R1</option>
+                        <option value="meta-llama/llama-3.3-70b-instruct:free">Llama 3.3 70B</option>
+                        <option value="qwen/qwen-2.5-coder-32b-instruct:free">Qwen 2.5 Coder 32B</option>
+                        <option value="mistralai/mistral-nemo:free">Mistral Nemo 12B</option>
+                    </select>
+                    <select class="opt-select" id="aiPersonaSelect" style="display:none;">
+                        <option value="architect" selected>Architect</option>
+                        <option value="security">Security</option>
+                        <option value="datascience">Data Science</option>
+                        <option value="general">General</option>
+                    </select>
+                    <select class="opt-select" id="aiCreativitySelect" style="display:none;">
+                        <option value="0.7" selected>Balanced (0.7)</option>
+                    </select>
                 </div>
 
-                <!-- CENTER NAVBAR OPTIONS BAR -->
-                <div class="navbar-ai-bar" id="advancedAiBar">
-                    <div class="opt-group">
-                        <span class="opt-label" title="AI Model"><i class="fa-solid fa-brain"></i> <span class="label-txt">MODEL:</span></span>
-                        <select class="opt-select" id="aiModelSelect" onchange="handleModelChange()">
-                            <option value="nvidia/nemotron-3.5-super-vl:free">⚡ Nemotron 3.5 Super VL (Free)</option>
-                            <option value="deepseek/deepseek-r1:free">🧠 DeepSeek R1 Reasoning (Free)</option>
-                            <option value="meta-llama/llama-3.3-70b-instruct:free">🦙 Meta Llama 3.3 70B (Free)</option>
-                            <option value="qwen/qwen-2.5-coder-32b-instruct:free">💻 Qwen 2.5 Coder 32B (Free)</option>
-                            <option value="mistralai/mistral-nemo:free">💎 Mistral Nemo 12B (Free)</option>
-                        </select>
-                    </div>
-                </div>
-
-                <div class="nav-actions">
-                    <!-- TRIAL COUNTDOWN BADGE -->
-                    <div id="trialCountdownBadge" class="trial-countdown-badge" style="display: none;">
+                <!-- Nav Right Actions -->
+                <div class="nav-right-cluster">
+                    <!-- Unused navbar actions removed for clean UI -->
+                    <div id="trialCountdownBadge" class="trial-pill" style="display:none;">
                         <i class="fa-solid fa-clock"></i>
-                        <span>Free session: <strong id="countdownTimerText">02:00 remaining</strong></span>
+                        <span id="countdownTimerText">02:00</span>
                     </div>
 
-                    <!-- TRY AI ASSISTANT NOW BUTTON (for unauthenticated before starting) -->
-                    <button id="startTrialBtn" class="trial-start-btn" onclick="startTrialNow()" style="display: none;"
-                        title="Start 2-Minute Free Preview">
-                        <i class="fa-solid fa-robot"></i> Try AI Assistant (2 Min Free)
+                    <button class="nav-icon-action-btn" style="display:none;" onclick="openLiveServerModal()" title="Live Sandbox Workbench">
+                        <i class="fa-solid fa-terminal"></i>
+                        <span class="btn-caption">Live Sandbox</span>
                     </button>
 
-                    <button class="nav-btn clear-btn" onclick="clearChat()" title="Clear Current Chat">
+                    <button class="nav-icon-action-btn" onclick="clearChat()" title="Clear Current Conversation">
                         <i class="fa-solid fa-trash-can"></i>
-                        <span class="btn-text">Clear Chat</span>
+                        <span class="btn-caption">Clear Chat</span>
                     </button>
-                    <button class="nav-btn logout-btn" id="authNavBtn" onclick="handleAuthNavClick()" title="Sign Out">
+
+                    <button class="nav-icon-action-btn danger" id="authNavBtn" onclick="handleAuthNavClick()" title="Sign Out">
                         <i class="fa-solid fa-right-from-bracket"></i>
-                        <span id="authNavBtnText">Sign Out</span>
+                        <span class="btn-caption" id="authNavBtnText">Sign Out</span>
                     </button>
                 </div>
-                <!-- CENTER NAVBAR MINIMIZE TAB -->
-                <button type="button" class="navbar-minimize-tab" id="navbarMinimizeBtn" onclick="toggleNavbarMinimize()" title="Minimize Navigation Header" aria-label="Minimize Navigation Header">
-                    <i class="fa-solid fa-caret-up" id="navbarMinimizeIcon"></i>
-                </button>
-            </nav>
+            </header>
 
-            <!-- TRIAL TIMELIMIT STATUS BAR -->
-            <div id="trialStatusBar" class="trial-status-bar" style="display: none;">
-                <div class="trial-status-container">
-                    <div class="trial-status-info">
-                        <span class="trial-status-dot"></span>
-                        <span class="trial-status-title">
-                            <i class="fa-solid fa-stopwatch"></i> Free Preview Limit:
-                        </span>
-                        <span class="trial-status-time" id="trialStatusTimeText">2m 00s remaining</span>
-                    </div>
-
-                    <div class="trial-progress-section">
-                        <div class="trial-progress-track" title="Time Limit Progress">
-                            <div id="trialProgressBar" class="trial-progress-fill" style="width: 100%;"></div>
+            <!-- Chat Scroll Viewport -->
+            <div class="chat-viewport-container" id="chatViewportContainer">
+                <div class="chat-content-wrap" id="chatBox">
+                    <!-- Dynamic Welcome Screen -->
+                    <div class="welcome-screen" id="emptyState">
+                        <div class="welcome-hero-block">
+                            <div class="welcome-emblem-halo">
+                                <div class="halo-ring ring-1"></div>
+                                <div class="halo-ring ring-2"></div>
+                                <img src="1logo.svg" alt="MindHelix AI Logo" onerror="this.src='logo.svg'" class="welcome-emblem-image">
+                            </div>
+                            <h1 class="welcome-title">How can I help you today?</h1>
+                            <p class="welcome-subtitle">Your ideas. Your intelligence. Your possibilities.</p>
                         </div>
-                        <span class="trial-progress-percent" id="trialProgressPercent">100%</span>
-                    </div>
 
-                    <div class="trial-status-action">
-                        <button class="trial-status-login-btn" onclick="showLoginModal()" title="Log in to unlock unlimited messaging">
-                            <i class="fa-solid fa-bolt"></i> Log In to Unlock Unlimited
-                        </button>
-                    </div>
-                </div>
-                <div class="trial-status-glow-line" id="trialGlowLine"></div>
-            </div>
+                        <!-- 4 Interactive Suggestion Cards -->
+                        <div class="suggestion-cards-grid">
+                            <div class="suggestion-card" onclick="useSuggestionCard('image')">
+                                <div class="suggestion-card-header">
+                                    <div class="suggestion-icon-badge purple">
+                                        <i class="fa-solid fa-wand-magic-sparkles"></i>
+                                    </div>
+                                    <span class="suggestion-tag">Visuals</span>
+                                </div>
+                                <h3 class="suggestion-card-title">Create stunning images</h3>
+                                <p class="suggestion-card-desc">Generate 8K photorealistic art, cinematic scenery & visual renders.</p>
+                                <span class="suggestion-arrow"><i class="fa-solid fa-arrow-right"></i></span>
+                            </div>
 
-            <!-- CHAT AREA -->
-            <div class="chat-container">
-                <div class="chat-box" id="chatBox">
-                    <!-- Empty state shown when no messages -->
-                    <div class="empty-state" id="emptyState">
-                        <div class="empty-icon">
-                            <img src="logo.svg" alt="OpenRouter Logo" style="width: 56px; height: 56px;">
-                        </div>
-                        <h2 class="empty-title">How can I help you today?</h2>
-                        <p class="empty-subtitle">Ask a question, code a solution, or draft content.</p>
+                            <div class="suggestion-card" onclick="useSuggestionCard('content')">
+                                <div class="suggestion-card-header">
+                                    <div class="suggestion-icon-badge red">
+                                        <i class="fa-solid fa-pen-nib"></i>
+                                    </div>
+                                    <span class="suggestion-tag">Writing</span>
+                                </div>
+                                <h3 class="suggestion-card-title">Generate professional content</h3>
+                                <p class="suggestion-card-desc">Draft technical documentation, executive pitches & insightful blogs.</p>
+                                <span class="suggestion-arrow"><i class="fa-solid fa-arrow-right"></i></span>
+                            </div>
 
-                        <div class="prompt-grid">
-                            <div class="prompt-card"
-                                onclick="usePrompt('Demonstrate data masking in SQL database for sensitive PII fields')">
-                                <i class="fa-solid fa-user-shield" style="color: #38bdf8; margin-right: 6px;"></i>
-                                <strong>Data Masking & Privacy</strong>
+                            <div class="suggestion-card" onclick="useSuggestionCard('code')">
+                                <div class="suggestion-card-header">
+                                    <div class="suggestion-icon-badge blue">
+                                        <i class="fa-solid fa-code"></i>
+                                    </div>
+                                    <span class="suggestion-tag">Development</span>
+                                </div>
+                                <h3 class="suggestion-card-title">Write and debug code</h3>
+                                <p class="suggestion-card-desc">Build full-stack components, fix architectural bugs & optimize queries.</p>
+                                <span class="suggestion-arrow"><i class="fa-solid fa-arrow-right"></i></span>
                             </div>
-                            <div class="prompt-card"
-                                onclick="usePrompt('Create a lightweight SQLite / Nano database schema and query script')">
-                                <i class="fa-solid fa-database" style="color: #a78bfa; margin-right: 6px;"></i>
-                                <strong>Nano Database SQL</strong>
-                            </div>
-                            <div class="prompt-card"
-                                onclick="usePrompt('Write a clean JavaScript async function to fetch API data')">
-                                <i class="fa-solid fa-code" style="color: #818cf8; margin-right: 6px;"></i>
-                                <strong>Write JS async fetch</strong>
-                            </div>
-                            <div class="prompt-card"
-                                onclick="usePrompt('Write a Python script to sort an array using quicksort')">
-                                <i class="fa-brands fa-python" style="color: #34d399; margin-right: 6px;"></i>
-                                <strong>Python Quicksort Code</strong>
-                            </div>
-                            <div class="prompt-card"
-                                onclick="useImagePrompt('Majestic Bengal tiger in lush mystical misty jungle, golden hour rim lighting, water droplets on fur, 8k photorealistic, national geographic award winner, sharp focus, 35mm lens, masterpiece')">
-                                <i class="fa-solid fa-wand-magic-sparkles" style="color: #a855f7; margin-right: 6px;"></i>
-                                <strong>8K Photorealistic Tiger</strong>
-                            </div>
-                            <div class="prompt-card"
-                                onclick="useVideoPrompt('Cinematic drone fly-through over turquoise ocean waves crashing onto golden sand at sunset, 4k 60fps')">
-                                <i class="fa-solid fa-film" style="color: #ec4899; margin-right: 6px;"></i>
-                                <strong>4K Ocean Drone Video</strong>
-                            </div>
-                            <div class="prompt-card"
-                                onclick="useVideoPrompt('Futuristic cyberpunk flying car speeding through neon skyscraper canyon in torrential rain, 4k 60fps')">
-                                <i class="fa-solid fa-video" style="color: #38bdf8; margin-right: 6px;"></i>
-                                <strong>Cyberpunk 4K Video</strong>
-                            </div>
-                            <div class="prompt-card"
-                                onclick="usePrompt('Create a styled HTML button with hover animation')">
-                                <i class="fa-brands fa-html5" style="color: #f472b6; margin-right: 6px;"></i>
-                                <strong>HTML Animated Button</strong>
+
+                            <div class="suggestion-card" onclick="useSuggestionCard('data')">
+                                <div class="suggestion-card-header">
+                                    <div class="suggestion-icon-badge amber">
+                                        <i class="fa-solid fa-chart-pie"></i>
+                                    </div>
+                                    <span class="suggestion-tag">Analysis</span>
+                                </div>
+                                <h3 class="suggestion-card-title">Analyze documents and data</h3>
+                                <p class="suggestion-card-desc">Query PostgreSQL schemas, parse complex datasets & extract key metrics.</p>
+                                <span class="suggestion-arrow"><i class="fa-solid fa-arrow-right"></i></span>
                             </div>
                         </div>
-                    </div>
-                </div>
-
-                <!-- INPUT BOX -->
-                <div class="input-container">
-                    <!-- STUDIO MODE SELECTOR -->
-                    <div class="studio-mode-selector">
-                        <button class="studio-tab-btn active" id="tabChatMode" onclick="setStudioMode('chat')"
-                            title="AI Conversational Assistant">
-                            <i class="fa-solid fa-comments"></i> <span>Chat</span>
-                        </button>
-                        <button class="studio-tab-btn" id="tabImageMode" onclick="setStudioMode('image')"
-                            title="AI Image Studio (8K Ultra Detail & Photorealism)">
-                            <i class="fa-solid fa-wand-magic-sparkles"></i> <span>Image Studio</span>
-                        </button>
-                        <button class="studio-tab-btn video-tab" id="tabVideoMode" onclick="setStudioMode('video')"
-                            title="AI Video Studio (4K 60FPS Cinematic Motion)">
-                            <i class="fa-solid fa-film"></i> <span>Video Studio</span>
-                        </button>
-                        <button class="studio-tab-btn liveserver-tab" id="tabLiveServer" onclick="openLiveServerModal()" title="Interactive Live Server & noVNC Sandbox">
-                            <i class="fa-solid fa-server"></i> <span>Live Server / noVNC</span>
-                        </button>
-                    </div>
-
-                    <!-- ADVANCED AI OPTIONS BAR (CHAT MODE) -->
-                    <!-- (Options bar hosted in navbar) -->
-                    <div style="display: none;">
-                        <div class="opt-group">
-                            <span class="opt-label"><i class="fa-solid fa-brain"></i> Model:</span>
-                            <select class="opt-select" id="aiModelSelectHidden" onchange="handleModelChange()">
-                                <option value="nvidia/nemotron-3.5-super-vl:free">⚡ Nemotron 3.5 Super VL (Free)</option>
-                                <option value="deepseek/deepseek-r1:free">🧠 DeepSeek R1 Reasoning (Free)</option>
-                                <option value="meta-llama/llama-3.3-70b-instruct:free">🦙 Meta Llama 3.3 70B (Free)</option>
-                                <option value="qwen/qwen-2.5-coder-32b-instruct:free">💻 Qwen 2.5 Coder 32B (Free)</option>
-                                <option value="mistralai/mistral-nemo:free">💎 Mistral Nemo 12B (Free)</option>
-                            </select>
-                        </div>
-                        <div class="opt-group">
-                            <span class="opt-label"><i class="fa-solid fa-user-gear"></i> Specialist:</span>
-                            <select class="opt-select" id="aiPersonaSelect" onchange="handlePersonaChange()">
-                                <option value="architect">🚀 Full-Stack Architect</option>
-                                <option value="security">🛡️ Cyber Security & WAF</option>
-                                <option value="datascience">📊 Data Science & Python</option>
-                                <option value="general">🤖 General Intelligence</option>
-                            </select>
-                        </div>
-                        <div class="opt-group">
-                            <span class="opt-label"><i class="fa-solid fa-sliders"></i> Creativity:</span>
-                            <select class="opt-select" id="aiCreativitySelect">
-                                <option value="0.2">🎯 Precise (0.2)</option>
-                                <option value="0.7" selected>⚖️ Balanced (0.7)</option>
-                                <option value="1.0">✨ Creative (1.0)</option>
-                            </select>
-                        </div>
-                        <button class="live-sandbox-quick-btn" onclick="openLiveServerModal()" title="Open Interactive Live Server & noVNC Sandbox">
-                            <i class="fa-solid fa-server"></i> <span class="btn-text">Live Sandbox</span>
-                        </button>
-                    </div>
-
-                    <!-- IMAGE OPTIONS BAR -->
-                    <div class="image-options-bar" id="imageOptionsBar">
-                        <div class="opt-group">
-                            <span class="opt-label"><i class="fa-solid fa-crop-simple"></i> Ratio:</span>
-                            <select class="opt-select" id="imgRatioSelect">
-                                <option value="1024x1024">1:1 Square (1024x1024)</option>
-                                <option value="1280x720">16:9 Landscape HD</option>
-                                <option value="1920x1080">16:9 Cinema Full HD</option>
-                                <option value="720x1280">9:16 Portrait Reel</option>
-                                <option value="1080x1920">9:16 Ultra Story</option>
-                            </select>
-                        </div>
-                        <div class="opt-group">
-                            <span class="opt-label"><i class="fa-solid fa-palette"></i> Style:</span>
-                            <select class="opt-select" id="imgStyleSelect">
-                                <option value="Photorealistic">Photorealistic 8K</option>
-                                <option value="Cinematic">Cinematic 35mm Movie</option>
-                                <option value="Cyberpunk">Cyberpunk Neon 2077</option>
-                                <option value="Anime">Anime Masterpiece</option>
-                                <option value="3D Render">3D Unreal Engine 5</option>
-                                <option value="Macro">Macro Microscopic Detail</option>
-                                <option value="Fantasy">Epic Fantasy Art</option>
-                                <option value="Digital Art">Digital Painting</option>
-                                <option value="none">Natural / Raw</option>
-                            </select>
-                        </div>
-                        <div class="opt-group">
-                            <span class="opt-label"><i class="fa-solid fa-gem"></i> Detail:</span>
-                            <select class="opt-select" id="imgQualitySelect">
-                                <option value="ultra">💎 8K Masterpiece Detail</option>
-                                <option value="hd">📸 4K Studio Fidelity</option>
-                                <option value="fast">⚡ Fast Preview</option>
-                            </select>
-                        </div>
-                        <button class="detail-boost-toggle active" id="detailBoostToggle" onclick="toggleDetailBooster()"
-                            title="Toggle 8K Detail Booster (Adds micro-textures, ray-tracing, and photographic lens specs)">
-                            <i class="fa-solid fa-sparkles"></i> <span>✨ 8K Detail Booster: ON</span>
-                        </button>
-                    </div>
-
-                    <!-- VIDEO OPTIONS BAR -->
-                    <div class="video-options-bar" id="videoOptionsBar">
-                        <div class="opt-group">
-                            <span class="opt-label"><i class="fa-solid fa-crop-simple"></i> Ratio:</span>
-                            <select class="opt-select" id="vidRatioSelect">
-                                <option value="16:9">16:9 Widescreen Cinema</option>
-                                <option value="9:16">9:16 Reels / Shorts</option>
-                                <option value="1:1">1:1 Social Square</option>
-                            </select>
-                        </div>
-                        <div class="opt-group">
-                            <span class="opt-label"><i class="fa-solid fa-video"></i> Camera Motion:</span>
-                            <select class="opt-select" id="vidMotionSelect">
-                                <option value="drone">🚁 Drone Fly-through</option>
-                                <option value="pan">↔️ Smooth Cinematic Pan</option>
-                                <option value="zoom">🔍 Dynamic 3D Zoom In</option>
-                                <option value="orbit">🔄 3D Parallax Orbit</option>
-                                <option value="hyperlapse">⚡ Hyperlapse Motion</option>
-                            </select>
-                        </div>
-                        <div class="opt-group">
-                            <span class="opt-label"><i class="fa-solid fa-clapperboard"></i> Style:</span>
-                            <select class="opt-select" id="vidStyleSelect">
-                                <option value="Cinematic">🎬 4K Live Action Film</option>
-                                <option value="Cyberpunk">🌆 Cyberpunk Dynamic</option>
-                                <option value="Nature">🌿 4K Nature Documentary</option>
-                                <option value="Anime">🌸 Anime Motion Clip</option>
-                                <option value="3D Render">🧊 3D CGI Animation</option>
-                            </select>
-                        </div>
-                        <div class="opt-group">
-                            <span class="opt-label"><i class="fa-solid fa-clock"></i> Duration:</span>
-                            <select class="opt-select" id="vidDurationSelect">
-                                <option value="5">5 Seconds (60 FPS)</option>
-                                <option value="10">10 Seconds (60 FPS)</option>
-                            </select>
-                        </div>
-                    </div>
-
-                    <div class="input-box-wrapper">
-                        <button class="mode-toggle-btn" id="modeToggleBtn" onclick="toggleStudioCycle()"
-                            title="Cycle between Chat, Image Studio, and Video Studio">
-                            <i class="fa-solid fa-comment-dots"></i>
-                            <span id="modeToggleText">Chat Mode</span>
-                        </button>
-                        <input type="text" id="userInput" placeholder="Type your message here..."
-                            onkeypress="handleKeyPress(event)">
-                        <button class="send-btn" onclick="sendMessage()" id="sendBtn" title="Send Message">
-                            <i class="fa-solid fa-paper-plane"></i>
-                        </button>
                     </div>
                 </div>
             </div>
-        </div>
+
+            <!-- Fixed-Bottom Message Composer -->
+            <footer class="composer-fixed-footer">
+                <div class="composer-inner-wrapper">
+                    <!-- Attachment Preview Bar -->
+                <div class="composer-attachment-preview-bar" id="composerAttachmentBar" style="display: none;">
+                    <div class="attachment-preview-chip">
+                        <div class="attachment-thumb-wrap" id="attachmentThumbWrap">
+                            <i class="fa-solid fa-paperclip" id="attachmentIcon"></i>
+                            <img id="attachmentImg" src="" alt="Preview" style="display: none;">
+                        </div>
+                        <div class="attachment-meta">
+                            <span class="attachment-name" id="attachmentName">file.txt</span>
+                            <span class="attachment-size" id="attachmentSize">12 KB</span>
+                        </div>
+                        <button class="attachment-remove-btn" onclick="removeCurrentAttachment()" title="Remove attachment">
+                            <i class="fa-solid fa-xmark"></i>
+                        </button>
+                    </div>
+                </div>
+                <div class="composer-input-card" id="composerInputCard">
+                        <!-- Plus Options / Attachment Popover Trigger -->
+                        <button class="composer-tool-btn" id="plusOptionBtn" type="button" onclick="togglePlusMenu(event)" title="Add Tools, Media & Attachments">
+                            <i class="fa-solid fa-plus"></i>
+                        </button>
+
+                        <!-- Popover Menu -->
+                        <div class="chatgpt-plus-menu" id="plusMenuPopover" style="display: none;">
+                            <button class="plus-menu-item" style="display:none;" type="button" onclick="selectPlusAction('chat')">
+                                <i class="fa-solid fa-comments" style="color: #795BFF;"></i>
+                                <span>AI Chat Assistant</span>
+                            </button>
+                            <button class="plus-menu-item" type="button" onclick="selectPlusAction('image')">
+                                <i class="fa-solid fa-wand-magic-sparkles" style="color: #EF2929;"></i>
+                                <span>Create 8K Image (FLUX.1)</span>
+                            </button>
+                            <button class="plus-menu-item" type="button" onclick="selectPlusAction('sandbox')">
+                                <i class="fa-solid fa-terminal" style="color: #10B981;"></i>
+                                <span>Live Server & noVNC Sandbox</span>
+                            </button>
+                            <button class="plus-menu-item" type="button" onclick="selectPlusAction('upload')">
+                                <i class="fa-solid fa-paperclip" style="color: #38bdf8;"></i>
+                                <span>Attach File or Code Snippet</span>
+                            </button>
+                        </div>
+                        <input type="file" id="plusFileInput" style="display: none;" onchange="handlePlusFileUpload(event)">
+
+                        <!-- Active Image Mode Pill -->
+                        <div class="composer-mode-badge" id="composerModeBadge" style="display: none;">
+                            <i class="fa-solid fa-wand-magic-sparkles"></i>
+                            <span>Image</span>
+                            <button type="button" onclick="setStudioMode('chat')" title="Exit Image Mode">
+                                <i class="fa-solid fa-xmark"></i>
+                            </button>
+                        </div>
+
+                        <!-- Auto-Resizing Textarea -->
+                        <textarea 
+                            id="userInput" 
+                            rows="1" 
+                            placeholder="Message MindHelix AI... (Shift + Enter for new line)"
+                            onkeydown="handleComposerKeyDown(event)"
+                            oninput="handleComposerInput(this)"
+                        ></textarea>
+
+                        <div class="composer-actions-right">
+                            <!-- Voice Mic Button -->
+                            <button class="composer-tool-btn mic-btn" id="micBtn" type="button" onclick="toggleVoiceInput()" title="Voice Dictation">
+                                <i class="fa-solid fa-microphone"></i>
+                            </button>
+
+                            <!-- Send Button -->
+                            <button class="composer-send-btn" id="sendBtn" onclick="sendMessage()" title="Send Message (Enter)">
+                                <i class="fa-solid fa-arrow-up"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="composer-disclaimer-row">
+                        <span class="disclaimer-text">MindHelix AI may produce inaccurate information. Verify critical outputs.</span>
+                        <span class="composer-shortcuts"><kbd>Enter</kbd> send • <kbd>Shift + Enter</kbd> new line</span>
+                    </div>
+                </div>
+            </footer>
+        </main>
     </div>
 
-    <!-- LIVE SERVER & noVNC EXECUTION WORKBENCH MODAL -->
+<!-- LIVE SERVER & noVNC EXECUTION WORKBENCH MODAL -->
     <div class="live-server-modal" id="liveServerModal" style="display: none;">
         <div class="live-server-backdrop" onclick="closeLiveServerModal()"></div>
         <div class="live-server-dialog">
@@ -668,7 +699,290 @@ To connect to an external VNC GUI desktop, click 'Connect noVNC' above.</div>
         </div>
     </div>
 
-    <script>
+    
+<script>
+
+        // ==========================================
+        // ENHANCED MINDHELIX PREMIUM UI SCRIPT HELPERS
+        // ==========================================
+        let sessionSearchFilter = "";
+
+        function handleSearchSessions(query) {
+            sessionSearchFilter = (query || "").trim();
+            const clearBtn = document.getElementById("searchClearBtn");
+            if (clearBtn) {
+                clearBtn.style.display = sessionSearchFilter ? "inline-block" : "none";
+            }
+            renderSessionsList();
+        }
+
+        function clearSearchSessions() {
+            const input = document.getElementById("sidebarSearchInput");
+            if (input) input.value = "";
+            sessionSearchFilter = "";
+            const clearBtn = document.getElementById("searchClearBtn");
+            if (clearBtn) clearBtn.style.display = "none";
+            renderSessionsList();
+        }
+
+        function getSessionGroup(timestamp) {
+            if (!timestamp) return "Previous Days";
+            const date = new Date(timestamp);
+            const now = new Date();
+            
+            const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+            const yesterdayStart = todayStart - (24 * 60 * 60 * 1000);
+            const itemDay = new Date(date.getFullYear(), date.getMonth(), date.getDate()).getTime();
+            
+            if (itemDay >= todayStart) return "Today";
+            if (itemDay >= yesterdayStart) return "Yesterday";
+            return "Previous Days";
+        }
+
+        function useSuggestionCard(type) {
+            if (typeof checkTrialExpiredOrBlock === "function" && checkTrialExpiredOrBlock()) return;
+            const input = document.getElementById("userInput");
+            let prompt = "";
+            if (type === 'image') {
+                prompt = "Generate an 8K photorealistic futuristic cybernetic city at twilight with glowing purple and red neon reflections on wet asphalt, volumetric fog, cinematic masterpiece";
+            } else if (type === 'content') {
+                prompt = "Draft an executive summary and full technical architecture specification for an enterprise AI platform featuring 4-layer WAF security";
+            } else if (type === 'code') {
+                prompt = "Write a production-ready Node.js and Express REST API with JWT authentication, bcrypt password hashing, and PostgreSQL database queries";
+            } else if (type === 'data') {
+                prompt = "Design a normalized PostgreSQL database schema with Prisma ORM, composite indexes, and data masking for sensitive PII";
+            }
+            if (input) {
+                input.value = prompt;
+                handleComposerInput(input);
+                input.focus();
+            }
+        }
+
+        function toggleModelDropdown(e) {
+            if (e) e.stopPropagation();
+            const menu = document.getElementById("modelDropdownMenu");
+            const wrapper = document.getElementById("modelDropdownWrapper");
+            if (!menu || !wrapper) return;
+            const isShowing = menu.style.display === "flex";
+            menu.style.display = isShowing ? "none" : "flex";
+            wrapper.classList.toggle("open", !isShowing);
+        }
+
+        function closeModelDropdown() {
+            const menu = document.getElementById("modelDropdownMenu");
+            const wrapper = document.getElementById("modelDropdownWrapper");
+            if (menu) menu.style.display = "none";
+            if (wrapper) wrapper.classList.remove("open");
+        }
+
+        function selectModelOption(modelId, icon, name, desc) {
+            const selectElem = document.getElementById("aiModelSelect");
+            if (selectElem) {
+                selectElem.value = modelId;
+                if (typeof handleModelChange === "function") handleModelChange();
+            }
+            const titleElem = document.getElementById("activeModelTitle");
+            const iconElem = document.getElementById("activeModelIcon");
+            if (titleElem) titleElem.textContent = name;
+            if (iconElem) iconElem.textContent = icon;
+
+            const items = document.querySelectorAll(".model-menu-item");
+            items.forEach(el => {
+                el.classList.toggle("active", el.dataset.model === modelId);
+            });
+            closeModelDropdown();
+            showToast("Switched model to " + name, "success");
+        }
+
+        function handleComposerKeyDown(e) {
+            if (e.key === "Enter" && !e.shiftKey) {
+                e.preventDefault();
+                sendMessage();
+            }
+        }
+
+        function handleComposerInput(textarea) {
+            if (!textarea) return;
+            textarea.style.height = "auto";
+            textarea.style.height = Math.min(textarea.scrollHeight, 180) + "px";
+            if (typeof updateSendButtonState === "function") updateSendButtonState();
+        }
+
+        let recognitionInstance = null;
+        let isVoiceRecording = false;
+
+        function toggleVoiceInput() {
+            const micBtn = document.getElementById("micBtn");
+            const input = document.getElementById("userInput");
+            
+            const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+            if (!SpeechRec) {
+                showToast("Voice recognition is not supported in this browser.", "warning");
+                return;
+            }
+            
+            if (isVoiceRecording) {
+                if (recognitionInstance) recognitionInstance.stop();
+                isVoiceRecording = false;
+                if (micBtn) micBtn.classList.remove("recording");
+                return;
+            }
+            
+            recognitionInstance = new SpeechRec();
+            recognitionInstance.continuous = false;
+            recognitionInstance.interimResults = false;
+            recognitionInstance.lang = "en-US";
+            
+            recognitionInstance.onstart = function() {
+                isVoiceRecording = true;
+                if (micBtn) micBtn.classList.add("recording");
+                showToast("Listening... speak now", "info");
+            };
+            
+            recognitionInstance.onresult = function(event) {
+                const transcript = event.results[0][0].transcript;
+                if (transcript && input) {
+                    input.value = (input.value ? input.value + " " : "") + transcript;
+                    handleComposerInput(input);
+                    input.focus();
+                }
+            };
+            
+            recognitionInstance.onerror = function() {
+                isVoiceRecording = false;
+                if (micBtn) micBtn.classList.remove("recording");
+            };
+            
+            recognitionInstance.onend = function() {
+                isVoiceRecording = false;
+                if (micBtn) micBtn.classList.remove("recording");
+            };
+            
+            recognitionInstance.start();
+        }
+
+        function toggleUserMenu(e) {
+            if (e) e.stopPropagation();
+            const menu = document.getElementById("userPopupMenu");
+            if (menu) {
+                menu.style.display = menu.style.display === "flex" ? "none" : "flex";
+            }
+        }
+
+        function closeUserMenu() {
+            const menu = document.getElementById("userPopupMenu");
+            if (menu) menu.style.display = "none";
+        }
+
+        function clearAllChatSessions() {
+            if (confirm("Are you sure you want to delete ALL conversation history? This cannot be undone.")) {
+                sessions = [];
+                activeSessionId = null;
+                localStorage.removeItem("ai_chat_sessions");
+                localStorage.removeItem("ai_active_session_id");
+                showEmptyState();
+                renderSessionsList();
+                closeUserMenu();
+                showToast("All chat history deleted", "success");
+            }
+        }
+
+        function clearChat() {
+            if (confirm("Clear the current conversation?")) {
+                const chatBox = document.getElementById("chatBox");
+                if (chatBox) {
+                    chatBox.innerHTML = "";
+                    showEmptyState();
+                }
+                if (activeSessionId) {
+                    const session = sessions.find(s => s.id === activeSessionId);
+                    if (session) {
+                        session.html = "";
+                        saveSessionsToStorage();
+                    }
+                }
+                showToast("Conversation cleared", "info");
+            }
+        }
+
+        function regenerateLastResponse() {
+            if (typeof checkTrialExpiredOrBlock === "function" && checkTrialExpiredOrBlock()) return;
+            const chatBox = document.getElementById("chatBox");
+            if (!chatBox) return;
+            const userRows = chatBox.querySelectorAll(".message-row.user");
+            if (userRows.length === 0) return;
+            const lastUserRow = userRows[userRows.length - 1];
+            const textElem = lastUserRow.querySelector(".message");
+            if (!textElem) return;
+            const query = textElem.innerText || textElem.textContent;
+            if (!query) return;
+
+            // Remove last assistant row
+            const lastRow = chatBox.lastElementChild;
+            if (lastRow && (lastRow.classList.contains("bot") || lastRow.classList.contains("assistant"))) {
+                lastRow.remove();
+            }
+
+            const input = document.getElementById("userInput");
+            if (input) {
+                input.value = query.trim();
+                sendMessage();
+            }
+        }
+
+        function copyMessageText(btn) {
+            const row = btn.closest(".message-row");
+            if (!row) return;
+            const msgElem = row.querySelector(".message");
+            if (!msgElem) return;
+            const text = msgElem.innerText || msgElem.textContent;
+            navigator.clipboard.writeText(text).then(() => {
+                showToast("Response copied to clipboard!", "success");
+            }).catch(() => {
+                showToast("Failed to copy response", "error");
+            });
+        }
+
+        function formatTime(d) {
+            if (!d) d = new Date();
+            return d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        }
+
+        function showToast(message, type) {
+            let container = document.getElementById("mindhelixToastContainer");
+            if (!container) {
+                container = document.createElement("div");
+                container.id = "mindhelixToastContainer";
+                container.style.cssText = "position: fixed; top: 20px; right: 20px; z-index: 10000; display: flex; flex-direction: column; gap: 8px; pointer-events: none;";
+                document.body.appendChild(container);
+            }
+            const toast = document.createElement("div");
+            const isSuccess = type === "success";
+            const isError = type === "error";
+            const bg = isSuccess ? "rgba(6, 78, 59, 0.95)" : (isError ? "rgba(127, 29, 29, 0.95)" : "rgba(30, 27, 75, 0.95)");
+            const border = isSuccess ? "rgba(16, 185, 129, 0.4)" : (isError ? "rgba(239, 41, 41, 0.4)" : "rgba(121, 91, 255, 0.4)");
+            const icon = isSuccess ? "fa-circle-check" : (isError ? "fa-circle-exclamation" : "fa-circle-info");
+
+            toast.style.cssText = "padding: 10px 16px; background: " + bg + "; border: 1px solid " + border + "; border-radius: 8px; color: #fff; font-size: 13px; font-family: var(--font-sans); display: flex; align-items: center; gap: 8px; box-shadow: 0 8px 24px rgba(0,0,0,0.5); pointer-events: auto; transition: opacity 0.3s ease;";
+            toast.innerHTML = '<i class="fa-solid ' + icon + '"></i> <span>' + escapeHtml(message) + '</span>';
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.style.opacity = "0";
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+
+        document.addEventListener("click", (e) => {
+            if (!e.target.closest("#modelDropdownWrapper")) {
+                closeModelDropdown();
+            }
+            if (!e.target.closest("#userProfileCard") && !e.target.closest("#userPopupMenu")) {
+                closeUserMenu();
+            }
+        });
+
+
         const langMap = {
             'js': 'javascript',
             'javascript': 'javascript',
@@ -939,23 +1253,56 @@ To connect to an external VNC GUI desktop, click 'Connect noVNC' above.</div>
             const container = document.getElementById("sessionsList");
             if (!container) return;
 
-            const pinnedSessions = sessions.filter(s => s.pinned).sort((a, b) => b.updatedAt - a.updatedAt);
-            const recentSessions = sessions.filter(s => !s.pinned).sort((a, b) => b.updatedAt - a.updatedAt);
+            let list = sessions;
+            if (sessionSearchFilter) {
+                const q = sessionSearchFilter.toLowerCase();
+                list = sessions.filter(s => (s.title || "").toLowerCase().includes(q));
+            }
+
+            if (list.length === 0) {
+                container.innerHTML = `
+                    <div class="sessions-empty-state">
+                        <i class="fa-regular fa-comment-dots" style="font-size: 20px; color: var(--text-muted);"></i>
+                        <span>${sessionSearchFilter ? 'No matching conversations' : 'No chat history'}</span>
+                    </div>
+                `;
+                return;
+            }
+
+            const pinnedSessions = list.filter(s => s.pinned).sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+            const unpinnedSessions = list.filter(s => !s.pinned).sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
 
             let html = "";
 
             if (pinnedSessions.length > 0) {
-                html += `<div class="sessions-section-title"><i class="fa-solid fa-thumbtack" style="color: #fbbf24;"></i> Pinned</div>`;
+                html += `<div class="session-group-header"><i class="fa-solid fa-thumbtack" style="color: #fbbf24;"></i> Pinned</div>`;
                 pinnedSessions.forEach(s => {
                     html += renderSessionItemHTML(s);
                 });
             }
 
-            html += `<div class="sessions-section-title" style="margin-top: ${pinnedSessions.length ? '12px' : '0'};"><i class="fa-regular fa-comments"></i> Recent Chats</div>`;
-            if (recentSessions.length === 0 && pinnedSessions.length === 0) {
-                html += `<div style="font-size: 12px; color: var(--text-muted); padding: 8px 12px; font-style: italic;">No chat history</div>`;
-            } else {
-                recentSessions.forEach(s => {
+            // Group unpinned by Today, Yesterday, Previous Days
+            const groups = {
+                "Today": [],
+                "Yesterday": [],
+                "Previous Days": []
+            };
+
+            unpinnedSessions.forEach(s => {
+                const grp = getSessionGroup(s.updatedAt || s.createdAt || Date.now());
+                if (groups[grp]) groups[grp].push(s);
+                else groups["Previous Days"].push(s);
+            });
+
+            for (const [groupName, groupItems] of Object.entries(groups)) {
+                if (groupItems.length === 0) continue;
+                const icon = groupName === "Today" ? "fa-solid fa-calendar-day" : (groupName === "Yesterday" ? "fa-solid fa-calendar-check" : "fa-solid fa-clock-rotate-left");
+                html += `
+                    <div class="session-group-header">
+                        <i class="${icon}"></i> ${groupName}
+                    </div>
+                `;
+                groupItems.forEach(s => {
                     html += renderSessionItemHTML(s);
                 });
             }
@@ -965,57 +1312,98 @@ To connect to an external VNC GUI desktop, click 'Connect noVNC' above.</div>
 
         function renderSessionItemHTML(s) {
             const isActive = s.id === activeSessionId;
+            const timeText = formatSessionTime(s.updatedAt || s.createdAt);
             return `
             <div class="session-item ${isActive ? 'active' : ''}" id="session_item_${s.id}" onclick="loadSession('${s.id}')" title="${escapeHtml(s.title)}">
                 <div class="session-title-wrapper">
                     <i class="${s.pinned ? 'fa-solid fa-thumbtack' : 'fa-regular fa-message'} session-icon" style="${s.pinned ? 'color: #fbbf24;' : ''}"></i>
-                    <span class="session-title">${escapeHtml(s.title)}</span>
+                    <div class="session-info-col">
+                        <span class="session-title">${escapeHtml(s.title)}</span>
+                        ${timeText ? `<span class="session-time">${timeText}</span>` : ''}
+                    </div>
                 </div>
                 <div class="session-actions">
-                    <button class="session-action-btn pin-btn ${s.pinned ? 'pinned' : ''}" onclick="togglePinSession('${s.id}', event)" title="${s.pinned ? 'Unpin Chat' : 'Pin Chat'}">
+                    <button class="session-action-btn pin-btn ${s.pinned ? 'pinned' : ''}" onclick="togglePinSession('${s.id}', event)" title="${s.pinned ? 'Unpin' : 'Pin'}">
                         <i class="fa-solid fa-thumbtack"></i>
                     </button>
-                    <button class="session-action-btn" onclick="startRenameSession('${s.id}', event)" title="Rename Chat">
+                    <button class="session-action-btn" onclick="startRenameSession('${s.id}', event)" title="Rename">
                         <i class="fa-solid fa-pen"></i>
                     </button>
-                    <button class="session-action-btn delete-btn" onclick="deleteSession('${s.id}', event)" title="Delete Chat">
+                    <button class="session-action-btn delete-btn" onclick="deleteSession('${s.id}', event)" title="Delete">
                         <i class="fa-solid fa-trash-can"></i>
                     </button>
                 </div>
             </div>
-        `;
+            `;
         }
 
         function showEmptyState() {
             const chatBox = document.getElementById("chatBox");
+            if (!chatBox) return;
             chatBox.innerHTML = `
-            <div class="empty-state" id="emptyState">
-                <div class="empty-icon">
-                    <img src="logo.svg" alt="OpenRouter Logo" style="width: 56px; height: 56px;">
+            <div class="welcome-screen" id="emptyState">
+                <div class="welcome-hero-block">
+                    <div class="welcome-emblem-halo">
+                        <div class="halo-ring ring-1"></div>
+                        <div class="halo-ring ring-2"></div>
+                        <img src="1logo.svg" alt="MindHelix AI Logo" onerror="this.src='logo.svg'" class="welcome-emblem-image">
+                    </div>
+                    <h1 class="welcome-title">How can I help you today?</h1>
+                    <p class="welcome-subtitle">Your ideas. Your intelligence. Your possibilities.</p>
                 </div>
-                <h2 class="empty-title">How can I help you today?</h2>
-                <p class="empty-subtitle">Ask a question, code a solution, or draft content.</p>
 
-                <div class="prompt-grid">
-                    <div class="prompt-card" onclick="useImagePrompt('Majestic Bengal tiger in lush mystical misty jungle, golden hour rim lighting, water droplets on fur, 8k photorealistic, national geographic award winner, sharp focus, 35mm lens, masterpiece')">
-                        <i class="fa-solid fa-wand-magic-sparkles" style="color: #a855f7; margin-right: 6px;"></i>
-                        <strong>8K Photorealistic Tiger</strong>
+                <!-- 4 Interactive Suggestion Cards -->
+                <div class="suggestion-cards-grid">
+                    <div class="suggestion-card" onclick="useSuggestionCard('image')">
+                        <div class="suggestion-card-header">
+                            <div class="suggestion-icon-badge purple">
+                                <i class="fa-solid fa-wand-magic-sparkles"></i>
+                            </div>
+                            <span class="suggestion-tag">Visuals</span>
+                        </div>
+                        <h3 class="suggestion-card-title">Create stunning images</h3>
+                        <p class="suggestion-card-desc">Generate 8K photorealistic art, cinematic scenery & visual renders.</p>
+                        <span class="suggestion-arrow"><i class="fa-solid fa-arrow-right"></i></span>
                     </div>
-                    <div class="prompt-card" onclick="useVideoPrompt('Cinematic drone fly-through over turquoise ocean waves crashing onto golden sand at sunset, 4k 60fps')">
-                        <i class="fa-solid fa-film" style="color: #ec4899; margin-right: 6px;"></i>
-                        <strong>4K Ocean Drone Video</strong>
+
+                    <div class="suggestion-card" onclick="useSuggestionCard('content')">
+                        <div class="suggestion-card-header">
+                            <div class="suggestion-icon-badge red">
+                                <i class="fa-solid fa-pen-nib"></i>
+                            </div>
+                            <span class="suggestion-tag">Writing</span>
+                        </div>
+                        <h3 class="suggestion-card-title">Generate professional content</h3>
+                        <p class="suggestion-card-desc">Draft technical documentation, executive pitches & insightful blogs.</p>
+                        <span class="suggestion-arrow"><i class="fa-solid fa-arrow-right"></i></span>
                     </div>
-                    <div class="prompt-card" onclick="useVideoPrompt('Futuristic cyberpunk flying car speeding through neon skyscraper canyon in torrential rain, 4k 60fps')">
-                        <i class="fa-solid fa-video" style="color: #38bdf8; margin-right: 6px;"></i>
-                        <strong>Cyberpunk 4K Video</strong>
+
+                    <div class="suggestion-card" onclick="useSuggestionCard('code')">
+                        <div class="suggestion-card-header">
+                            <div class="suggestion-icon-badge blue">
+                                <i class="fa-solid fa-code"></i>
+                            </div>
+                            <span class="suggestion-tag">Development</span>
+                        </div>
+                        <h3 class="suggestion-card-title">Write and debug code</h3>
+                        <p class="suggestion-card-desc">Build full-stack components, fix architectural bugs & optimize queries.</p>
+                        <span class="suggestion-arrow"><i class="fa-solid fa-arrow-right"></i></span>
                     </div>
-                    <div class="prompt-card" onclick="usePrompt('Write a clean JavaScript async function to fetch API data')">
-                        <i class="fa-solid fa-code" style="color: #818cf8; margin-right: 6px;"></i>
-                        <strong>Write JS async fetch</strong>
+
+                    <div class="suggestion-card" onclick="useSuggestionCard('data')">
+                        <div class="suggestion-card-header">
+                            <div class="suggestion-icon-badge amber">
+                                <i class="fa-solid fa-chart-pie"></i>
+                            </div>
+                            <span class="suggestion-tag">Analysis</span>
+                        </div>
+                        <h3 class="suggestion-card-title">Analyze documents and data</h3>
+                        <p class="suggestion-card-desc">Query PostgreSQL schemas, parse complex datasets & extract key metrics.</p>
+                        <span class="suggestion-arrow"><i class="fa-solid fa-arrow-right"></i></span>
                     </div>
                 </div>
             </div>
-        `;
+            `;
         }
 
         function updateSidebarToggleState() {
@@ -1079,7 +1467,7 @@ To connect to an external VNC GUI desktop, click 'Connect noVNC' above.</div>
                 sendBtn.title = "Interrupt Conversation / Stop Generating";
             } else {
                 sendBtn.classList.remove("stop-btn");
-                sendBtn.innerHTML = '<i class="fa-solid fa-paper-plane"></i>';
+                sendBtn.innerHTML = '<i class="fa-solid fa-arrow-up"></i>';
                 sendBtn.title = "Send Message";
             }
         }
@@ -1121,7 +1509,7 @@ To connect to an external VNC GUI desktop, click 'Connect noVNC' above.</div>
             isImageMode = (mode === 'image');
 
             // Tab button updates
-            const tabChat = document.getElementById("tabChatMode");
+            const modeBadge = document.getElementById("composerModeBadge"); if (modeBadge) modeBadge.style.display = mode === 'image' ? "inline-flex" : "none"; const tabChat = document.getElementById("tabChatMode");
             const tabImage = document.getElementById("tabImageMode");
             const tabVideo = document.getElementById("tabVideoMode");
             if (tabChat) tabChat.classList.toggle("active", mode === 'chat');
@@ -1145,12 +1533,12 @@ To connect to an external VNC GUI desktop, click 'Connect noVNC' above.</div>
                 modeBtn.classList.remove("image-mode", "video-mode");
                 if (mode === 'image') {
                     modeBtn.classList.add("image-mode");
-                    modeBtn.innerHTML = '<i class="fa-solid fa-wand-magic-sparkles"></i> <span>Image Studio</span>';
+                    modeBtn.innerHTML = '<i class="fa-solid fa-wand-magic-sparkles"></i>'; modeBtn.title = "Image Studio Mode (Click to cycle)";
                 } else if (mode === 'video') {
                     modeBtn.classList.add("video-mode");
-                    modeBtn.innerHTML = '<i class="fa-solid fa-film"></i> <span>Video Studio</span>';
+                    modeBtn.innerHTML = '<i class="fa-solid fa-film"></i>'; modeBtn.title = "Video Studio Mode (Click to cycle)";
                 } else {
-                    modeBtn.innerHTML = '<i class="fa-solid fa-comment-dots"></i> <span>Chat Mode</span>';
+                    modeBtn.innerHTML = '<i class="fa-solid fa-comment-dots"></i>'; modeBtn.title = "Chat Mode (Click to cycle)";
                 }
             }
 
@@ -1161,7 +1549,7 @@ To connect to an external VNC GUI desktop, click 'Connect noVNC' above.</div>
                 } else if (mode === 'video') {
                     input.placeholder = "Describe the 4K 60FPS video & cinematic scene you want to generate...";
                 } else {
-                    input.placeholder = "Type your message here...";
+                    input.placeholder = "Message MindHelix AI... (Shift + Enter for new line)";
                 }
                 input.focus();
             }
@@ -1174,7 +1562,7 @@ To connect to an external VNC GUI desktop, click 'Connect noVNC' above.</div>
                     sendBtn.innerHTML = '<i class="fa-solid fa-film"></i>';
                     sendBtn.title = "Generate 4K Video";
                 } else {
-                    sendBtn.innerHTML = '<i class="fa-solid fa-paper-plane"></i>';
+                    sendBtn.innerHTML = '<i class="fa-solid fa-arrow-up"></i>';
                     sendBtn.title = "Send Message";
                 }
             }
@@ -1185,6 +1573,72 @@ To connect to an external VNC GUI desktop, click 'Connect noVNC' above.</div>
             if (currentStudioMode === 'chat') setStudioMode('image');
             else if (currentStudioMode === 'image') setStudioMode('video');
             else setStudioMode('chat');
+        }
+
+        function togglePlusMenu(e) {
+            if (e) e.stopPropagation();
+            const popover = document.getElementById("plusMenuPopover");
+            const btn = document.getElementById("plusOptionBtn");
+            if (!popover) return;
+            const isVisible = popover.style.display === "flex";
+            popover.style.display = isVisible ? "none" : "flex";
+            if (btn) btn.classList.toggle("active", !isVisible);
+        }
+
+        function closePlusMenu() {
+            const popover = document.getElementById("plusMenuPopover");
+            const btn = document.getElementById("plusOptionBtn");
+            if (popover) popover.style.display = "none";
+            if (btn) btn.classList.remove("active");
+        }
+
+        document.addEventListener("click", (e) => {
+            const popover = document.getElementById("plusMenuPopover");
+            const btn = document.getElementById("plusOptionBtn");
+            if (popover && popover.style.display === "flex") {
+                if (!popover.contains(e.target) && (!btn || !btn.contains(e.target))) {
+                    closePlusMenu();
+                }
+            }
+        });
+
+        function selectPlusAction(action) {
+            closePlusMenu();
+            if (action === 'chat') {
+                setStudioMode('chat');
+            } else if (action === 'image') {
+                setStudioMode('image');
+            } else if (action === 'video') {
+                setStudioMode('video');
+            } else if (action === 'sandbox') {
+                openLiveServerModal();
+            } else if (action === 'upload') {
+                const fileInput = document.getElementById("plusFileInput");
+                if (fileInput) fileInput.click();
+            } else if (action === 'model') {
+                const select = document.getElementById("aiModelSelect");
+                if (select) {
+                    select.focus();
+                    if (typeof select.showPicker === 'function') {
+                        try { select.showPicker(); } catch (err) {}
+                    }
+                }
+            }
+        }
+
+        function handlePlusFileUpload(event) {
+            const file = event.target.files && event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                const content = e.target.result;
+                const input = document.getElementById("userInput");
+                if (input) {
+                    input.value = `[File: ${file.name}]\n` + content.substring(0, 3000);
+                    input.focus();
+                }
+            };
+            reader.readAsText(file);
         }
 
         function toggleImageMode() {
@@ -2303,8 +2757,160 @@ To connect to an external VNC GUI desktop, click 'Connect noVNC' above.</div>
         // CORE SEND MESSAGE WITH SMART ROUTING
         // ======================
 
+        
+        let currentAttachment = null;
+
+        function handlePlusFileUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            if (file.size > 10 * 1024 * 1024) {
+                showToast("File exceeds 10MB size limit", "error");
+                return;
+            }
+
+            const isImg = file.type.startsWith("image/");
+            const reader = new FileReader();
+
+            reader.onload = function(e) {
+                currentAttachment = {
+                    file: file,
+                    name: file.name,
+                    size: formatFileSize(file.size),
+                    type: file.type,
+                    dataUrl: e.target.result,
+                    isImage: isImg
+                };
+                showAttachmentPreview(currentAttachment);
+                updateSendButtonState();
+            };
+
+            if (isImg) {
+                reader.readAsDataURL(file);
+            } else {
+                reader.readAsText(file);
+            }
+        }
+
+        function showAttachmentPreview(att) {
+            const bar = document.getElementById("composerAttachmentBar");
+            const nameElem = document.getElementById("attachmentName");
+            const sizeElem = document.getElementById("attachmentSize");
+            const imgElem = document.getElementById("attachmentImg");
+            const iconElem = document.getElementById("attachmentIcon");
+
+            if (!bar) return;
+            bar.style.display = "flex";
+            if (nameElem) nameElem.textContent = att.name;
+            if (sizeElem) sizeElem.textContent = att.size;
+
+            if (att.isImage && imgElem) {
+                imgElem.src = att.dataUrl;
+                imgElem.style.display = "block";
+                if (iconElem) iconElem.style.display = "none";
+            } else {
+                if (imgElem) imgElem.style.display = "none";
+                if (iconElem) {
+                    iconElem.style.display = "block";
+                    iconElem.className = att.name.endsWith(".js") || att.name.endsWith(".py") || att.name.endsWith(".html") 
+                        ? "fa-solid fa-file-code" 
+                        : "fa-solid fa-file-lines";
+                }
+            }
+            showToast("Attached: " + att.name, "info");
+        }
+
+        function removeCurrentAttachment() {
+            currentAttachment = null;
+            const bar = document.getElementById("composerAttachmentBar");
+            const fileInput = document.getElementById("plusFileInput");
+            if (bar) bar.style.display = "none";
+            if (fileInput) fileInput.value = "";
+            updateSendButtonState();
+        }
+
+        function formatFileSize(bytes) {
+            if (bytes < 1024) return bytes + " B";
+            if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + " KB";
+            return (bytes / (1024 * 1024)).toFixed(1) + " MB";
+        }
+
+        function formatSessionTime(timestamp) {
+            if (!timestamp) return "";
+            const date = new Date(timestamp);
+            const now = new Date();
+            const diffSec = Math.floor((now - date) / 1000);
+            if (diffSec < 60) return "Just now";
+            if (diffSec < 3600) return Math.floor(diffSec / 60) + "m ago";
+            if (diffSec < 86400) return Math.floor(diffSec / 3600) + "h ago";
+            return date.toLocaleDateString([], { month: "short", day: "numeric" });
+        }
+
+        function generateAutoTitle(text) {
+            if (!text) return "New Conversation";
+            let cleaned = text.replace(/^(can you|please|help me|how to|what is|tell me about|write a|create a)\s+/i, "");
+            cleaned = cleaned.replace(/[\n\r]+/g, " ").replace(/[^\w\s-]/g, "").trim();
+            if (cleaned.length > 28) {
+                cleaned = cleaned.substring(0, 28).trim() + "...";
+            }
+            return cleaned.charAt(0).toUpperCase() + cleaned.slice(1);
+        }
+
+        function updateSendButtonState() {
+            const input = document.getElementById("userInput");
+            const sendBtn = document.getElementById("sendBtn");
+            if (!sendBtn || !input) return;
+            if (currentAbortController) {
+                sendBtn.classList.add("stop-btn");
+                sendBtn.disabled = false;
+                sendBtn.innerHTML = '<i class="fa-solid fa-circle-stop"></i>';
+                sendBtn.title = "Stop generation";
+            } else {
+                sendBtn.classList.remove("stop-btn");
+                const hasText = input.value.trim().length > 0 || currentAttachment !== null;
+                sendBtn.disabled = !hasText;
+                sendBtn.style.opacity = hasText ? "1" : "0.45";
+                sendBtn.style.cursor = hasText ? "pointer" : "not-allowed";
+                sendBtn.innerHTML = '<i class="fa-solid fa-arrow-up"></i>';
+                sendBtn.title = "Send message";
+            }
+        }
+
+        async function streamBotResponse(element, fullText) {
+            let index = 0;
+            const length = fullText.length;
+            const chunkSize = Math.max(1, Math.min(8, Math.floor(length / 100)));
+            const intervalMs = 15;
+
+            element.innerHTML = '<span class="streaming-cursor"></span>';
+
+            return new Promise((resolve) => {
+                const timer = setInterval(() => {
+                    if (currentAbortController === null) {
+                        clearInterval(timer);
+                        element.innerHTML = formatBotResponse(fullText);
+                        resolve();
+                        return;
+                    }
+
+                    index += chunkSize;
+                    if (index >= length) {
+                        index = length;
+                        clearInterval(timer);
+                        element.innerHTML = formatBotResponse(fullText);
+                        resolve();
+                    } else {
+                        const partial = fullText.substring(0, index);
+                        element.innerHTML = formatBotResponse(partial) + '<span class="streaming-cursor"></span>';
+                        const chatBox = document.getElementById("chatBox");
+                        if (chatBox) chatBox.scrollTop = chatBox.scrollHeight;
+                    }
+                }, intervalMs);
+            });
+        }
+
         async function sendMessage() {
-            if (checkTrialExpiredOrBlock()) return;
+            if (typeof checkTrialExpiredOrBlock === "function" && checkTrialExpiredOrBlock()) return;
 
             if (currentAbortController) {
                 stopGeneration();
@@ -2313,36 +2919,27 @@ To connect to an external VNC GUI desktop, click 'Connect noVNC' above.</div>
 
             const input = document.getElementById("userInput");
             const chatBox = document.getElementById("chatBox");
-            const message = input.value.trim();
+            let message = input.value.trim();
 
-            if (!message) return;
+            if (!message && !currentAttachment) return;
+
+            // If attachment is present, append context to message
+            if (currentAttachment) {
+                if (currentAttachment.isImage) {
+                    message = (message ? message + " " : "") + "[Image Attachment: " + currentAttachment.name + "]";
+                } else {
+                    message = (message ? message + "\n\n" : "") + "[Attached File: " + currentAttachment.name + "]\n```\n" + currentAttachment.dataUrl.slice(0, 4000) + "\n```";
+                }
+                removeCurrentAttachment();
+            }
 
             input.value = "";
+            handleComposerInput(input);
+            updateSendButtonState();
 
             // Direct route if Image Studio is active
-            if (currentStudioMode === 'image') {
+            if (typeof currentStudioMode !== "undefined" && currentStudioMode === 'image') {
                 generateImageFlow(message);
-                return;
-            }
-
-            // Direct route if Video Studio is active
-            if (currentStudioMode === 'video') {
-                generateVideoFlow(message);
-                return;
-            }
-
-            // Smart intent detection in Chat Mode
-            const lowerMsg = message.toLowerCase().trim();
-            if (/^(generate|create|make|draw|render|show me an?)\s+(an?\s+)?image\s+(of\s+)?/i.test(lowerMsg)) {
-                const cleanedPrompt = message.replace(/^(generate|create|make|draw|render|show me an?)\s+(an?\s+)?image\s+(of\s+)?/i, '').trim();
-                setStudioMode('image');
-                generateImageFlow(cleanedPrompt || message);
-                return;
-            }
-            if (/^(generate|create|make|render|show me an?)\s+(an?\s+)?video\s+(of\s+)?/i.test(lowerMsg) || /\b(video of|animate this|animated video)\b/i.test(lowerMsg)) {
-                const cleanedPrompt = message.replace(/^(generate|create|make|render|show me an?)\s+(an?\s+)?video\s+(of\s+)?/i, '').trim();
-                setStudioMode('video');
-                generateVideoFlow(cleanedPrompt || message);
                 return;
             }
 
@@ -2363,37 +2960,42 @@ To connect to an external VNC GUI desktop, click 'Connect noVNC' above.</div>
                     </div>
                 </div>
             </div>
-        `;
+            `;
 
-            input.value = "";
             chatBox.scrollTop = chatBox.scrollHeight;
             saveCurrentSession();
 
-            // BOT LOADING
+            // BOT SKELETON LOADING
             const typingId = "typing_" + Date.now();
             chatBox.innerHTML += `
-            <div class="message-row bot" id="${typingId}">
+            <div class="message-row bot assistant" id="${typingId}">
                 <div class="avatar">
-                    <i class="fa-solid fa-robot"></i>
+                    <i class="fa-solid fa-brain"></i>
                 </div>
                 <div class="message-content-wrapper">
-                    <div class="message typing-indicator">
-                        <div class="dot"></div>
-                        <div class="dot"></div>
-                        <div class="dot"></div>
+                    <div class="skeleton-header">
+                        <span class="bot-name">MindHelix AI</span>
+                        <span class="skeleton-badge"><span class="pulse-indicator-dot"></span> Thinking...</span>
+                    </div>
+                    <div class="skeleton-lines">
+                        <div class="skeleton-line line-1"></div>
+                        <div class="skeleton-line line-2"></div>
+                        <div class="skeleton-line line-3"></div>
                     </div>
                     <div class="user-message-actions">
-                        <button class="interrupt-btn" onclick="stopGeneration()" title="Interrupt Conversation">
-                            <i class="fa-solid fa-circle-stop"></i> Interrupt
+                        <button class="interrupt-btn" onclick="stopGeneration()" title="Stop Generating">
+                            <i class="fa-solid fa-circle-stop"></i> Stop
                         </button>
                     </div>
                 </div>
             </div>
-        `;
+            `;
 
             chatBox.scrollTop = chatBox.scrollHeight;
 
             currentAbortController = new AbortController();
+            setGeneratingState(true);
+            if (typeof playSendSound === "function") {}
             setGeneratingState(true);
 
             try {
@@ -2417,25 +3019,37 @@ To connect to an external VNC GUI desktop, click 'Connect noVNC' above.</div>
                 const typingElem = document.getElementById(typingId);
                 if (typingElem) typingElem.remove();
 
-                // BOT MESSAGE WITH RUN & COPY ACTIONS
+                // BOT MESSAGE WITH STREAMING & ACTIONS
+                const botRowId = "bot_" + Date.now();
                 chatBox.innerHTML += `
-                <div class="message-row bot">
+                <div class="message-row bot assistant" id="${botRowId}">
                     <div class="avatar">
-                        <i class="fa-solid fa-robot"></i>
+                        <i class="fa-solid fa-brain"></i>
                     </div>
                     <div class="message-content-wrapper">
-                        ${data.model ? `<div class="ai-model-tag"><i class="fa-solid fa-brain"></i> ${escapeHtml(data.model.replace(':free', ''))}</div>` : ''}
-                        <div class="message">${formatBotResponse(data.reply)}</div>
+                        <div class="message-meta-header">
+                            <span class="bot-name">MindHelix AI</span>
+                            ${data.model ? `<span class="bot-model-tag"><i class="fa-solid fa-brain"></i> ${escapeHtml(data.model.replace(':free', ''))}</span>` : ''}
+                            <span class="message-time-tag">${formatTime(new Date())}</span>
+                        </div>
+                        <div class="message markdown-content" id="content_${botRowId}"></div>
                         <div class="message-actions">
                             <button class="copy-msg-btn" onclick="copyMessageText(this)" title="Copy Message">
                                 <i class="fa-regular fa-copy"></i> Copy
                             </button>
+                            <button class="regenerate-msg-btn" onclick="regenerateLastResponse()" title="Regenerate Response">
+                                <i class="fa-solid fa-rotate-right"></i> Regenerate
+                            </button>
                         </div>
                     </div>
                 </div>
-            `;
+                `;
 
-                // SAVE CHAT SESSION
+                const contentElem = document.getElementById("content_" + botRowId);
+                if (contentElem) {
+                    await streamBotResponse(contentElem, data.reply || "No response received.");
+                }
+
                 saveCurrentSession();
                 chatBox.scrollTop = chatBox.scrollHeight;
 
@@ -2615,7 +3229,7 @@ To connect to an external VNC GUI desktop, click 'Connect noVNC' above.</div>
                     </div>
                     <div class="message-content-wrapper">
                         ${data.model ? `<div class="ai-model-tag"><i class="fa-solid fa-brain"></i> ${escapeHtml(data.model.replace(':free', ''))}</div>` : ''}
-                        <div class="message">${formatBotResponse(data.reply)}</div>
+                        <div class="message markdown-content">${formatBotResponse(data.reply)}</div>
                         <div class="message-actions">
                             <button class="copy-msg-btn" onclick="copyMessageText(this)" title="Copy Message">
                                 <i class="fa-regular fa-copy"></i> Copy
@@ -2697,15 +3311,24 @@ To connect to an external VNC GUI desktop, click 'Connect noVNC' above.</div>
 
         function formatBotResponse(text) {
             if (!text) return "No response";
-            let formatted = escapeHtml(text);
-
-            // Convert triple backtick code blocks into styled code blocks with Run Code and Copy Code headers
-            formatted = formatted.replace(/```(\w*)\n?([\s\S]*?)```/g, function (match, lang, code) {
+            
+            // Protect and parse code blocks first
+            const codeBlocks = [];
+            let processed = text.replace(/\r\n/g, '\n').replace(/\r/g, '\n').replace(/```(\w*)\n?([\s\S]*?)```/g, function (match, lang, code) {
                 const language = lang.trim() || 'code';
-                return `
+                const placeholder = '__CODE_BLOCK_' + codeBlocks.length + '__';
+                
+                // Syntax colorize code
+                let highlighted = escapeHtml(code);
+                highlighted = highlighted.replace(/\b(const|let|var|function|return|if|else|for|while|async|await|import|export|from|class|def|try|catch|throw|new|this|typeof|instanceof)\b/g, '<span class="token-keyword">$1</span>');
+                highlighted = highlighted.replace(/\b(true|false|null|undefined|None|True|False)\b/g, '<span class="token-bool">$1</span>');
+                highlighted = highlighted.replace(/\b(\d+(?:\.\d+)?)\b/g, '<span class="token-number">$1</span>');
+                highlighted = highlighted.replace(/(\/\/[^\n]*|#[^\n]*)/g, '<span class="token-comment">$1</span>');
+
+                codeBlocks.push(`
                 <div class="code-block">
                     <div class="code-header">
-                        <span><i class="fa-solid fa-code"></i> ${language}</span>
+                        <span><i class="fa-solid fa-code"></i> ${escapeHtml(language)}</span>
                         <div class="code-header-actions">
                             <button class="edit-code-btn" onclick="toggleEditCodeBlock(this)" title="Edit Code">
                                 <i class="fa-solid fa-pen-to-square"></i> Edit
@@ -2721,15 +3344,65 @@ To connect to an external VNC GUI desktop, click 'Connect noVNC' above.</div>
                             </button>
                         </div>
                     </div>
-                    <pre><code>${code}</code></pre>
+                    <pre><code>${highlighted}</code></pre>
                 </div>
-            `;
+                `);
+                return '\n' + placeholder + '\n';
             });
 
-            // Convert inline single backticks
-            formatted = formatted.replace(/`([^`]+)`/g, '<code class="inline-code">$1</code>');
+            // Escape HTML outside of code blocks
+            processed = escapeHtml(processed);
 
-            return formatted;
+            // Inline code
+            processed = processed.replace(/`([^`]+)`/g, '<code class="inline-code">$1</code>');
+
+            // Bold
+            processed = processed.replace(/\*\*([\s\S]+?)\*\*/g, '<strong>$1</strong>');
+
+            // Italics
+            processed = processed.replace(/(^|[^\*])\*([^\*\n]+?)\*(?!\*)/g, '$1<em>$2</em>');
+
+            // Blockquotes
+            processed = processed.replace(/^&gt;\s*(.*$)/gim, '<blockquote>$1</blockquote>');
+
+            // Headers
+            processed = processed.replace(/^#### (.*$)/gim, '<h4>$1</h4>'); processed = processed.replace(/^### (.*$)/gim, '<h3>$1</h3>');
+            processed = processed.replace(/^## (.*$)/gim, '<h2>$1</h2>');
+            processed = processed.replace(/^# (.*$)/gim, '<h1>$1</h1>');
+
+            // Markdown Tables: | col | col |
+            processed = processed.replace(/(?:^\|.+\|$\n?)+/gm, function(tableBlock) {
+                const lines = tableBlock.trim().split('\n').filter(Boolean);
+                if (lines.length < 2) return tableBlock;
+                let tableHtml = '<table>';
+                let isHeader = true;
+                lines.forEach((line, idx) => {
+                    if (line.includes('---')) {
+                        isHeader = false;
+                        return;
+                    }
+                    const cells = line.split('|').slice(1, -1).map(c => c.trim());
+                    if (isHeader && idx === 0) {
+                        tableHtml += '<thead><tr>' + cells.map(c => '<th>' + c + '</th>').join('') + '</tr></thead><tbody>';
+                    } else {
+                        tableHtml += '<tr>' + cells.map(c => '<td>' + c + '</td>').join('') + '</tr>';
+                    }
+                });
+                tableHtml += '</tbody></table>';
+                return '\n' + tableHtml + '\n';
+            });
+
+            // Line breaks & paragraphs
+            processed = (function(src) { const lines = src.split('\n'); const out = []; let listTag = null; let pBuf = []; const flushP = () => { if (pBuf.length) { out.push('<p>' + pBuf.join('<br>') + '</p>'); pBuf = []; } }; const flushL = () => { if (listTag) { out.push('</' + listTag + '>'); listTag = null; } }; for (const r of lines) { const l = r.trim(); if (!l) { flushP(); flushL(); continue; } if (/^(__CODE_BLOCK_\d+__|<h[1-4]>|<blockquote>|<table>)/.test(l)) { flushP(); flushL(); out.push(l); continue; } if (/^(---|\*\*\*)$/.test(l)) { flushP(); flushL(); out.push('<hr>'); continue; } const ul = l.match(/^[-*•]\s+(.+)$/); if (ul) { flushP(); if (listTag !== 'ul') { flushL(); listTag = 'ul'; out.push('<ul>'); } out.push('<li>' + ul[1] + '</li>'); continue; } const ol = l.match(/^\d+\.\s+(.+)$/); if (ol) { flushP(); if (listTag !== 'ol') { flushL(); listTag = 'ol'; out.push('<ol>'); } out.push('<li>' + ol[1] + '</li>'); continue; } flushL(); pBuf.push(l); } flushP(); flushL(); return out.join(''); })(processed);
+            /* single-pass block formatting handled above */
+            /* paragraph wrapping handled above */
+
+            // Restore code blocks
+            codeBlocks.forEach((block, idx) => {
+                processed = processed.replace('__CODE_BLOCK_' + idx + '__', block);
+            });
+
+            return processed;
         }
 
         const judge0LangMap = {
@@ -3152,7 +3825,7 @@ To connect to an external VNC GUI desktop, click 'Connect noVNC' above.</div>
                         ? "Describe the AI image you want to generate in ultra detail..." 
                         : (currentStudioMode === 'video' 
                             ? "Describe the 4K 60FPS video & cinematic scene you want to generate..." 
-                            : "Type your message here...");
+                            : "Message MindHelix AI... (Shift + Enter for new line)");
                 }
                 if (sendBtn) {
                     sendBtn.disabled = false;
@@ -4196,43 +4869,92 @@ To connect to an external VNC GUI desktop, click 'Connect noVNC' above.</div>
             document.addEventListener("DOMContentLoaded", startInit);
         }
         window.addEventListener("load", startInit);
+
+        
+        // 7. Export Conversation to Markdown or JSON
+        function toggleExportMenu(e) {
+            if (e) e.stopPropagation();
+            const menu = document.getElementById("exportDropdownMenu");
+            if (!menu) return;
+            menu.style.display = menu.style.display === "flex" ? "none" : "flex";
+        }
+
+        function exportChatMarkdown() {
+            const chatBox = document.getElementById("chatBox");
+            const menu = document.getElementById("exportDropdownMenu");
+            if (menu) menu.style.display = "none";
+            if (!chatBox) return;
+
+            let md = "# MindHelix AI Conversation Transcript\n";
+            md += `Exported on: ${new Date().toLocaleString()}\n\n---\n\n`;
+
+            const rows = chatBox.querySelectorAll(".message-row");
+            if (rows.length === 0) {
+                showToast("No active conversation to export", "warning");
+                return;
+            }
+
+            rows.forEach(r => {
+                const isUser = r.classList.contains("user");
+                const textElem = r.querySelector(".message");
+                if (!textElem) return;
+                const text = textElem.innerText || textElem.textContent;
+                if (isUser) {
+                    md += `### 👤 You:\n${text}\n\n`;
+                } else {
+                    const modelTag = r.querySelector(".bot-model-tag")?.textContent?.trim() || "MindHelix AI";
+                    md += `### 🤖 MindHelix AI (${modelTag}):\n${text}\n\n---\n\n`;
+                }
+            });
+
+            const blob = new Blob([md], { type: "text/markdown;charset=utf-8" });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement("a");
+            a.href = url;
+            a.download = "mindhelix-chat-" + Date.now() + ".md";
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast("Conversation exported as Markdown", "success");
+        }
+
+        function exportChatJSON() {
+            const menu = document.getElementById("exportDropdownMenu");
+            if (menu) menu.style.display = "none";
+            const session = activeSessionId ? sessions.find(s => s.id === activeSessionId) : null;
+            const data = {
+                exportedAt: new Date().toISOString(),
+                session: session || { messages: getRecentConversationHistory() }
+            };
+            const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement("a");
+            a.href = url;
+            a.download = "mindhelix-session-" + Date.now() + ".json";
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast("Session exported as JSON", "success");
+        }
+
+        // Global Keyboard Shortcuts
+        document.addEventListener("keydown", (e) => {
+            if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "n") {
+                e.preventDefault();
+                createNewSession();
+            } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+                e.preventDefault();
+                const search = document.getElementById("sidebarSearchInput");
+                if (search) search.focus();
+            } else if (e.key === "Escape") {
+                closeModelDropdown();
+                closeUserMenu();
+                if (typeof closeLiveServerModal === "function") closeLiveServerModal();
+                if (typeof closeLightbox === "function") closeLightbox();
+            }
+        });
+
     </script>
-    <script src="shadcn.js"></script>
+    <script src="shadcn.js">
+</script>
 
-    <!-- SHADCN COMMAND PALETTE (CTRL + K) -->
-    <div class="cn-command-modal" id="cnCommandPalette"
-        onclick="if(event.target === this) Shadcn.closeCommandPalette()">
-        <div class="cn-command-box">
-            <div class="cn-command-header">
-                <i class="fa-solid fa-magnifying-glass" style="color: var(--muted-foreground);"></i>
-                <input class="cn-command-input" placeholder="Search commands, prompt templates, or navigate..."
-                    autofocus>
-                <span class="cn-command-kbd">ESC</span>
-            </div>
-            <div class="cn-command-list">
-                <div class="cn-command-item" onclick="Shadcn.closeCommandPalette(); createNewSession();">
-                    <span><i class="fa-solid fa-plus" style="margin-right:8px;"></i> Create New Chat Session</span>
-                    <span class="cn-command-kbd">↵</span>
-                </div>
-                <div class="cn-command-item" onclick="window.location.href='/components';">
-                    <span><i class="fa-solid fa-shapes" style="margin-right:8px;"></i> Open Shadcn UI Component
-                        Catalog</span>
-                    <span class="cn-command-kbd">↵</span>
-                </div>
-                <div class="cn-command-item" onclick="window.location.href='/dashboard';">
-                    <span><i class="fa-solid fa-chart-line" style="margin-right:8px;"></i> View Telemetry
-                        Dashboard</span>
-                    <span class="cn-command-kbd">↵</span>
-                </div>
-                <div class="cn-command-item"
-                    onclick="Shadcn.closeCommandPalette(); document.getElementById('userInput').value='Create a glassmorphic HTML card'; sendMessage();">
-                    <span><i class="fa-solid fa-wand-magic-sparkles" style="margin-right:8px;"></i> Prompt: Create
-                        Glassmorphic HTML Card</span>
-                    <span class="cn-command-kbd">↵</span>
-                </div>
-            </div>
-        </div>
-    </div>
 </body>
-
 </html>

@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover">
+    <title>AI Studio — MindHelix AI | Neural Chat Interface</title>
+    <meta name="description" content="MindHelix AI Studio - Multi-model neural chat interface with NVIDIA Nemotron, DeepSeek R1, and more.">
+
+    <!-- Fonts & Icons -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons+Sharp" rel="stylesheet">
+    <link rel="stylesheet" href="Dashbord.css">
+    <link rel="stylesheet" href="chat.css">
+    <link rel="stylesheet" href="ai-studio.css">
+
+    <script>
+        (function() {
+            const savedTheme = localStorage.getItem('mindhelix_theme') || 'dark';
+            if (savedTheme === 'light') {
+                document.documentElement.classList.add('light-mode-variables');
+                document.body ? document.body.classList.add('light-mode-variables') : document.addEventListener('DOMContentLoaded', () => document.body.classList.add('light-mode-variables'));
+            }
+        })();
+    </script>
+</head>
+
+<body>
+    <div class="container">
+        <!-- Sidebar Navigation -->
+        <aside>
+            <div class="toggle">
+                <div class="logo">
+                    <img src="1logo.svg" alt="MindHelix AI Logo" onerror="this.src='logo.svg'">
+                    <h2>Mind<span style="color: var(--color-primary);">Helix</span></h2>
+                </div>
+                <div class="close" id="close-btn">
+                    <span class="material-icons-sharp">close</span>
+                </div>
+            </div>
+
+            <div class="sidebar">
+                <a href="Dashbord.html">
+                    <span class="material-icons-sharp">dashboard</span>
+                    <h3>Dashboard</h3>
+                </a>
+                <a href="ai-studio.html" class="active">
+                    <span class="material-icons-sharp">auto_awesome</span>
+                    <h3>AI Studio</h3>
+                </a>
+                <a href="/firewall">
+                    <span class="material-icons-sharp">security</span>
+                    <h3>Firewall</h3>
+                    <span class="badge-pill">4L WAF</span>
+                </a>
+                <a href="Contact.html">
+                    <span class="material-icons-sharp">mail_outline</span>
+                    <h3>Contact</h3>
+                </a>
+                <a href="/">
+                    <span class="material-icons-sharp">home</span>
+                    <h3>Home</h3>
+                </a>
+                <a href="/login">
+                    <span class="material-icons-sharp">logout</span>
+                    <h3>Logout</h3>
+                </a>
+            </div>
+
+            <!-- Cluster Status -->
+            <div class="cluster-status-box">
+                <div class="status-header">
+                    <span>AI Models Active</span>
+                    <span class="pulse-dot"></span>
+                </div>
+                <div style="font-size: 0.82rem; font-weight: 700; color: var(--color-text-main); font-family: 'JetBrains Mono', monospace;">
+                    5/5 Models Online
+                </div>
+                <div style="font-size: 0.72rem; color: var(--color-text-sub); margin-top: 2px;">
+                    Avg Latency: 184ms • 99.94% Success
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Chat Interface -->
+        <main class="ai-studio-main">
+            <div class="studio-header">
+                <div class="title-group">
+                    <h1>
+                        AI Studio
+                        <span class="badge-edition">MULTI-MODEL</span>
+                    </h1>
+                    <p>Neural chat interface powered by 5-tier model cascade</p>
+                </div>
+                <div class="model-selector-compact">
+                    <div class="model-pill-compact active" data-model="Nemotron 3.5 Super VL">
+                        <span class="model-icon">⚡</span>
+                        <span>Nemotron 3.5 VL</span>
+                    </div>
+                    <div class="model-pill-compact" data-model="DeepSeek R1">
+                        <span class="model-icon">🧠</span>
+                        <span>DeepSeek R1</span>
+                    </div>
+                    <div class="model-pill-compact" data-model="Llama 3.3 70B">
+                        <span class="model-icon">🦙</span>
+                        <span>Llama 3.3</span>
+                    </div>
+                    <div class="model-pill-compact" data-model="Qwen 2.5 Coder">
+                        <span class="model-icon">💻</span>
+                        <span>Qwen Coder</span>
+                    </div>
+                    <div class="model-pill-compact" data-model="Mistral Nemo">
+                        <span class="model-icon">🌪️</span>
+                        <span>Mistral</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Chat Messages Container -->
+            <div class="chat-messages" id="chatMessages">
+                <div class="welcome-screen">
+                    <div class="model-badge">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"></path>
+                        </svg>
+                        <span id="active-model-name">NVIDIA/NEMOTRON-3.5-SUPER-VL</span>
+                    </div>
+
+                    <h1 class="welcome-title">Hi there! I'm here and ready to help.</h1>
+
+                    <p class="welcome-subtitle">
+                        What would you like to build or architect today? Feel free to share your requirements, and I can
+                        provide complete, production-ready implementations for web apps, backend services,
+                        scripts, or system designs.
+                    </p>
+
+                    <div class="suggestion-grid">
+                        <button class="suggestion-card" data-prompt="Help me build a modern dashboard with real-time analytics">
+                            <div class="suggestion-icon">🎨</div>
+                            <div class="suggestion-text">Build a Dashboard</div>
+                        </button>
+                        <button class="suggestion-card" data-prompt="Create a REST API with JWT authentication and PostgreSQL">
+                            <div class="suggestion-icon">🔐</div>
+                            <div class="suggestion-text">Design an API</div>
+                        </button>
+                        <button class="suggestion-card" data-prompt="Design a normalized database schema with Prisma ORM">
+                            <div class="suggestion-icon">💾</div>
+                            <div class="suggestion-text">Database Schema</div>
+                        </button>
+                        <button class="suggestion-card" data-prompt="Optimize my code performance and reduce bundle size">
+                            <div class="suggestion-icon">⚡</div>
+                            <div class="suggestion-text">Code Optimization</div>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Input Area -->
+            <div class="chat-input-container">
+                <div class="input-wrapper">
+                    <button class="attach-btn" title="Attach file">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"></path>
+                        </svg>
+                    </button>
+
+                    <textarea
+                        id="messageInput"
+                        placeholder="Type your message..."
+                        rows="1"
+                    ></textarea>
+
+                    <button class="send-btn" id="sendBtn" title="Send message">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <line x1="22" y1="2" x2="11" y2="13"></line>
+                            <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+                        </svg>
+                    </button>
+                </div>
+                <div class="input-footer">
+                    <span class="token-count">
+                        <span class="material-icons-sharp" style="font-size: 14px; margin-right: 4px;">check_circle</span>
+                        Ready • <span id="token-usage">0</span> tokens used
+                    </span>
+                    <div class="shortcuts-hint">
+                        <kbd>Enter</kbd> to send • <kbd>Shift+Enter</kbd> for new line
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <!-- Right Section - Conversation History & Stats -->
+        <div class="right-section">
+            <div class="right-nav">
+                <button class="menu-toggle-btn" id="menu-btn" aria-label="Toggle menu">
+                    <span class="material-icons-sharp">menu</span>
+                </button>
+
+                <div class="dark-mode-toggle" title="Toggle Dark/Light Mode">
+                    <span class="material-icons-sharp">light_mode</span>
+                    <span class="material-icons-sharp active">dark_mode</span>
+                </div>
+
+                <div class="profile-chip">
+                    <div class="info">
+                        <b>Admin</b>
+                        <small>AI Studio</small>
+                    </div>
+                    <img src="profile-1.jpg" alt="Admin Profile" class="avatar" onerror="this.src='1logo.svg'">
+                </div>
+            </div>
+
+            <!-- Session Stats Card -->
+            <div class="right-card">
+                <h3>
+                    <span>Current Session</span>
+                    <span class="material-icons-sharp" style="color: var(--color-primary); font-size: 18px;">analytics</span>
+                </h3>
+
+                <div class="donut-stats-grid">
+                    <div class="donut-stat-item">
+                        <div class="val" id="messages-count">0</div>
+                        <div class="lbl">Messages Sent</div>
+                    </div>
+                    <div class="donut-stat-item">
+                        <div class="val" style="color: var(--color-success);" id="avg-latency">0ms</div>
+                        <div class="lbl">Avg Latency</div>
+                    </div>
+                    <div class="donut-stat-item">
+                        <div class="val" style="color: var(--color-accent);" id="tokens-today">0</div>
+                        <div class="lbl">Tokens Today</div>
+                    </div>
+                    <div class="donut-stat-item">
+                        <div class="val" style="color: var(--color-warning);">99.9%</div>
+                        <div class="lbl">Success Rate</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Recent Conversations -->
+            <div class="right-card">
+                <h3>
+                    <span>Recent Conversations</span>
+                    <button class="btn-icon" onclick="clearHistory()" title="Clear history">
+                        <span class="material-icons-sharp" style="font-size: 16px;">delete_outline</span>
+                    </button>
+                </h3>
+
+                <div class="conversations-list-right" id="conversationsList">
+                    <div class="conversation-item-right">
+                        <div class="conv-icon">💬</div>
+                        <div class="conv-content">
+                            <div class="conv-title">Welcome Session</div>
+                            <div class="conv-preview">Start your first conversation...</div>
+                            <div class="conv-time">Just now</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="orders.js"></script>
+    <script src="index.js"></script>
+    <script src="ai-studio.js"></script>
+</body>
+</html>

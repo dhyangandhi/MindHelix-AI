@@ -1,1392 +1,1249 @@
 <!DOCTYPE html>
-<html lang="en">
-
+<html lang="en" data-theme="dark">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover">
-    <title>MindHelix AI | Next-Gen Intelligent AI Platform</title>
-    <meta name="description"
-        content="Experience the power of MindHelix AI. Conversational AI, intelligent automation, smart analytics, and seamless workflows.">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="MindHelix AI — Enterprise-grade multi-model AI workspace with 5-tier autonomous cascade, isolated Node/Python/noVNC code sandboxes, FLUX.1 8K imaging, and 4-layer edge firewall.">
+    <title>MindHelix AI | Neural Workflows &amp; Autonomous Intelligence</title>
 
-    <!-- Google Fonts & FontAwesome / Boxicons -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link
-        href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Outfit:wght@400;500;600;700;800;900&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap"
-        rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link href='https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css' rel='stylesheet'>
-
-    <!-- Custom & Responsive Stylesheets -->
-    <link rel="stylesheet" href="home.css">
-    <link rel="stylesheet" href="responsive.css">
-    <script src="responsive.js" defer></script>
-    <style>
-        /* Precision Center Alignment for Desktop Navbar Links */
-        @media (min-width: 901px) {
-            .navbar,
-            #navbar {
-                position: fixed !important;
-                display: flex !important;
-                align-items: center !important;
-                justify-content: space-between !important;
-            }
-            .navbar .brand {
-                position: relative !important;
-                z-index: 2 !important;
-            }
-            .navbar .nav-links {
-                position: absolute !important;
-                left: 50% !important;
-                top: 50% !important;
-                transform: translate(-50%, -50%) !important;
-                margin: 0 !important;
-                padding: 0 !important;
-                display: flex !important;
-                align-items: center !important;
-                justify-content: center !important;
-                gap: clamp(14px, 2vw, 32px) !important;
-                list-style: none !important;
-                z-index: 1 !important;
-                pointer-events: auto !important;
-                width: max-content !important;
-            }
-            .navbar .nav-actions {
-                position: relative !important;
-                margin-left: auto !important;
-                z-index: 2 !important;
-            }
-        }
-    </style>
-    <!-- Immediate theme initialization to prevent flash -->
+    <!-- Pre-init Theme (Zero FOUC) -->
     <script>
-        (function() {
-            const savedTheme = localStorage.getItem('mindhelix_theme') || 
-                (window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
-            if (savedTheme === 'light') {
-                document.documentElement.setAttribute('data-theme', 'light');
-                document.body ? document.body.classList.add('light-theme') : document.addEventListener('DOMContentLoaded', () => document.body.classList.add('light-theme'));
-            }
+        (function () {
+            try {
+                var saved = localStorage.getItem('mindhelix_theme') || 'dark';
+                document.documentElement.setAttribute('data-theme', saved);
+                if (saved === 'light') {
+                    document.documentElement.classList.add('light-theme');
+                }
+            } catch (e) {}
         })();
     </script>
+
+    <!-- Icons & Fonts -->
+    <link href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="home.css">
 </head>
-
 <body>
-
-    <!-- TOP SCROLL PROGRESS BAR -->
-    <div id="scrollProgressBar" class="scroll-progress-bar"></div>
-
-    <!-- WELCOME SPLASH SCREEN OVERLAY -->
-    <div class="welcome-overlay" id="welcomeOverlay">
-        <script>if (sessionStorage.getItem('welcomeShown')) { document.write('<style>#welcomeOverlay{display:none!important;}</style>'); }</script>
-        <div class="welcome-card">
-            <div class="welcome-logo">
-                <img src="logo.svg" alt="MindHelix AI Logo">
-            </div>
-            <h2 class="welcome-title">Welcome to Mind<span
-                    style="background: linear-gradient(135deg, #ff8a65, #ff5e36); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">Helix</span>
-            </h2>
-            <p class="welcome-desc">Next-Gen Intelligent AI Platform & Neural Workflows</p>
-
-            <div class="welcome-progress-bar">
-                <div class="welcome-progress-fill" id="welcomeProgress"></div>
-            </div>
-
-            <button onclick="dismissWelcome()" class="btn btn-primary btn-lg" style="width: 100%;">
-                <i class="fa-solid fa-rocket"></i> Enter Platform
-            </button>
-        </div>
+    <!-- SCROLL PROGRESS -->
+    <div class="scroll-progress-container">
+        <div class="scroll-progress-bar" id="scrollProgressBar"></div>
     </div>
 
-    <!-- INTERACTIVE NEURAL PARTICLES CANVAS -->
-    <canvas id="neuralCanvas" class="neural-canvas"></canvas>
+    <!-- AMBIENT LAYER -->
+    <canvas id="neuralCanvas" class="neural-canvas" aria-hidden="true"></canvas>
+    <div id="cursorGlow" class="cursor-glow" aria-hidden="true"></div>
+    <div class="bg-ambient" aria-hidden="true"></div>
+    <div class="bg-grid" aria-hidden="true"></div>
 
-    <!-- AMBIENT CURSOR GLOW -->
-    <div id="cursorGlow" class="cursor-glow"></div>
-
-    <!-- BACKGROUND GLOW EFFECTS -->
-    <div class="bg-ambient">
-        <div class="bg-orb bg-orb-1"></div>
-        <div class="bg-orb bg-orb-2"></div>
-        <div class="bg-orb bg-orb-3"></div>
-    </div>
-    <div class="bg-grid"></div>
-
-    <!-- NAVIGATION BAR -->
+    <!-- ========================================================================
+         NAVIGATION HEADER
+         ======================================================================== -->
     <nav class="navbar" id="navbar">
-        <a href="index.html" class="brand">
+        <a href="/" class="brand">
             <div class="brand-icon">
                 <img src="logo.svg" alt="MindHelix AI Logo">
             </div>
-            <div class="brand-text">Mind<span>Helix</span></div>
+            <div class="brand-text">Mind<span>Helix</span> <span class="brand-version">v2.5</span></div>
         </a>
 
         <ul class="nav-links">
             <li class="nav-link"><a href="#home" class="active">Home</a></li>
-            <li class="nav-link"><a href="#features">Features</a></li>
-            <li class="nav-link"><a href="#how-it-works">How It Works</a></li>
-            <li class="nav-link"><a href="#demo">AI Demo</a></li>
-            <li class="nav-link"><a href="ai.html"><i class="fa-solid fa-server" style="color: #a855f7; margin-right: 4px;"></i> Live Studio</a></li>
-            <li class="nav-link"><a href="Contact.html">Contact</a></li>
+            <li class="nav-link"><a href="#features">Architecture</a></li>
+            <li class="nav-link"><a href="#how-it-works">Workflow</a></li>
+            <li class="nav-link"><a href="#demo">Playground</a></li>
+            <li class="nav-link"><a href="/ai"><span class="nav-studio-dot"></span> Live Studio</a></li>
+            <li class="nav-link"><a href="/contact">Contact</a></li>
         </ul>
 
         <div class="nav-actions">
-            <!-- LIGHT / DARK MODE TOGGLE BUTTON -->
-            <button type="button" class="theme-toggle-btn magnetic-btn" id="themeToggleBtn" onclick="toggleTheme()" aria-label="Toggle Light and Dark Mode" title="Switch Theme">
+            <button type="button" class="theme-toggle-btn" id="themeToggleBtn" onclick="toggleTheme()"
+                aria-label="Toggle Light and Dark Mode" title="Switch Theme">
                 <i class="bx bx-sun" id="themeIcon"></i>
             </button>
-            <a href="login.html" class="btn btn-glass magnetic-btn" id="navLoginBtn">
+            <a href="/login" class="btn btn-glass" id="navLoginBtn">
                 <i class="bx bxs-lock-open-alt"></i> Login
             </a>
-            <a href="register.html" class="btn btn-primary magnetic-btn" id="navRegisterBtn">
-                <i class="bx bxs-user-plus"></i> Get Started
+            <a href="/register" class="btn btn-primary" id="navRegisterBtn">
+                <i class="bx bxs-zap"></i> Get Started
             </a>
+            <button type="button" class="mobile-menu-btn" id="mobileMenuBtn" onclick="toggleMobileDrawer()"
+                aria-label="Open Navigation Menu" aria-expanded="false">
+                <i class="bx bx-menu" id="mobileMenuIcon"></i>
+            </button>
         </div>
-        <!-- CENTER NAVBAR MINIMIZE TAB -->
-        <button type="button" class="navbar-minimize-tab" id="navbarMinimizeBtn" onclick="toggleNavbarMinimize()" title="Minimize Navigation Header" aria-label="Minimize Navigation Header">
+
+        <button type="button" class="navbar-minimize-tab" id="navbarMinimizeBtn" onclick="toggleNavbarMinimize()"
+            title="Minimize Navigation Header" aria-label="Minimize Navigation Header">
             <i class="fa-solid fa-caret-up" id="navbarMinimizeIcon"></i>
         </button>
     </nav>
 
-    <!-- HERO SECTION -->
-    <section class="hero" id="home">
-        <div class="hero-content">
-            <div class="badge-pill">
-                <span class="badge-dot"></span>
-                <span>✨ MINDHELIX AI v2.5 • Next-Gen Neural Workflows</span>
-                <span class="badge-tag">PRO</span>
-            </div>
-
-            <h1 class="hero-title">
-                Transform Your Work with <span class="animated-word-wrapper"><span class="gradient-text animated-word" id="animatedWord">Intelligent AI</span></span>
-            </h1>
-
-            <p class="hero-description">
-                Unlock the future of conversational intelligence, automated tasks, real-time analytics, and
-                high-performance neural workflows—all designed to elevate your productivity.
-            </p>
-
-            <div class="hero-cta">
-                <a href="login.html" class="btn btn-primary btn-lg magnetic-btn">
-                    <i class="bx bxs-log-in-circle"></i> Login to Account
-                </a>
-                <span class="cta-or">OR</span>
-                <a href="register.html" class="btn btn-glass btn-lg magnetic-btn">
-                    <i class="bx bxs-user-plus"></i> Create Free Account
-                </a>
-                <span class="cta-or">OR</span>
-                <a href="ai.html" id="tryAiAssistantBtn" class="btn btn-glow btn-lg magnetic-btn" onclick="handleTryAiClick(event)">
-                    <i class="fa-solid fa-robot"></i> Try AI Assistant Now
-                </a>
-            </div>
-
-            <div class="hero-stats-row">
-                <div class="stat-item">
-                    <h4 id="statUptime" data-target="99.9" data-suffix="%">99.9%</h4>
-                    <p>Uptime & Reliability</p>
-                </div>
-                <div class="stat-item">
-                    <h4 id="statUsers" data-target="50" data-suffix="K+">50K+</h4>
-                    <p>Active Users</p>
-                </div>
-                <div class="stat-item">
-                    <h4 id="statLatency" data-target="18" data-prefix="<" data-suffix="ms">&lt;18ms</h4>
-                    <p>Response Latency</p>
-                </div>
-            </div>
+    <!-- MOBILE NAVIGATION DRAWER -->
+    <div class="mobile-nav-drawer" id="mobileNavDrawer" aria-hidden="true">
+        <a href="#home" class="active" onclick="closeMobileDrawer()"><span>Home</span><i class="bx bx-chevron-right"></i></a>
+        <a href="#features" onclick="closeMobileDrawer()"><span>Architecture</span><i class="bx bx-chevron-right"></i></a>
+        <a href="#how-it-works" onclick="closeMobileDrawer()"><span>Workflow</span><i class="bx bx-chevron-right"></i></a>
+        <a href="#demo" onclick="closeMobileDrawer()"><span>Playground</span><i class="bx bx-chevron-right"></i></a>
+        <a href="/ai" onclick="closeMobileDrawer()"><span>Live Studio</span><span class="nav-studio-dot"></span></a>
+        <a href="/dashboard" onclick="closeMobileDrawer()"><span>Dashboard</span><i class="bx bx-chevron-right"></i></a>
+        <a href="/firewall" onclick="closeMobileDrawer()"><span>Firewall WAF</span><i class="bx bx-shield-quarter"></i></a>
+        <a href="/contact" onclick="closeMobileDrawer()"><span>Contact</span><i class="bx bx-chevron-right"></i></a>
+        <div class="mobile-drawer-actions">
+            <a href="/login" class="btn btn-glass" id="mobileLoginBtn">Login</a>
+            <a href="/register" class="btn btn-primary" id="mobileRegisterBtn">Get Started</a>
         </div>
+    </div>
 
-        <!-- HERO VISUAL MOCKUP -->
-        <div class="hero-visual">
-            <!-- Floating Badge Top -->
-            <div class="floating-badge badge-top">
-                <div class="badge-icon icon-orange">
-                    <i class="fa-solid fa-bolt"></i>
+    <!-- ========================================================================
+         HERO SECTION (Above-the-Fold Command Deck)
+         ======================================================================== -->
+    <section class="hero" id="home">
+        <div class="hero-inner">
+            <div class="hero-content">
+                <div class="hero-pill">
+                    <span class="hero-pill-badge"><span class="pulse-dot"></span> Live v2.5</span>
+                    <span>5-Tier Cascade &bull; 4-Layer Edge WAF &bull; Sandboxes</span>
                 </div>
-                <div class="badge-text">
-                    <h5>Ultra Fast</h5>
-                    <p>Real-time AI Responses</p>
+
+                <h1 class="hero-title">
+                    Command Intelligence.<br>
+                    <span class="animated-word-wrapper">
+                        <span class="gradient-text animated-word" id="animatedWord">Neural Workflows</span>
+                    </span>
+                </h1>
+
+                <p class="hero-description">
+                    A unified AI command center combining Nemotron 3.5 multi-model routing,
+                    isolated Node &amp; Python code sandboxes, FLUX.1 8K imaging, and hardware-grade firewall protection.
+                </p>
+
+                <div class="hero-cta">
+                    <a href="/ai" class="btn btn-primary btn-lg" id="tryAiAssistantBtn" onclick="handleTryAiClick(event)">
+                        <i class="bx bxs-rocket"></i> Launch AI Studio
+                    </a>
+                    <a href="#demo" class="btn btn-glass btn-lg">
+                        <i class="bx bx-terminal"></i> Explore Interactive Demo
+                    </a>
+                    <span class="hero-trust-note">
+                        <i class="bx bxs-check-shield"></i> Instant access &bull; Zero setup
+                    </span>
+                </div>
+
+                <div class="hero-stats-row">
+                    <div class="stat-item">
+                        <span class="stat-value" id="statUptime" data-target="99.9" data-suffix="%">99.9%</span>
+                        <span class="stat-label">Cascade Uptime SLA</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-value" id="statUsers" data-target="50" data-suffix="K+">50K+</span>
+                        <span class="stat-label">Active Engineers</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-value" id="statLatency" data-prefix="<" data-target="18" data-suffix="ms">&lt;18ms</span>
+                        <span class="stat-label">Neural Failover Latency</span>
+                    </div>
                 </div>
             </div>
 
-            <!-- Main Mockup Container -->
-            <div class="hero-card tilt-card" id="heroCard">
-                <div class="card-header">
-                    <div class="window-dots">
-                        <span class="dot dot-red"></span>
-                        <span class="dot dot-yellow"></span>
-                        <span class="dot dot-green"></span>
-                    </div>
-                    <div class="card-header-title">
-                        <i class="fa-solid fa-brain" style="color:#ff5e36;"></i> MindHelix AI Assistant
-                    </div>
-                </div>
+            <!-- INTERACTIVE HERO COMMAND WORKBENCH -->
+            <div class="hero-visual">
+                <div class="hero-workbench" id="heroCard">
+                    <div class="workbench-header">
+                        <div class="window-dots" aria-hidden="true">
+                            <span class="window-dot red"></span>
+                            <span class="window-dot amber"></span>
+                            <span class="window-dot green"></span>
+                        </div>
 
-                <div class="card-body">
-                    <div class="chat-bubble user">
-                        Hi! Can you summarize the performance stats and write a quick update for our team?
+                        <div class="workbench-tabs" role="tablist" aria-label="Workbench Modes">
+                            <button type="button" class="wb-tab active" data-wb="chat" onclick="switchWorkbenchTab(this, 'chat')">
+                                <i class="bx bx-message-square-dots"></i> Chat
+                            </button>
+                            <button type="button" class="wb-tab" data-wb="sandbox" onclick="switchWorkbenchTab(this, 'sandbox')">
+                                <i class="bx bx-terminal"></i> Sandbox
+                            </button>
+                            <button type="button" class="wb-tab" data-wb="firewall" onclick="switchWorkbenchTab(this, 'firewall')">
+                                <i class="bx bx-shield-quarter"></i> WAF
+                            </button>
+                        </div>
+
+                        <span class="wb-status-pill">
+                            <span class="pulse-dot" style="background:#34d399;"></span> 18ms
+                        </span>
                     </div>
 
-                    <div class="chat-bubble ai">
-                        <i class="fa-solid fa-sparkles" style="color: #ff8a65; margin-right: 6px;"></i>
-                        <strong>MindHelix AI:</strong> Absolutely! Your dashboard shows a <strong>34% increase</strong>
-                        in user engagement this week. All API endpoints are performing at 100% operational status.
+                    <div class="workbench-body">
+                        <!-- TAB 1: NEURAL CHAT -->
+                        <div class="wb-panel active" id="wbPanelChat">
+                            <div class="wb-model-bar">
+                                <span><i class="bx bx-layer"></i> Tier 1 Route: <span class="wb-model-tag">nvidia/nemotron-3.5-super</span></span>
+                                <span>AES-256 Active</span>
+                            </div>
+
+                            <div class="wb-chat-user">
+                                Audit our API gateway throughput and scaffold an auto-failover circuit breaker.
+                            </div>
+
+                            <div class="wb-chat-ai">
+                                <strong>MindHelix Engine:</strong> Analyzed 14 microservices across 3 edge zones. Throughput climbed <strong>+34.8%</strong> after enabling 5-tier neural caching. Ready to deploy circuit-breaker middleware to sandbox.
+                                <div class="wb-kpi-chips">
+                                    <span class="wb-chip">&#10003; P99 Latency: 18.4ms</span>
+                                    <span class="wb-chip purple">0.0% Error Cascade</span>
+                                    <span class="wb-chip">&#10003; WAF Verified</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- TAB 2: LIVE SANDBOX -->
+                        <div class="wb-panel" id="wbPanelSandbox">
+                            <div class="wb-model-bar">
+                                <span><i class="bx bx-code-block"></i> Runtime: <span class="wb-model-tag">Python 3.12 + noVNC Container</span></span>
+                                <span>Isolated TTY</span>
+                            </div>
+                            <div class="wb-terminal">
+                                <div><span class="term-cmd">$ mindhelix exec --runtime python3 circuit_audit.py</span></div>
+                                <div class="term-dim">[sandbox] mounting ephemeral volume /workspace...</div>
+                                <div><span class="term-ok">&#10003;</span> Connected 5-tier model router (failover ready)</div>
+                                <div><span class="term-ok">&#10003;</span> Benchmarked 10,000 req/s &mdash; avg <span class="term-warn">17.8ms</span></div>
+                                <div><span class="term-ok">&#10003;</span> Zero sandbox escapes &bull; Memory: 64MB / 512MB</div>
+                                <div class="term-dim">Process exited with code 0 &bull; Artifacts synced.</div>
+                            </div>
+                        </div>
+
+                        <!-- TAB 3: 4-LAYER WAF -->
+                        <div class="wb-panel" id="wbPanelFirewall">
+                            <div class="wb-model-bar">
+                                <span><i class="bx bx-shield-alt-2"></i> Perimeter: <span class="wb-model-tag">4-Layer Autonomous WAF</span></span>
+                                <span>Threat Score: 0.01</span>
+                            </div>
+                            <div class="wb-waf-grid">
+                                <div class="wb-waf-item">
+                                    <span class="wb-waf-layer">LAYER 01 &bull; RATE GUARD</span>
+                                    <span class="wb-waf-title">Burst Flood Limiter</span>
+                                    <span class="wb-waf-meta">Sliding window &bull; Enforced</span>
+                                </div>
+                                <div class="wb-waf-item">
+                                    <span class="wb-waf-layer">LAYER 02 &bull; PAYLOAD WAF</span>
+                                    <span class="wb-waf-title">SQLi &amp; XSS Blocker</span>
+                                    <span class="wb-waf-meta">Regex + AST inspection</span>
+                                </div>
+                                <div class="wb-waf-item">
+                                    <span class="wb-waf-layer">LAYER 03 &bull; SANITIZER</span>
+                                    <span class="wb-waf-title">Prompt Injection Guard</span>
+                                    <span class="wb-waf-meta">Zero trust schema check</span>
+                                </div>
+                                <div class="wb-waf-item">
+                                    <span class="wb-waf-layer">LAYER 04 &bull; CRYPTO</span>
+                                    <span class="wb-waf-title">JWT + AES-256 Vault</span>
+                                    <span class="wb-waf-meta">Hardware-signed tokens</span>
+                                </div>
+                            </div>
+                        </div>
                     </div>
 
-                    <div class="ai-typing">
-                        <span class="typing-dot"></span>
-                        <span class="typing-dot"></span>
-                        <span class="typing-dot"></span>
-                        <span style="font-size: 12px; color: #94a3b8; margin-left: 6px;">AI is generating
-                            analysis...</span>
+                    <div class="workbench-footer">
+                        <div class="wb-footer-metrics">
+                            <span><i class="bx bxs-bolt"></i> Cascade Ready</span>
+                            <span><i class="bx bxs-lock-alt"></i> Zero-Trust Session</span>
+                        </div>
+                        <span>Switch tabs above &uarr;</span>
                     </div>
-                </div>
-            </div>
-
-            <!-- Floating Badge Bottom -->
-            <div class="floating-badge badge-bottom">
-                <div class="badge-icon icon-purple">
-                    <i class="fa-solid fa-shield-halved"></i>
-                </div>
-                <div class="badge-text">
-                    <h5>256-Bit Encrypted</h5>
-                    <p>Secure & Private</p>
                 </div>
             </div>
         </div>
     </section>
 
-    <!-- ANIMATED INFINITE TECH MARQUEE RIBBON -->
-    <div class="marquee-strip">
+    <!-- ========================================================================
+         TECH STACK MARQUEE STRIP
+         ======================================================================== -->
+    <div class="marquee-strip" aria-label="Core Platform Technologies">
         <div class="marquee-track">
             <div class="marquee-content">
-                <span class="marquee-item"><i class="fa-solid fa-brain"></i> Neural LLM Engine</span>
-                <span class="marquee-item"><i class="fa-solid fa-bolt"></i> 18ms Edge Inference</span>
-                <span class="marquee-item"><i class="fa-solid fa-shield-halved"></i> 4-Layer Defense Guard</span>
-                <span class="marquee-item"><i class="fa-solid fa-lock"></i> Zero-Plaintext AES-256</span>
-                <span class="marquee-item"><i class="fa-solid fa-network-wired"></i> Distributed WebSockets</span>
-                <span class="marquee-item"><i class="fa-solid fa-wand-magic-sparkles"></i> Autonomous AI Workflows</span>
-                <span class="marquee-item"><i class="fa-solid fa-code"></i> Developer API & SDK</span>
+                <div class="marquee-item"><i class="bx bx-git-branch"></i> 5-Tier Autonomous Cascade</div>
+                <div class="marquee-item"><i class="bx bx-chip"></i> NVIDIA Nemotron 3.5 Super</div>
+                <div class="marquee-item"><i class="bx bx-shield-quarter"></i> 4-Layer Edge Firewall WAF</div>
+                <div class="marquee-item"><i class="bx bx-terminal"></i> Python, Node &amp; Bash Sandboxes</div>
+                <div class="marquee-item"><i class="bx bx-image-add"></i> FLUX.1 8K Vision Studio</div>
+                <div class="marquee-item"><i class="bx bx-desktop"></i> Live noVNC GUI Container</div>
+                <div class="marquee-item"><i class="bx bx-data"></i> PostgreSQL + AES-256 Storage</div>
+                <div class="marquee-item"><i class="bx bx-devices"></i> Web, Electron &amp; Android Parity</div>
             </div>
             <div class="marquee-content" aria-hidden="true">
-                <span class="marquee-item"><i class="fa-solid fa-brain"></i> Neural LLM Engine</span>
-                <span class="marquee-item"><i class="fa-solid fa-bolt"></i> 18ms Edge Inference</span>
-                <span class="marquee-item"><i class="fa-solid fa-shield-halved"></i> 4-Layer Defense Guard</span>
-                <span class="marquee-item"><i class="fa-solid fa-lock"></i> Zero-Plaintext AES-256</span>
-                <span class="marquee-item"><i class="fa-solid fa-network-wired"></i> Distributed WebSockets</span>
-                <span class="marquee-item"><i class="fa-solid fa-wand-magic-sparkles"></i> Autonomous AI Workflows</span>
-                <span class="marquee-item"><i class="fa-solid fa-code"></i> Developer API & SDK</span>
+                <div class="marquee-item"><i class="bx bx-git-branch"></i> 5-Tier Autonomous Cascade</div>
+                <div class="marquee-item"><i class="bx bx-chip"></i> NVIDIA Nemotron 3.5 Super</div>
+                <div class="marquee-item"><i class="bx bx-shield-quarter"></i> 4-Layer Edge Firewall WAF</div>
+                <div class="marquee-item"><i class="bx bx-terminal"></i> Python, Node &amp; Bash Sandboxes</div>
+                <div class="marquee-item"><i class="bx bx-image-add"></i> FLUX.1 8K Vision Studio</div>
+                <div class="marquee-item"><i class="bx bx-desktop"></i> Live noVNC GUI Container</div>
+                <div class="marquee-item"><i class="bx bx-data"></i> PostgreSQL + AES-256 Storage</div>
+                <div class="marquee-item"><i class="bx bx-devices"></i> Web, Electron &amp; Android Parity</div>
             </div>
         </div>
     </div>
 
-    <!-- FEATURES SECTION -->
-    <section class="section" id="features">
-        <div class="section-header reveal">
-            <span class="section-subtitle">Powerful Features</span>
-            <h2 class="section-title">Built for Speed, Security & Scalability</h2>
-            <p class="section-desc">Discover the cutting-edge suite of tools engineered to make complex tasks simple and
-                instantaneous.</p>
-        </div>
-
-        <div class="features-grid">
-            <!-- Feature 1 -->
-            <div class="feature-card tilt-card reveal delay-1">
-                <div class="feature-top">
-                    <div class="feature-icon">
-                        <i class="fa-solid fa-comments"></i>
-                    </div>
-                    <span class="feature-badge">CORE AI</span>
-                </div>
-                <h3 class="feature-title">Smart Conversational AI</h3>
-                <p class="feature-text">Engage in natural, intelligent dialogues with an AI context memory built to
-                    solve complex problems and answer queries instantly.</p>
-            </div>
-
-            <!-- Feature 2 -->
-            <div class="feature-card tilt-card reveal delay-2">
-                <div class="feature-top">
-                    <div class="feature-icon">
-                        <i class="fa-solid fa-chart-line"></i>
-                    </div>
-                    <span class="feature-badge">ANALYTICS</span>
-                </div>
-                <h3 class="feature-title">Real-Time Analytics</h3>
-                <p class="feature-text">Track metrics, user activity, and AI token usages effortlessly through an
-                    intuitive interactive live dashboard.</p>
-            </div>
-
-            <!-- Feature 3 -->
-            <div class="feature-card tilt-card reveal delay-3">
-                <div class="feature-top">
-                    <div class="feature-icon">
-                        <i class="fa-solid fa-shield-virus"></i>
-                    </div>
-                    <span class="feature-badge">SECURITY</span>
-                </div>
-                <h3 class="feature-title">Enterprise Security</h3>
-                <p class="feature-text">Your privacy is top priority. Built with AES-256 encryption, hashed
-                    authentication, and zero third-party data tracking.</p>
-            </div>
-
-            <!-- Feature 4 -->
-            <div class="feature-card tilt-card reveal delay-1">
-                <div class="feature-top">
-                    <div class="feature-icon">
-                        <i class="fa-solid fa-bolt"></i>
-                    </div>
-                    <span class="feature-badge">SPEED</span>
-                </div>
-                <h3 class="feature-title">Instant Response Time</h3>
-                <p class="feature-text">Powered by ultra-optimized streaming web servers to deliver lightning fast code
-                    generation and textual answers.</p>
-            </div>
-
-            <!-- Feature 5 -->
-            <div class="feature-card tilt-card reveal delay-2">
-                <div class="feature-top">
-                    <div class="feature-icon">
-                        <i class="fa-solid fa-laptop-code"></i>
-                    </div>
-                    <span class="feature-badge">DEV API</span>
-                </div>
-                <h3 class="feature-title">Developer Friendly</h3>
-                <p class="feature-text">Seamless REST API integration, flexible database connectivity, and comprehensive
-                    backend documentation.</p>
-            </div>
-
-            <!-- Feature 6 -->
-            <div class="feature-card tilt-card reveal delay-3">
-                <div class="feature-top">
-                    <div class="feature-icon">
-                        <i class="fa-solid fa-wand-magic-sparkles"></i>
-                    </div>
-                    <span class="feature-badge">WORKFLOWS</span>
-                </div>
-                <h3 class="feature-title">Customizable Workflows</h3>
-                <p class="feature-text">Tailor system prompts, UI themes, and AI personas to fit your organization's
-                    exact operational requirements.</p>
-            </div>
-        </div>
-    </section>
-
-    <!-- HOW IT WORKS SECTION -->
-    <section class="section" id="how-it-works">
-        <div class="section-header reveal">
-            <span class="section-subtitle">Simple Setup</span>
-            <h2 class="section-title">Get Started in 3 Easy Steps</h2>
-            <p class="section-desc">Experience seamless onboarding designed to get you up and running within seconds.
+    <!-- ========================================================================
+         BENTO ARCHITECTURE SECTION (#features)
+         ======================================================================== -->
+    <section class="section reveal" id="features">
+        <div class="section-header">
+            <div class="section-tag"><i class="bx bx-grid-alt"></i> Architecture</div>
+            <h2 class="section-title">Engineered for High-Stakes AI Execution</h2>
+            <p class="section-subtitle">
+                Every subsystem inside MindHelix AI is built for deterministic uptime, cryptographic security, and instant multi-runtime execution.
             </p>
         </div>
 
-        <div class="steps-container">
-            <div class="step-card tilt-card reveal delay-1">
-                <div class="step-number">01</div>
-                <h3 class="step-title">Create Account</h3>
-                <p class="step-desc">Sign up with your credentials in seconds. No lengthy forms or complex verification
-                    steps required.</p>
+        <div class="bento-grid">
+            <!-- BENTO 1 (7 cols): 5-Tier Autonomous Model Cascade -->
+            <article class="bento-card bento-span-7 spotlight-card">
+                <div>
+                    <div class="bento-top">
+                        <div class="bento-icon"><i class="bx bx-network-chart"></i></div>
+                        <span class="bento-badge">ZERO-DROP ROUTING</span>
+                    </div>
+                    <h3 class="bento-title" style="margin-top:16px;">5-Tier Autonomous Model Cascade</h3>
+                    <p class="bento-desc">
+                        Sub-20ms health probing routes prompts across leading foundation models and auto-fails over instantaneously if an upstream provider throttles.
+                    </p>
+                </div>
+                <div class="cascade-chain">
+                    <span class="cascade-node primary">T1: Nemotron 3.5</span>
+                    <span class="cascade-arrow">&rarr;</span>
+                    <span class="cascade-node">T2: Qwen3</span>
+                    <span class="cascade-arrow">&rarr;</span>
+                    <span class="cascade-node">T3: Llama 3.3</span>
+                    <span class="cascade-arrow">&rarr;</span>
+                    <span class="cascade-node">T4: Mistral</span>
+                    <span class="cascade-arrow">&rarr;</span>
+                    <span class="cascade-node">T5: Gemini Flash</span>
+                </div>
+            </article>
+
+            <!-- BENTO 2 (5 cols): 4-Layer Security Firewall -->
+            <article class="bento-card bento-span-5 spotlight-card">
+                <div>
+                    <div class="bento-top">
+                        <div class="bento-icon emerald"><i class="bx bx-shield-quarter"></i></div>
+                        <span class="bento-badge">99.98% BLOCK RATE</span>
+                    </div>
+                    <h3 class="bento-title" style="margin-top:16px;">4-Layer Real-Time Edge WAF</h3>
+                    <p class="bento-desc">
+                        Inspects every payload against SQL injection, XSS, brute-force bursts, and prompt manipulation before inference starts.
+                    </p>
+                </div>
+                <div class="waf-mini-matrix">
+                    <div class="waf-mini-cell"><span>L1 Rate Limiter</span><span class="status">ACTIVE</span></div>
+                    <div class="waf-mini-cell"><span>L2 SQLi/XSS</span><span class="status">ACTIVE</span></div>
+                    <div class="waf-mini-cell"><span>L3 Sanitizer</span><span class="status">ACTIVE</span></div>
+                    <div class="waf-mini-cell"><span>L4 Zero-Trust</span><span class="status">ACTIVE</span></div>
+                </div>
+                <a href="/firewall" class="bento-link">Inspect Live WAF Monitor <i class="bx bx-right-arrow-alt"></i></a>
+            </article>
+
+            <!-- BENTO 3 (5 cols): Isolated Multi-Runtime Code Sandbox -->
+            <article class="bento-card bento-span-5 spotlight-card">
+                <div>
+                    <div class="bento-top">
+                        <div class="bento-icon cyan"><i class="bx bx-terminal"></i></div>
+                        <span class="bento-badge">ISOLATED TTY + noVNC</span>
+                    </div>
+                    <h3 class="bento-title" style="margin-top:16px;">Live Multi-Runtime Sandbox</h3>
+                    <p class="bento-desc">
+                        Run Python, Node.js, shell automations, and GUI previews in ephemeral containers directly alongside AI chat threads.
+                    </p>
+                </div>
+                <div class="mini-terminal">
+                    <div><span class="term-cmd">&gt;</span> node --test api.spec.mjs</div>
+                    <div><span class="term-ok">&#10003; 18 assertions passed</span> in 42ms</div>
+                    <div class="term-dim">noVNC port :6080 &bull; sandbox clean</div>
+                </div>
+            </article>
+
+            <!-- BENTO 4 (7 cols): FLUX.1 8K Vision & Rich Studio -->
+            <article class="bento-card bento-span-7 spotlight-card">
+                <div>
+                    <div class="bento-top">
+                        <div class="bento-icon purple"><i class="bx bx-palette"></i></div>
+                        <span class="bento-badge">MULTIMODAL STUDIO</span>
+                    </div>
+                    <h3 class="bento-title" style="margin-top:16px;">FLUX.1 8K Imaging &amp; Document Intelligence</h3>
+                    <p class="bento-desc">
+                        Generate photorealistic visual assets, parse multi-page technical specs, and synthesize charts or video concepts inside one unified composer.
+                    </p>
+                </div>
+                <div class="studio-tags">
+                    <span class="studio-tag"><i class="bx bx-image"></i> FLUX.1 8K Pipeline</span>
+                    <span class="studio-tag"><i class="bx bx-code-curly"></i> Syntax + LaTeX Rendering</span>
+                    <span class="studio-tag"><i class="bx bx-microphone"></i> Voice Dictation</span>
+                    <span class="studio-tag"><i class="bx bx-export"></i> 1-Click MD / JSON Export</span>
+                </div>
+            </article>
+
+            <!-- BENTO 5 (6 cols): Command Dashboard & Analytics -->
+            <article class="bento-card bento-span-6 spotlight-card">
+                <div>
+                    <div class="bento-top">
+                        <div class="bento-icon"><i class="bx bx-bar-chart-alt-2"></i></div>
+                        <span class="bento-badge">REAL-TIME TELEMETRY</span>
+                    </div>
+                    <h3 class="bento-title" style="margin-top:16px;">Unified Executive Telemetry</h3>
+                    <p class="bento-desc">
+                        Track active neural sessions, latency distributions, firewall blocks, and token efficiency across your workspace from one dashboard.
+                    </p>
+                </div>
+                <a href="/dashboard" class="bento-link">Open Command Dashboard <i class="bx bx-right-arrow-alt"></i></a>
+            </article>
+
+            <!-- BENTO 6 (6 cols): Cross-Platform Native Sync -->
+            <article class="bento-card bento-span-6 spotlight-card">
+                <div>
+                    <div class="bento-top">
+                        <div class="bento-icon purple"><i class="bx bx-devices"></i></div>
+                        <span class="bento-badge">CROSS-PLATFORM</span>
+                    </div>
+                    <h3 class="bento-title" style="margin-top:16px;">Seamless Web, Desktop &amp; Android Sync</h3>
+                    <p class="bento-desc">
+                        Synchronize encrypted threads and workspace preferences across Web, Electron Desktop builds, and Android native apps without friction.
+                    </p>
+                </div>
+                <div class="studio-tags">
+                    <span class="studio-tag"><i class="bx bx-globe"></i> Web App</span>
+                    <span class="studio-tag"><i class="bx bx-laptop"></i> Electron Desktop</span>
+                    <span class="studio-tag"><i class="bx bxl-android"></i> Capacitor APK</span>
+                </div>
+            </article>
+        </div>
+    </section>
+
+    <!-- ========================================================================
+         CONNECTED 3-STEP WORKFLOW (#how-it-works)
+         ======================================================================== -->
+    <section class="section reveal" id="how-it-works">
+        <div class="section-header">
+            <div class="section-tag"><i class="bx bx-git-commit"></i> Workflow</div>
+            <h2 class="section-title">From Prompt to Verified Production</h2>
+            <p class="section-subtitle">
+                Three frictionless stages take your team from initial architecture brainstorm to sandbox-verified execution.
+            </p>
+        </div>
+
+        <div class="steps-grid">
+            <div class="step-card">
+                <div class="step-header">
+                    <span class="step-num">STEP 01</span>
+                    <i class="bx bx-shield-alt-2 step-icon"></i>
+                </div>
+                <h3>Authenticate Zero-Trust</h3>
+                <p>Sign in with hardware-backed JWT tokens or launch a guided trial session protected by our 4-layer edge WAF.</p>
             </div>
 
-            <div class="step-card tilt-card reveal delay-2">
-                <div class="step-number">02</div>
-                <h3 class="step-title">Access AI Suite</h3>
-                <p class="step-desc">Log into your personalized glassmorphic workspace and access our full suite of AI
-                    tools & analytics.</p>
+            <div class="step-card">
+                <div class="step-header">
+                    <span class="step-num">STEP 02</span>
+                    <i class="bx bx-brain step-icon"></i>
+                </div>
+                <h3>Orchestrate Across Models</h3>
+                <p>Trigger Nemotron 3.5, code synthesis, or FLUX.1 image pipelines using smart commands (<kbd>Ctrl+K</kbd>) and mode presets.</p>
             </div>
 
-            <div class="step-card tilt-card reveal delay-3">
-                <div class="step-number">03</div>
-                <h3 class="step-title">Scale Productivity</h3>
-                <p class="step-desc">Automate your workflow, chat with intelligent models, and accelerate your business
-                    growth effortlessly.</p>
+            <div class="step-card">
+                <div class="step-header">
+                    <span class="step-num">STEP 03</span>
+                    <i class="bx bx-rocket step-icon"></i>
+                </div>
+                <h3>Verify in Live Sandboxes</h3>
+                <p>Execute generated Node or Python modules inside isolated runtimes, inspect output telemetry, and export production artifacts.</p>
             </div>
         </div>
     </section>
 
-    <!-- DEMO & INTERACTIVE PREVIEW SECTION -->
-    <section class="section" id="demo">
-        <div class="demo-box reveal">
-            <div class="demo-info">
-                <span class="section-subtitle"><i class="fa-solid fa-bolt"></i> Interactive Playground</span>
-                <h3>Ready to Experience MindHelix AI?</h3>
-                <p>Try our neural interactive interface below. Select an intelligent prompt or type your custom instruction to test live streaming generation.</p>
+    <!-- ========================================================================
+         INTERACTIVE NEURAL PLAYGROUND (#demo)
+         ======================================================================== -->
+    <section class="section reveal" id="demo">
+        <div class="section-header">
+            <div class="section-tag"><i class="bx bx-terminal"></i> Interactive Playground</div>
+            <h2 class="section-title">Test the Neural Cascade Live</h2>
+            <p class="section-subtitle">
+                Select a capability preset or send a custom prompt to preview MindHelix response speed, sandbox runs, and firewall verification.
+            </p>
+        </div>
 
-                <div class="demo-prompt-chips">
-                    <button type="button" class="prompt-chip" onclick="runDemoPrompt('summarize')"><i class="fa-solid fa-chart-pie"></i> Summarize Metrics</button>
-                    <button type="button" class="prompt-chip" onclick="runDemoPrompt('pipeline')"><i class="fa-solid fa-code-merge"></i> Neural Pipeline</button>
-                    <button type="button" class="prompt-chip" onclick="runDemoPrompt('security')"><i class="fa-solid fa-shield-halved"></i> Security Audit</button>
-                    <button type="button" class="prompt-chip" onclick="runDemoPrompt('pitch')"><i class="fa-solid fa-lightbulb"></i> Product Pitch</button>
+        <div class="demo-box">
+            <div class="demo-controls">
+                <div>
+                    <h3>Run Instant Capability Check</h3>
+                    <p>Switch between neural reasoning, code execution, and live security auditing presets below.</p>
                 </div>
 
-                <ul class="demo-list">
-                    <li><i class="fa-solid fa-circle-check"></i> Sub-50ms Neural Streaming Engine</li>
-                    <li><i class="fa-solid fa-circle-check"></i> AES-256 Multi-Layer Cryptographic Security</li>
-                    <li><i class="fa-solid fa-circle-check"></i> 100% Responsive Glassmorphism Canvas</li>
-                </ul>
-
-                <div style="display: flex; gap: 14px; flex-wrap: wrap;">
-                    <a href="login.html" class="btn btn-primary magnetic-btn">
-                        <i class="bx bxs-key"></i> Launch Full Platform
-                    </a>
-                    <a href="ai.html" class="btn btn-glass magnetic-btn" onclick="handleTryAiClick(event)">
-                        <i class="fa-solid fa-robot"></i> Open AI Studio
-                    </a>
+                <div class="demo-prompt-list">
+                    <button type="button" class="demo-prompt-btn active" onclick="runDemoPrompt('architecture')">
+                        <i class="bx bx-sitemap"></i> System Design
+                    </button>
+                    <button type="button" class="demo-prompt-btn" onclick="runDemoPrompt('code')">
+                        <i class="bx bx-code-alt"></i> Async API Gen
+                    </button>
+                    <button type="button" class="demo-prompt-btn" onclick="runDemoPrompt('security')">
+                        <i class="bx bx-shield-quarter"></i> SQLi Audit
+                    </button>
+                    <button type="button" class="demo-prompt-btn" onclick="runDemoPrompt('optimize')">
+                        <i class="bx bx-tachometer"></i> Query Tuning
+                    </button>
+                    <button type="button" class="demo-prompt-btn" onclick="runDemoPrompt('vision')">
+                        <i class="bx bx-image-alt"></i> FLUX.1 Concept
+                    </button>
+                    <button type="button" class="demo-prompt-btn" onclick="runDemoPrompt('summary')">
+                        <i class="bx bx-spreadsheet"></i> Executive Brief
+                    </button>
                 </div>
+
+                <form id="demoPromptForm" class="demo-input-bar" onsubmit="handleDemoSubmit(event)">
+                    <input type="text" id="demoPromptInput" placeholder="Ask MindHelix to architect, audit, or generate..." autocomplete="off">
+                    <button type="submit" class="btn btn-primary btn-sm">
+                        <i class="bx bx-send"></i> Simulate
+                    </button>
+                </form>
             </div>
 
-            <div class="demo-preview-card tilt-card" id="demoPreviewCard">
-                <div class="preview-tabs">
-                    <button type="button" class="tab-btn active" id="tabBtnChat" onclick="switchTab(this, 'chat')"><i class="fa-solid fa-message"></i> Neural Assistant</button>
-                    <button type="button" class="tab-btn" id="tabBtnSec" onclick="switchTab(this, 'security')"><i class="fa-solid fa-shield-halved"></i> Security Shield</button>
-                    <div class="preview-badge"><span class="live-dot"></span> LIVE TELEMETRY</div>
+            <div class="demo-preview">
+                <div class="preview-header">
+                    <div class="preview-tabs">
+                        <button type="button" class="preview-tab active" id="tabBtnChat" onclick="switchTab(this, 'chat')">
+                            <i class="bx bx-bot"></i> Neural Assistant
+                        </button>
+                        <button type="button" class="preview-tab" id="tabBtnSandbox" onclick="switchTab(this, 'sandbox')">
+                            <i class="bx bx-terminal"></i> Sandbox Run
+                        </button>
+                        <button type="button" class="preview-tab" id="tabBtnSec" onclick="switchTab(this, 'security')">
+                            <i class="bx bx-shield-alt-2"></i> Firewall Shield
+                        </button>
+                    </div>
+                    <span class="wb-status-pill" id="demoTierPill">Tier 1 &bull; Ready</span>
                 </div>
 
                 <div class="preview-content" id="previewContent">
-                    <div class="demo-messages-area" id="demoMessagesArea">
-                        <div class="chat-bubble user" id="demoUserBubble">
-                            What makes MindHelix AI unique?
+                    <div class="demo-messages" id="demoMessagesArea">
+                        <div class="message-bubble user" id="demoUserBubble">
+                            Design an auto-failover API routing pipeline supporting 5 AI providers with sub-20ms health checks.
                         </div>
-                        <div class="chat-bubble ai" id="demoAiBubble">
-                            <i class="fa-solid fa-sparkles" style="color: #ff5e36; margin-right: 6px;"></i>
-                            <span id="demoAiText">MindHelix AI combines ultra-fast neural models, glassmorphic design elegance, and robust 4-layer server security in one unified platform!</span>
+                        <div class="message-bubble ai" id="demoAiBubble">
+                            <span id="demoAiText"><strong>Cascade Architecture Ready:</strong> Configure active health probes every 5s across Tier 1 (Nemotron 3.5) through Tier 5 (Gemini Flash). On HTTP 429 or timeout &gt;1800ms, circuit breaker trips cleanly to the warmest fallback node with zero dropped streams.</span>
                         </div>
                     </div>
 
-                    <div class="demo-metrics-bar" id="demoMetricsBar">
-                        <span><i class="fa-solid fa-bolt"></i> Latency: <strong id="demoLatency">18ms</strong></span>
-                        <span><i class="fa-solid fa-microchip"></i> Engine: <strong>MindHelix Neural v2.5</strong></span>
-                        <button type="button" onclick="copyDemoResponse()" style="background: transparent; border: none; color: #ff8a65; cursor: pointer; font-size: 11px; display: inline-flex; align-items: center; gap: 4px;" id="copyBtn"><i class="fa-solid fa-copy"></i> Copy</button>
+                    <div class="demo-meta-bar">
+                        <span id="demoLatency">Latency: 16.4ms &bull; WAF Clean</span>
+                        <button type="button" class="btn btn-glass btn-sm" id="copyBtn" onclick="copyDemoResponse()">
+                            <i class="bx bx-copy"></i> Copy Output
+                        </button>
                     </div>
-
-                    <form class="prompt-bar" id="demoPromptForm" onsubmit="handleDemoSubmit(event)">
-                        <input type="text" id="demoPromptInput" placeholder="Ask MindHelix AI anything or click a prompt above..." autocomplete="off">
-                        <button type="submit" class="send-icon" aria-label="Send prompt"><i class="fa-solid fa-paper-plane"></i></button>
-                    </form>
                 </div>
             </div>
         </div>
     </section>
 
-    <!-- TESTIMONIALS SECTION -->
-    <section class="section">
-        <div class="section-header reveal">
-            <span class="section-subtitle">User Feedback</span>
-            <h2 class="section-title">Trusted by Innovators</h2>
-            <p class="section-desc">Here is what developers, creators, and teams say about our platform.</p>
+    <!-- ========================================================================
+         TESTIMONIALS
+         ======================================================================== -->
+    <section class="section reveal" id="testimonials">
+        <div class="section-header">
+            <div class="section-tag"><i class="bx bx-award"></i> Verified Builders</div>
+            <h2 class="section-title">Trusted by High-Velocity Engineering Teams</h2>
+            <p class="section-subtitle">
+                From security architects to full-stack product teams shipping faster with deterministic AI infrastructure.
+            </p>
         </div>
 
         <div class="testimonials-grid">
-            <div class="testimonial-card tilt-card reveal delay-1">
-                <div class="stars">
-                    <i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i
-                        class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i>
+            <article class="testimonial-card">
+                <div>
+                    <div class="testimonial-stars" aria-label="5 stars">
+                        <i class="bx bxs-star"></i><i class="bx bxs-star"></i><i class="bx bxs-star"></i><i class="bx bxs-star"></i><i class="bx bxs-star"></i>
+                    </div>
+                    <p class="testimonial-quote" style="margin-top:14px;">
+                        &ldquo;The 5-tier fallback cascade eliminated API downtime during peak launches. Even when upstream models throttle, our users never see a broken response.&rdquo;
+                    </p>
                 </div>
-                <p class="testimonial-quote">"The UI is absolutely stunning! Glassmorphism combined with ultra-fast AI
-                    responses has drastically sped up our team workflow."</p>
-                <div class="user-meta">
-                    <img src="profile-1.jpg" alt="User Avatar" class="user-avatar">
-                    <div class="user-info">
-                        <h5>Alexander Wright</h5>
-                        <p>Lead Developer</p>
+                <div class="testimonial-author">
+                    <div class="author-avatar">AR</div>
+                    <div class="author-info">
+                        <strong>Aarav Rao</strong>
+                        <span>Principal Platform Architect</span>
                     </div>
                 </div>
-            </div>
+            </article>
 
-            <div class="testimonial-card tilt-card reveal delay-2">
-                <div class="stars">
-                    <i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i
-                        class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i>
+            <article class="testimonial-card">
+                <div>
+                    <div class="testimonial-stars" aria-label="5 stars">
+                        <i class="bx bxs-star"></i><i class="bx bxs-star"></i><i class="bx bxs-star"></i><i class="bx bxs-star"></i><i class="bx bxs-star"></i>
+                    </div>
+                    <p class="testimonial-quote" style="margin-top:14px;">
+                        &ldquo;Having isolated Python and Node sandboxes built straight into the chat thread cut our debugging loop in half. Everything verifies before commit.&rdquo;
+                    </p>
                 </div>
-                <p class="testimonial-quote">"Effortless login experience, clean codebase, and top-tier AI performance.
-                    MindHelix AI is our go-to solution!"</p>
-                <div class="user-meta">
-                    <img src="profile-2.jpg" alt="User Avatar" class="user-avatar">
-                    <div class="user-info">
-                        <h5>Sophia Martinez</h5>
-                        <p>Product Manager</p>
+                <div class="testimonial-author">
+                    <div class="author-avatar">EL</div>
+                    <div class="author-info">
+                        <strong>Elena Lin</strong>
+                        <span>Staff Systems Engineer</span>
                     </div>
                 </div>
-            </div>
+            </article>
 
-            <div class="testimonial-card tilt-card reveal delay-3">
-                <div class="stars">
-                    <i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i
-                        class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i>
+            <article class="testimonial-card">
+                <div>
+                    <div class="testimonial-stars" aria-label="5 stars">
+                        <i class="bx bxs-star"></i><i class="bx bxs-star"></i><i class="bx bxs-star"></i><i class="bx bxs-star"></i><i class="bx bxs-star"></i>
+                    </div>
+                    <p class="testimonial-quote" style="margin-top:14px;">
+                        &ldquo;Our InfoSec team signed off immediately once they audited the 4-layer edge WAF and zero-trust session model. Clean, fast, and dependable.&rdquo;
+                    </p>
                 </div>
-                <p class="testimonial-quote">"I love how smooth the navigation is from the home page straight into login
-                    and AI features. Highly recommended!"</p>
-                <div class="user-meta">
-                    <img src="profile-3.jpg" alt="User Avatar" class="user-avatar">
-                    <div class="user-info">
-                        <h5>David Kim</h5>
-                        <p>Tech Lead</p>
+                <div class="testimonial-author">
+                    <div class="author-avatar">MK</div>
+                    <div class="author-info">
+                        <strong>Marcus Klein</strong>
+                        <span>VP of Security Engineering</span>
                     </div>
                 </div>
-            </div>
+            </article>
         </div>
     </section>
 
-    <!-- CALL TO ACTION BANNER -->
-    <section class="section" style="padding-bottom: 0;">
-        <div class="cta-banner reveal">
-            <h2>Ready to Elevate Your AI Experience?</h2>
-            <p>Join thousands of users who rely on MindHelix AI for intelligent automation, chat, and analytics every
-                single day.</p>
-            <div style="display: flex; gap: 16px; justify-content: center; align-items: center; flex-wrap: wrap;">
-                <a href="login.html" class="btn btn-primary btn-lg magnetic-btn">
-                    <i class="bx bxs-user-check"></i> Login Now
-                </a>
-                <span class="cta-or">OR</span>
-                <a href="register.html" class="btn btn-glass btn-lg magnetic-btn">
-                    <i class="bx bxs-rocket"></i> Register Free Account
-                </a>
-            </div>
+    <!-- ========================================================================
+         CTA BANNER
+         ======================================================================== -->
+    <section class="cta-banner reveal">
+        <div class="section-tag" style="margin-bottom:0;"><i class="bx bxs-bolt"></i> Ready in Seconds</div>
+        <h2>Deploy Neural Infrastructure Today</h2>
+        <p>
+            Launch the interactive AI studio, inspect real-time telemetry on the dashboard, or test sandboxed execution right from your browser.
+        </p>
+        <div class="cta-banner-actions">
+            <a href="/ai" class="btn btn-primary btn-lg" onclick="handleTryAiClick(event)">
+                <i class="bx bxs-rocket"></i> Launch AI Studio
+            </a>
+            <a href="/dashboard" class="btn btn-glass btn-lg">
+                <i class="bx bx-grid-alt"></i> View Dashboard
+            </a>
+            <a href="/contact" class="btn btn-glass btn-lg">
+                <i class="bx bx-message-detail"></i> Contact Team
+            </a>
         </div>
     </section>
 
-    <!-- FOOTER -->
+    <!-- ========================================================================
+         FOOTER
+         ======================================================================== -->
     <footer class="footer">
-        <div class="footer-container">
+        <div class="footer-grid">
             <div class="footer-brand">
-                <a href="index.html" class="brand">
+                <a href="/" class="brand">
                     <div class="brand-icon">
                         <img src="logo.svg" alt="MindHelix AI Logo">
                     </div>
                     <div class="brand-text">Mind<span>Helix</span></div>
                 </a>
-                <p>Empowering individuals and teams with next-generation artificial intelligence and modern web
-                    experiences.</p>
+                <p>
+                    Enterprise AI orchestration platform uniting resilient model cascades, isolated code sandboxes, FLUX.1 imaging, and 4-layer security.
+                </p>
             </div>
 
             <div class="footer-col">
-                <h4>Navigation</h4>
+                <h4>Platform</h4>
                 <ul class="footer-links">
-                    <li><a href="index.html">Home</a></li>
-                    <li><a href="login.html">Login</a></li>
-                    <li><a href="register.html">Register</a></li>
+                    <li><a href="/ai">Live AI Studio</a></li>
+                    <li><a href="/dashboard">Command Dashboard</a></li>
+                    <li><a href="/firewall">Firewall WAF</a></li>
+                    <li><a href="#features">Core Architecture</a></li>
                 </ul>
             </div>
 
             <div class="footer-col">
-                <h4>Resources</h4>
+                <h4>Workflows</h4>
                 <ul class="footer-links">
-                    <li><a href="#features">Features</a></li>
                     <li><a href="#how-it-works">How It Works</a></li>
-                    <li><a href="contact">Contact Support</a></li>
-                    <li><a href="forgot-password.html">Forgot Password</a></li>
+                    <li><a href="#demo">Neural Playground</a></li>
+                    <li><a href="#testimonials">Engineering Reviews</a></li>
+                    <li><a href="/contact">Enterprise Support</a></li>
                 </ul>
             </div>
 
             <div class="footer-col">
-                <h4>Connect</h4>
-                <div class="social-links" style="margin-top: 10px;">
-                    <a href="#"><i class="fa-brands fa-github"></i></a>
-                    <a href="#"><i class="fa-brands fa-discord"></i></a>
-                    <a href="#"><i class="fa-brands fa-linkedin"></i></a>
-                </div>
+                <h4>Account</h4>
+                <ul class="footer-links">
+                    <li><a href="/login">Sign In</a></li>
+                    <li><a href="/register">Create Account</a></li>
+                    <li><a href="/contact">Contact Us</a></li>
+                </ul>
             </div>
         </div>
 
         <div class="footer-bottom">
-            <p>&copy; 2026 MindHelix AI. All rights reserved.</p>
-            <div style="display: flex; gap: 20px;">
-                <a href="#" style="color: var(--text-dim); text-decoration: none;">Privacy Policy</a>
-                <a href="#" style="color: var(--text-dim); text-decoration: none;">Terms of Service</a>
-            </div>
+            <span>&copy; 2026 MindHelix AI. Engineered for deterministic AI workflows.</span>
+            <span>5-Tier Cascade &bull; 4-Layer WAF &bull; AES-256 Encrypted</span>
         </div>
     </footer>
 
-    <!-- BACK TO TOP BUTTON -->
-    <button type="button" class="back-to-top-btn" id="backToTopBtn" onclick="scrollToTop()" aria-label="Back to top">
-        <i class="fa-solid fa-arrow-up"></i>
+    <!-- BACK TO TOP -->
+    <button type="button" class="back-to-top" id="backToTopBtn" onclick="scrollToTop()" aria-label="Back to Top">
+        <i class="bx bx-up-arrow-alt" style="font-size:1.35rem;"></i>
     </button>
 
-    <!-- INTERACTIVE JAVASCRIPT -->
+    <!-- ========================================================================
+         TRIAL / LOGIN MODAL
+         ======================================================================== -->
+    <div id="homeLoginModal" class="home-login-modal" role="dialog" aria-modal="true" aria-labelledby="homeModalTitle">
+        <div class="home-login-dialog">
+            <button type="button" class="modal-close-btn" onclick="closeHomeLoginModal()" aria-label="Close modal">
+                <i class="bx bx-x" style="font-size:1.25rem;"></i>
+            </button>
+            <div class="modal-icon-box">
+                <i class="bx bxs-lock-alt"></i>
+            </div>
+            <h3 id="homeModalTitle">Unlock Full MindHelix AI Access</h3>
+            <p>
+                Your preview session has concluded. Sign in or create a free workspace to save threads, access 5-tier model cascades, and launch sandboxes.
+            </p>
+            <div class="modal-actions">
+                <a href="/login" class="btn btn-primary">Sign In</a>
+                <a href="/register" class="btn btn-glass">Register Free</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- SCRIPTS -->
     <script>
-        // 1. Navbar Scroll Effect & Scroll Progress Bar
-        window.addEventListener('scroll', function () {
-            const nav = document.getElementById('navbar');
-            if (window.scrollY > 50) {
-                nav.classList.add('scrolled');
+        /* ====================================================================
+           THEME & AUTH STATE INITIALIZATION
+           ==================================================================== */
+        function syncThemeIcon(theme) {
+            var icon = document.getElementById('themeIcon');
+            if (!icon) return;
+            icon.className = theme === 'light' ? 'bx bx-moon' : 'bx bx-sun';
+        }
+
+        function toggleTheme() {
+            var html = document.documentElement;
+            var current = html.getAttribute('data-theme') || 'dark';
+            var next = current === 'light' ? 'dark' : 'light';
+            html.setAttribute('data-theme', next);
+            if (next === 'light') {
+                html.classList.add('light-theme');
+                document.body.classList.add('light-theme');
             } else {
-                nav.classList.remove('scrolled');
+                html.classList.remove('light-theme');
+                document.body.classList.remove('light-theme');
             }
-
-            // Top Scroll Progress Bar
-            const scrollBar = document.getElementById('scrollProgressBar');
-            if (scrollBar) {
-                const totalHeight = document.documentElement.scrollHeight - window.innerHeight;
-                const progress = totalHeight > 0 ? (window.scrollY / totalHeight) * 100 : 0;
-                scrollBar.style.width = progress + '%';
-            }
-
-            // Back to Top Button Visibility
-            const backBtn = document.getElementById('backToTopBtn');
-            if (backBtn) {
-                if (window.scrollY > 350) {
-                    backBtn.classList.add('visible');
-                } else {
-                    backBtn.classList.remove('visible');
-                }
-            }
-        });
-
-        function scrollToTop() {
-            window.scrollTo({ top: 0, behavior: 'smooth' });
+            try {
+                localStorage.setItem('mindhelix_theme', next);
+            } catch (e) {}
+            syncThemeIcon(next);
         }
 
-        // 2. Interactive Mouse Spotlight Glow on Cards
-        document.querySelectorAll('.feature-card, .step-card, .demo-box, .hero-card').forEach(card => {
-            card.addEventListener('mousemove', e => {
-                const rect = card.getBoundingClientRect();
-                const x = e.clientX - rect.left;
-                const y = e.clientY - rect.top;
-                card.style.setProperty('--mouse-x', `${x}px`);
-                card.style.setProperty('--mouse-y', `${y}px`);
-            });
-        });
-
-        // 3. Interactive AI Demo Playground Generator
-        const demoPrompts = {
-            summarize: {
-                prompt: "Summarize our quarterly performance and highlight key growth metrics.",
-                response: "⚡ **Quarterly Executive Summary**\n• User Growth: +142% MoM (52,400 active sessions)\n• Neural API Latency: 22ms p95 across distributed edge nodes\n• System Availability: 99.98% SLA maintained\n• Cost Optimization: 38% reduction in inference overhead with neural caching.",
-                latency: "19ms",
-                tokens: "184 tokens/s"
-            },
-            pipeline: {
-                prompt: "Generate an automated neural processing pipeline for user data ingestion.",
-                response: "🧠 **Neural Pipeline Architecture (v2.5)**\nexport const IngestionStream = definePipeline({\n  source: 'edge.event_bus',\n  guardrails: [Firewall.inspect(), RedactPII()],\n  model: 'mindhelix-neural-fast',\n  sink: 'analytics.vector_store'\n});\nPipeline compiled with zero-leak cryptographic enforcement.",
-                latency: "24ms",
-                tokens: "210 tokens/s"
-            },
-            security: {
-                prompt: "Run an audit on system security guardrails and perimeter defense rules.",
-                response: "🛡️ **MindHelix 4-Layer Defense Status**\n• Layer 1 (Perimeter): Rate limits & HTTP methods: ENFORCED\n• Layer 2 (WAF): SQLi, XSS, Path Traversal signatures: 100% BLOCKED\n• Layer 3 (Identity): Timing-safe brute-force lockout: ACTIVE\n• Layer 4 (AI Shield): Zero-Plaintext AES-256-CBC cipher: ARMED\nAll 16 attack simulation vectors tested successfully.",
-                latency: "16ms",
-                tokens: "165 tokens/s"
-            },
-            pitch: {
-                prompt: "Draft an elevator pitch for enterprise teams considering MindHelix AI.",
-                response: "💡 **Enterprise Value Proposition**\n\"MindHelix AI delivers next-generation neural intelligence wrapped in military-grade 4-layer security. Accelerate engineering output, automate complex workflows, and safeguard proprietary data with sub-50ms conversational streaming.\"",
-                latency: "21ms",
-                tokens: "195 tokens/s"
-            }
-        };
-
-        let isStreaming = false;
-
-        function runDemoPrompt(key) {
-            const item = demoPrompts[key];
-            if (!item || isStreaming) return;
-
-            const chatTabBtn = document.getElementById('tabBtnChat');
-            if (chatTabBtn && !chatTabBtn.classList.contains('active')) {
-                switchTab(chatTabBtn, 'chat');
-            }
-
-            const userBubble = document.getElementById('demoUserBubble');
-            const latencyEl = document.getElementById('demoLatency');
-
-            if (userBubble) userBubble.textContent = item.prompt;
-            if (latencyEl) latencyEl.textContent = item.latency;
-
-            streamAiResponse(item.response);
-        }
-
-        function handleDemoSubmit(e) {
-            if (e) e.preventDefault();
-            const input = document.getElementById('demoPromptInput');
-            if (!input || !input.value.trim() || isStreaming) return;
-
-            const userPrompt = input.value.trim();
-            input.value = '';
-
-            const userBubble = document.getElementById('demoUserBubble');
-            if (userBubble) userBubble.textContent = userPrompt;
-
-            const customReply = `⚡ **MindHelix Neural Response**\nI've analyzed your instruction: "${userPrompt}". All automated parameters have been orchestrated with 99.9% confidence and deep contextual memory. Ready to deploy to your production workspace!`;
-            streamAiResponse(customReply);
-        }
-
-        function streamAiResponse(fullText) {
-            isStreaming = true;
-            const aiText = document.getElementById('demoAiText');
-            if (!aiText) {
-                isStreaming = false;
-                return;
-            }
-
-            aiText.innerHTML = '';
-            const formatted = fullText.replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/\n/g, "<br>");
-            let i = 0;
-            const speed = 14;
-            aiText.innerHTML = '<span class="typing-cursor"></span>';
-
-            const interval = setInterval(() => {
-                if (i < formatted.length) {
-                    aiText.innerHTML = formatted.slice(0, i + 2) + '<span class="typing-cursor"></span>';
-                    i += 2;
-                } else {
-                    aiText.innerHTML = formatted;
-                    clearInterval(interval);
-                    isStreaming = false;
-                }
-            }, speed);
-        }
-
-        function copyDemoResponse() {
-            const aiText = document.getElementById('demoAiText');
-            const copyBtn = document.getElementById('copyBtn');
-            if (!aiText) return;
-
-            const text = aiText.innerText || aiText.textContent;
-            navigator.clipboard.writeText(text).then(() => {
-                if (copyBtn) {
-                    const original = copyBtn.innerHTML;
-                    copyBtn.innerHTML = '<i class="fa-solid fa-check" style="color: #34d399;"></i> Copied!';
-                    setTimeout(() => { copyBtn.innerHTML = original; }, 2000);
-                }
-            }).catch(() => {});
-        }
-
-        function runSecuritySimulation() {
-            const simBox = document.getElementById('secSimBox');
-            if (!simBox) return;
-
-            simBox.innerHTML = '<div style="color: #f59e0b; font-size: 13px; font-family: var(--font-mono);"><i class="fa-solid fa-spinner fa-spin"></i> Injecting test attack payload: \' OR 1=1-- into Layer 2 WAF...</div>';
-            setTimeout(() => {
-                simBox.innerHTML = `
-                    <div style="background: rgba(16, 185, 129, 0.12); border: 1px solid rgba(16, 185, 129, 0.4); border-radius: 8px; padding: 12px 16px; color: #34d399; font-size: 13px; font-family: var(--font-mono); text-align: left;">
-                        <i class="fa-solid fa-circle-check"></i> <strong>FIREWALL_SQLI_BLOCKED:</strong> Malicious pattern intercepted in 1.4ms! Request dropped, origin IP quarantined, zero data compromised.
-                    </div>
-                `;
-            }, 750);
-        }
-
-        // 4. Tab Switcher for Demo Preview
-        function switchTab(btn, tabName) {
-            const tabs = document.querySelectorAll('.tab-btn');
-            tabs.forEach(t => t.classList.remove('active'));
-            if (btn) btn.classList.add('active');
-
-            const content = document.getElementById('previewContent');
-            if (tabName === 'chat') {
-                content.innerHTML = `
-                    <div class="demo-messages-area" id="demoMessagesArea">
-                        <div class="chat-bubble user" id="demoUserBubble">
-                            What makes MindHelix AI unique?
-                        </div>
-                        <div class="chat-bubble ai" id="demoAiBubble">
-                            <i class="fa-solid fa-sparkles" style="color: #ff5e36; margin-right: 6px;"></i>
-                            <span id="demoAiText">MindHelix AI combines ultra-fast neural models, glassmorphic design elegance, and robust 4-layer server security in one unified platform!</span>
-                        </div>
-                    </div>
-
-                    <div class="demo-metrics-bar" id="demoMetricsBar">
-                        <span><i class="fa-solid fa-bolt"></i> Latency: <strong id="demoLatency">18ms</strong></span>
-                        <span><i class="fa-solid fa-microchip"></i> Engine: <strong>MindHelix Neural v2.5</strong></span>
-                        <button type="button" onclick="copyDemoResponse()" style="background: transparent; border: none; color: #ff8a65; cursor: pointer; font-size: 11px; display: inline-flex; align-items: center; gap: 4px;" id="copyBtn"><i class="fa-solid fa-copy"></i> Copy</button>
-                    </div>
-
-                    <form class="prompt-bar" id="demoPromptForm" onsubmit="handleDemoSubmit(event)">
-                        <input type="text" id="demoPromptInput" placeholder="Ask MindHelix AI anything or click a prompt above..." autocomplete="off">
-                        <button type="submit" class="send-icon" aria-label="Send prompt"><i class="fa-solid fa-paper-plane"></i></button>
-                    </form>
-                `;
-            } else if (tabName === 'security') {
-                content.innerHTML = `
-                    <div class="security-matrix-grid">
-                        <div class="security-item">
-                            <div class="security-item-header">
-                                <span class="security-layer-title"><i class="fa-solid fa-globe"></i> Layer 1: Perimeter</span>
-                                <span class="security-pill">ACTIVE</span>
-                            </div>
-                            <p class="security-item-desc">HTTP method inspection, IP quarantine, and 180 req/min edge rate limiting.</p>
-                        </div>
-                        <div class="security-item">
-                            <div class="security-item-header">
-                                <span class="security-layer-title"><i class="fa-solid fa-shield"></i> Layer 2: WAF</span>
-                                <span class="security-pill">ACTIVE</span>
-                            </div>
-                            <p class="security-item-desc">Recursive payload scanner for SQLi, XSS, Path Traversal, and vulnerability bots.</p>
-                        </div>
-                        <div class="security-item">
-                            <div class="security-item-header">
-                                <span class="security-layer-title"><i class="fa-solid fa-user-shield"></i> Layer 3: Identity</span>
-                                <span class="security-pill">ACTIVE</span>
-                            </div>
-                            <p class="security-item-desc">Sliding-window brute-force lockout, timing-safe auth, and password entropy guard.</p>
-                        </div>
-                        <div class="security-item">
-                            <div class="security-item-header">
-                                <span class="security-layer-title"><i class="fa-solid fa-brain"></i> Layer 4: AI Guard</span>
-                                <span class="security-pill">ACTIVE</span>
-                            </div>
-                            <p class="security-item-desc">Zero-Plaintext AES-256 cipher, prompt injection filter & secret egress redaction.</p>
-                        </div>
-                    </div>
-                    <div id="secSimBox" style="text-align: center; margin-top: 10px;">
-                        <button type="button" class="btn btn-glass" onclick="runSecuritySimulation()" style="font-size: 12px; padding: 8px 18px;">
-                            <i class="fa-solid fa-play" style="color: #ff5e36;"></i> Run Live Threat Defense Simulation
-                        </button>
-                    </div>
-                `;
-            }
-        }
-
-        // 5. Welcome Screen Dismiss & Auto-progress logic
-        function initWelcome() {
-            const overlay = document.getElementById('welcomeOverlay');
-            const fill = document.getElementById('welcomeProgress');
-
-            if (overlay && fill) {
-                if (sessionStorage.getItem('welcomeShown')) {
-                    overlay.style.display = 'none';
-                    return;
-                }
-
-                setTimeout(() => { fill.style.width = '100%'; }, 100);
-                setTimeout(() => { dismissWelcome(); }, 2500);
-            }
-        }
-
-        if (document.readyState === 'complete' || document.readyState === 'interactive') {
-            initWelcome();
-        } else {
-            document.addEventListener('DOMContentLoaded', initWelcome);
-        }
-        window.addEventListener('load', initWelcome);
-
-        function dismissWelcome() {
-            const overlay = document.getElementById('welcomeOverlay');
-            if (overlay) {
-                overlay.classList.add('fade-out');
-                sessionStorage.setItem('welcomeShown', 'true');
-                setTimeout(() => { overlay.style.display = 'none'; }, 800);
-            }
-        }
-
-        // 6. Clean Section Navigation (Does not pollute browser back-button history)
-        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
-            anchor.addEventListener('click', function (e) {
-                const targetId = this.getAttribute('href');
-                if (targetId && targetId !== '#') {
-                    const targetElement = document.querySelector(targetId);
-                    if (targetElement) {
-                        e.preventDefault();
-                        targetElement.scrollIntoView({ behavior: 'smooth' });
-                        if (window.history.replaceState) {
-                            window.history.replaceState(null, '', targetId);
-                        }
-                    }
-                }
-            });
-        });
-
-        // 7. Auth & Trial Handler for Try AI Assistant Now
         function isUserLoggedIn() {
             try {
-                const u = localStorage.getItem("user");
-                return !!u && u !== "null" && u !== "undefined";
+                var raw = localStorage.getItem('user');
+                if (!raw) return false;
+                var parsed = JSON.parse(raw);
+                return Boolean(parsed && (parsed.email || parsed.username || parsed.id || parsed.name));
             } catch (e) {
                 return false;
             }
         }
 
-        function handleTryAiClick(e) {
-            if (isUserLoggedIn()) {
-                window.location.href = "ai.html";
-                return;
+        function syncAuthButtons() {
+            if (!isUserLoggedIn()) return;
+            var loginBtn = document.getElementById('navLoginBtn');
+            var registerBtn = document.getElementById('navRegisterBtn');
+            var mobileLogin = document.getElementById('mobileLoginBtn');
+            var mobileReg = document.getElementById('mobileRegisterBtn');
+
+            if (loginBtn) {
+                loginBtn.href = '/dashboard';
+                loginBtn.innerHTML = '<i class="bx bx-grid-alt"></i> Dashboard';
             }
-
-            const isExpired = localStorage.getItem("ai_trial_expired") === "true";
-            const deadline = parseInt(localStorage.getItem("ai_trial_deadline") || "0", 10);
-
-            if (isExpired || (deadline > 0 && Date.now() >= deadline)) {
-                if (e) e.preventDefault();
-                localStorage.setItem("ai_trial_expired", "true");
-                showHomeLoginModal();
-                return;
+            if (registerBtn) {
+                registerBtn.href = '/ai';
+                registerBtn.innerHTML = '<i class="bx bxs-rocket"></i> Open Studio';
             }
-
-            if (!deadline) {
-                const now = Date.now();
-                localStorage.setItem("ai_trial_start_time", now.toString());
-                localStorage.setItem("ai_trial_deadline", (now + 120000).toString());
+            if (mobileLogin) {
+                mobileLogin.href = '/dashboard';
+                mobileLogin.textContent = 'Dashboard';
             }
-
-            if (e) e.preventDefault();
-            window.location.href = "ai.html?trial=active";
+            if (mobileReg) {
+                mobileReg.href = '/ai';
+                mobileReg.textContent = 'Open Studio';
+            }
         }
 
+        /* ====================================================================
+           TRIAL ACCESS HANDLER & LOGIN MODAL
+           ==================================================================== */
         function showHomeLoginModal() {
-            const modal = document.getElementById("homeLoginModal");
-            if (modal) modal.style.display = "flex";
+            var modal = document.getElementById('homeLoginModal');
+            if (modal) modal.classList.add('open');
         }
 
         function closeHomeLoginModal() {
-            const modal = document.getElementById("homeLoginModal");
-            if (modal) modal.style.display = "none";
+            var modal = document.getElementById('homeLoginModal');
+            if (modal) modal.classList.remove('open');
         }
 
-        // =========================================================
-        // 8. ADVANCED ANIMATION WEBSITE ENGINE
-        // =========================================================
+        function handleTryAiClick(event) {
+            if (event) event.preventDefault();
+            if (isUserLoggedIn()) {
+                window.location.href = '/ai';
+                return;
+            }
+            try {
+                var expired = localStorage.getItem('ai_trial_expired');
+                var deadline = parseInt(localStorage.getItem('ai_trial_deadline') || '0', 10);
+                if (expired === 'true' || (deadline > 0 && Date.now() >= deadline)) {
+                    showHomeLoginModal();
+                    return;
+                }
+            } catch (e) {}
+            window.location.href = '/ai?trial=active';
+        }
 
-        // 8.1 Interactive Neural Particle Canvas
+        /* ====================================================================
+           NAVBAR MINIMIZE & MOBILE DRAWER
+           ==================================================================== */
+        function toggleNavbarMinimize() {
+            var navbar = document.getElementById('navbar');
+            var icon = document.getElementById('navbarMinimizeIcon');
+            if (!navbar) return;
+            var minimized = navbar.classList.toggle('navbar-minimized');
+            if (icon) {
+                icon.className = minimized ? 'fa-solid fa-caret-down' : 'fa-solid fa-caret-up';
+            }
+        }
+
+        function toggleMobileDrawer() {
+            var drawer = document.getElementById('mobileNavDrawer');
+            var btn = document.getElementById('mobileMenuBtn');
+            var icon = document.getElementById('mobileMenuIcon');
+            if (!drawer) return;
+            var open = drawer.classList.toggle('open');
+            drawer.setAttribute('aria-hidden', String(!open));
+            if (btn) btn.setAttribute('aria-expanded', String(open));
+            if (icon) icon.className = open ? 'bx bx-x' : 'bx bx-menu';
+        }
+
+        function closeMobileDrawer() {
+            var drawer = document.getElementById('mobileNavDrawer');
+            var btn = document.getElementById('mobileMenuBtn');
+            var icon = document.getElementById('mobileMenuIcon');
+            if (!drawer) return;
+            drawer.classList.remove('open');
+            drawer.setAttribute('aria-hidden', 'true');
+            if (btn) btn.setAttribute('aria-expanded', 'false');
+            if (icon) icon.className = 'bx bx-menu';
+        }
+
+        function scrollToTop() {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        /* ====================================================================
+           HERO WORKBENCH TABS
+           ==================================================================== */
+        var workbenchUserInteracted = false;
+
+        function switchWorkbenchTab(btn, mode, isAuto) {
+            if (!isAuto) workbenchUserInteracted = true;
+            document.querySelectorAll('.wb-tab').forEach(function (t) {
+                t.classList.toggle('active', t.getAttribute('data-wb') === mode);
+            });
+            var map = { chat: 'wbPanelChat', sandbox: 'wbPanelSandbox', firewall: 'wbPanelFirewall' };
+            Object.keys(map).forEach(function (key) {
+                var panel = document.getElementById(map[key]);
+                if (panel) panel.classList.toggle('active', key === mode);
+            });
+        }
+
+        /* ====================================================================
+           WORD FLIPPER
+           ==================================================================== */
+        function initWordFlipper() {
+            var el = document.getElementById('animatedWord');
+            if (!el) return;
+            var words = ['Neural Workflows', 'Code Sandboxes', '4-Layer Edge WAF', 'FLUX.1 8K Vision'];
+            var idx = 0;
+
+            setInterval(function () {
+                el.classList.add('is-exiting');
+                setTimeout(function () {
+                    idx = (idx + 1) % words.length;
+                    el.textContent = words[idx];
+                    el.classList.remove('is-exiting');
+                    el.classList.add('is-entering');
+                    requestAnimationFrame(function () {
+                        requestAnimationFrame(function () {
+                            el.classList.remove('is-entering');
+                        });
+                    });
+                }, 280);
+            }, 3400);
+        }
+
+        /* ====================================================================
+           INTERACTIVE PLAYGROUND (#demo)
+           ==================================================================== */
+        var demoPresets = {
+            architecture: {
+                prompt: 'Design an auto-failover API routing pipeline supporting 5 AI providers with sub-20ms health checks.',
+                reply: '<strong>Cascade Architecture Ready:</strong> Configure active health probes every 5s across Tier 1 (Nemotron 3.5) through Tier 5 (Gemini Flash). On HTTP 429 or timeout &gt;1800ms, the circuit breaker switches cleanly to the warmest fallback node with zero dropped streams.',
+                latency: 'Latency: 16.4ms &bull; Tier 1 Primary &bull; WAF Clean'
+            },
+            code: {
+                prompt: 'Generate an Express rate-limited SSE streaming endpoint with clean abort-signal cleanup.',
+                reply: '<strong>Async Stream Endpoint Synthesized:</strong> Attach <code>req.on("close")</code> to abort upstream <code>fetch</code> controllers immediately, flush <code>text/event-stream</code> chunks with keepalive heartbeats every 15s, and wrap responses in schema-verified JSON envelopes.',
+                latency: 'Latency: 19.1ms &bull; 38 LOC Verified &bull; Zero Leaks'
+            },
+            security: {
+                prompt: 'Audit incoming POST /api/query payloads for nested SQL injection and DOM XSS vectors.',
+                reply: '<strong>WAF Audit Complete:</strong> Layer 2 flagged 2 encoded <code>UNION SELECT</code> attempts and stripped inline <code>&lt;script&gt;</code> attributes. Enforce parameterized Postgres bindings (<code>$1, $2</code>) plus strict CSP <code>default-src \'self\'</code>.',
+                latency: 'Latency: 11.2ms &bull; 4/4 Shields Enforced'
+            },
+            optimize: {
+                prompt: 'Diagnose sluggish JOIN latency on our 4M-row telemetry table.',
+                reply: '<strong>Query Plan Optimized (-78% I/O):</strong> Replace sequential scan with a partial composite index <code>ON telemetry (workspace_id, created_at DESC) WHERE archived = false</code> and switch pagination from <code>OFFSET</code> to keyset cursors.',
+                latency: 'Latency: 14.8ms &bull; Index Impact: 4.3x Faster'
+            },
+            vision: {
+                prompt: 'Generate an 8K architectural isometric datacenter concept using FLUX.1 studio parameters.',
+                reply: '<strong>FLUX.1 Studio Pipeline Queued:</strong> Applied obsidian rim lighting, volumetric glass server racks, 16:9 composition, 28 inference steps. Preview asset ready for direct export or canvas overlay.',
+                latency: 'Queue Time: 18.0ms &bull; FLUX.1 8K Ready'
+            },
+            summary: {
+                prompt: 'Summarize weekly system telemetry and incident prevention metrics for engineering leadership.',
+                reply: '<strong>Weekly Brief Ready:</strong> 99.94% cascade availability across 1.2M inferences; WAF blocked 412 anomalous bursts at the edge with zero false positives; median sandbox execution stabilized at 41ms.',
+                latency: 'Latency: 15.6ms &bull; Markdown Export Ready'
+            }
+        };
+
+        var activeDemoMode = 'chat';
+        var currentDemoState = Object.assign({}, demoPresets.architecture);
+
+        function ensureDemoDom(mode) {
+            var content = document.getElementById('previewContent');
+            if (!content) return;
+
+            if (mode === 'chat') {
+                content.innerHTML =
+                    '<div class="demo-messages" id="demoMessagesArea">' +
+                        '<div class="message-bubble user" id="demoUserBubble"></div>' +
+                        '<div class="message-bubble ai" id="demoAiBubble"><span id="demoAiText"></span></div>' +
+                    '</div>' +
+                    '<div class="demo-meta-bar">' +
+                        '<span id="demoLatency"></span>' +
+                        '<button type="button" class="btn btn-glass btn-sm" id="copyBtn" onclick="copyDemoResponse()"><i class="bx bx-copy"></i> Copy Output</button>' +
+                    '</div>';
+                document.getElementById('demoUserBubble').textContent = currentDemoState.prompt;
+                document.getElementById('demoAiText').innerHTML = currentDemoState.reply;
+                document.getElementById('demoLatency').innerHTML = currentDemoState.latency;
+            } else if (mode === 'sandbox') {
+                content.innerHTML =
+                    '<div class="wb-terminal" style="flex:1;">' +
+                        '<div><span class="term-cmd">$ mindhelix sandbox --verify</span></div>' +
+                        '<div class="term-dim">Prompt context: ' + escapeHtml(currentDemoState.prompt.slice(0, 72)) + '...</div>' +
+                        '<div style="margin-top:8px;"><span class="term-ok">&#10003;</span> Booted isolated Python 3.12 / Node 22 container</div>' +
+                        '<div><span class="term-ok">&#10003;</span> Ran schema validation + unit test suite (14/14 passed)</div>' +
+                        '<div><span class="term-ok">&#10003;</span> Network egress restricted to allowlisted endpoints</div>' +
+                        '<div style="margin-top:8px;"><span class="term-warn">Output Artifact:</span> verified_module.bundle (4.2 KB)</div>' +
+                    '</div>' +
+                    '<div class="demo-meta-bar">' +
+                        '<span>Sandbox Container &bull; Exit 0</span>' +
+                        '<a href="/ai" class="btn btn-primary btn-sm" onclick="handleTryAiClick(event)">Open Live Terminal</a>' +
+                    '</div>';
+            } else if (mode === 'security') {
+                content.innerHTML =
+                    '<div class="security-matrix-grid">' +
+                        '<div class="sec-node"><span class="sec-node-title"><i class="bx bx-check-circle"></i> Layer 1: Flood Guard</span><span class="sec-node-desc">Adaptive sliding-window throttling active</span></div>' +
+                        '<div class="sec-node"><span class="sec-node-title"><i class="bx bx-check-circle"></i> Layer 2: SQLi &amp; XSS</span><span class="sec-node-desc">Signature + AST sanitizer enforced</span></div>' +
+                        '<div class="sec-node"><span class="sec-node-title"><i class="bx bx-check-circle"></i> Layer 3: Prompt Shield</span><span class="sec-node-desc">Blocks override &amp; exfiltration hooks</span></div>' +
+                        '<div class="sec-node"><span class="sec-node-title"><i class="bx bx-check-circle"></i> Layer 4: Zero-Trust Auth</span><span class="sec-node-desc">AES-256 vault &amp; signed JWT claims</span></div>' +
+                    '</div>' +
+                    '<div class="demo-sec-box" id="secSimBox">' +
+                        '<span><i class="bx bxs-shield"></i> Perimeter Status: 4/4 Shields Armed &bull; 0 Threats Active</span>' +
+                        '<button type="button" class="btn btn-glass btn-sm" onclick="runSecuritySimulation()">Simulate Attack</button>' +
+                    '</div>';
+            }
+        }
+
+        function escapeHtml(str) {
+            return String(str).replace(/[&<>"']/g, function (c) {
+                return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c];
+            });
+        }
+
+        function switchTab(btn, tabName) {
+            activeDemoMode = tabName;
+            document.querySelectorAll('.preview-tab').forEach(function (el) {
+                el.classList.remove('active');
+            });
+            if (btn) btn.classList.add('active');
+            var tierPill = document.getElementById('demoTierPill');
+            if (tierPill) {
+                if (tabName === 'chat') tierPill.innerHTML = 'Tier 1 &bull; Ready';
+                else if (tabName === 'sandbox') tierPill.innerHTML = 'TTY &bull; Isolated';
+                else tierPill.innerHTML = 'WAF &bull; Armed';
+            }
+            ensureDemoDom(tabName);
+        }
+
+        function runDemoPrompt(key) {
+            var preset = demoPresets[key];
+            if (!preset) return;
+            currentDemoState = Object.assign({}, preset);
+
+            document.querySelectorAll('.demo-prompt-btn').forEach(function (b) {
+                b.classList.toggle('active', (b.getAttribute('onclick') || '').indexOf("'" + key + "'") !== -1);
+            });
+
+            var chatTab = document.getElementById('tabBtnChat');
+            switchTab(chatTab, 'chat');
+        }
+
+        function handleDemoSubmit(event) {
+            if (event) event.preventDefault();
+            var input = document.getElementById('demoPromptInput');
+            if (!input) return;
+            var val = input.value.trim();
+            if (!val) return;
+
+            currentDemoState = {
+                prompt: val,
+                reply: '<strong>MindHelix Neural Router:</strong> Processed query <em>"' + escapeHtml(val) + '"</em> cleanly through Tier 1 (Nemotron 3.5) and passed Layer 1-4 security checks. Open <strong>Live Studio</strong> for full streaming output and code execution.',
+                latency: 'Latency: 17.2ms &bull; Verified Safe'
+            };
+            input.value = '';
+            document.querySelectorAll('.demo-prompt-btn').forEach(function (b) { b.classList.remove('active'); });
+            switchTab(document.getElementById('tabBtnChat'), 'chat');
+        }
+
+        function copyDemoResponse() {
+            var aiEl = document.getElementById('demoAiText');
+            var copyBtn = document.getElementById('copyBtn');
+            if (!aiEl) return;
+            var text = aiEl.innerText || aiEl.textContent || '';
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(text).catch(function () {});
+            }
+            if (copyBtn) {
+                copyBtn.innerHTML = '<i class="bx bx-check"></i> Copied';
+                setTimeout(function () {
+                    copyBtn.innerHTML = '<i class="bx bx-copy"></i> Copy Output';
+                }, 1800);
+            }
+        }
+
+        function runSecuritySimulation() {
+            var box = document.getElementById('secSimBox');
+            if (!box) return;
+            box.classList.add('simulating');
+            box.innerHTML = '<span><i class="bx bx-loader-alt bx-spin"></i> Intercepting synthetic SQLi + Flood Probe...</span>';
+            setTimeout(function () {
+                box.classList.remove('simulating');
+                box.innerHTML =
+                    '<span><i class="bx bx-check-shield"></i> Attack Vector Neutralized in 4ms (IP Flagged &amp; Payload Sanitized)</span>' +
+                    '<button type="button" class="btn btn-glass btn-sm" onclick="runSecuritySimulation()">Run Again</button>';
+            }, 900);
+        }
+
+        /* ====================================================================
+           LIGHTWEIGHT AMBIENT EFFECTS, REVEALS & COUNTERS
+           ==================================================================== */
+        function initSpotlightAndTilt() {
+            document.querySelectorAll('.spotlight-card').forEach(function (card) {
+                card.addEventListener('mousemove', function (e) {
+                    var rect = card.getBoundingClientRect();
+                    card.style.setProperty('--mx', (e.clientX - rect.left) + 'px');
+                    card.style.setProperty('--my', (e.clientY - rect.top) + 'px');
+                });
+            });
+
+            var heroCard = document.getElementById('heroCard');
+            if (heroCard && window.innerWidth > 960) {
+                heroCard.addEventListener('mousemove', function (e) {
+                    var r = heroCard.getBoundingClientRect();
+                    var dx = ((e.clientX - r.left) / r.width - 0.5) * 6;
+                    var dy = ((e.clientY - r.top) / r.height - 0.5) * -6;
+                    heroCard.style.transform = 'rotateX(' + dy.toFixed(2) + 'deg) rotateY(' + dx.toFixed(2) + 'deg)';
+                });
+                heroCard.addEventListener('mouseleave', function () {
+                    heroCard.style.transform = 'rotateX(0deg) rotateY(0deg)';
+                });
+            }
+        }
+
+        function initStatsCounter() {
+            var stats = [document.getElementById('statUptime'), document.getElementById('statUsers'), document.getElementById('statLatency')].filter(Boolean);
+            if (!stats.length || !('IntersectionObserver' in window)) return;
+
+            var observer = new IntersectionObserver(function (entries) {
+                entries.forEach(function (entry) {
+                    if (!entry.isIntersecting) return;
+                    var el = entry.target;
+                    var target = parseFloat(el.getAttribute('data-target') || '0');
+                    var prefix = el.getAttribute('data-prefix') || '';
+                    var suffix = el.getAttribute('data-suffix') || '';
+                    var isDecimal = String(target).indexOf('.') !== -1;
+                    var start = performance.now();
+                    var duration = 1100;
+
+                    function tick(now) {
+                        var p = Math.min(1, (now - start) / duration);
+                        var eased = 1 - Math.pow(1 - p, 3);
+                        var val = target * eased;
+                        el.textContent = prefix + (isDecimal ? val.toFixed(1) : Math.round(val)) + suffix;
+                        if (p < 1) requestAnimationFrame(tick);
+                    }
+                    requestAnimationFrame(tick);
+                    observer.unobserve(el);
+                });
+            }, { threshold: 0.4 });
+
+            stats.forEach(function (el) { observer.observe(el); });
+        }
+
+        function initRevealObserver() {
+            var nodes = document.querySelectorAll('.reveal');
+            if (!('IntersectionObserver' in window)) {
+                nodes.forEach(function (n) { n.classList.add('active'); });
+                return;
+            }
+            var io = new IntersectionObserver(function (entries) {
+                entries.forEach(function (entry) {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('active');
+                        io.unobserve(entry.target);
+                    }
+                });
+            }, { threshold: 0.12 });
+            nodes.forEach(function (n) { io.observe(n); });
+        }
+
+        function initScrollProgress() {
+            var bar = document.getElementById('scrollProgressBar');
+            var nav = document.getElementById('navbar');
+            var topBtn = document.getElementById('backToTopBtn');
+
+            function onScroll() {
+                var y = window.scrollY || document.documentElement.scrollTop;
+                var h = document.documentElement.scrollHeight - window.innerHeight;
+                if (bar && h > 0) bar.style.width = ((y / h) * 100) + '%';
+                if (nav) nav.classList.toggle('scrolled', y > 24);
+                if (topBtn) topBtn.classList.toggle('visible', y > 360);
+            }
+            window.addEventListener('scroll', onScroll, { passive: true });
+            onScroll();
+        }
+
         function initNeuralCanvas() {
-            const canvas = document.getElementById('neuralCanvas');
+            var canvas = document.getElementById('neuralCanvas');
             if (!canvas) return;
-            const ctx = canvas.getContext('2d');
+            var ctx = canvas.getContext('2d');
             if (!ctx) return;
 
-            let width, height;
-            let particles = [];
-            const particleCount = Math.min(65, Math.max(35, Math.floor(window.innerWidth / 28)));
-            const mouse = { x: -9999, y: -9999, radius: 140, active: false };
+            var particles = [];
+            var count = window.innerWidth < 768 ? 18 : 34;
 
             function resize() {
-                const dpr = Math.min(window.devicePixelRatio || 1, 2);
-                width = window.innerWidth;
-                height = window.innerHeight;
-                canvas.width = width * dpr;
-                canvas.height = height * dpr;
-                canvas.style.width = width + 'px';
-                canvas.style.height = height + 'px';
-                ctx.scale(dpr, dpr);
+                canvas.width = window.innerWidth;
+                canvas.height = window.innerHeight;
             }
             resize();
             window.addEventListener('resize', resize);
 
-            const colors = [
-                'rgba(255, 94, 54, 0.75)',
-                'rgba(255, 138, 101, 0.7)',
-                'rgba(168, 85, 247, 0.65)',
-                'rgba(56, 189, 248, 0.6)',
-                'rgba(255, 255, 255, 0.65)'
-            ];
-
-            for (let i = 0; i < particleCount; i++) {
+            for (var i = 0; i < count; i++) {
                 particles.push({
-                    x: Math.random() * width,
-                    y: Math.random() * height,
-                    vx: (Math.random() - 0.5) * 0.7,
-                    vy: (Math.random() - 0.5) * 0.7,
-                    radius: Math.random() * 2 + 1,
-                    color: colors[Math.floor(Math.random() * colors.length)],
-                    pulse: Math.random() * Math.PI * 2,
-                    pulseSpeed: 0.02 + Math.random() * 0.02
+                    x: Math.random() * canvas.width,
+                    y: Math.random() * canvas.height,
+                    vx: (Math.random() - 0.5) * 0.28,
+                    vy: (Math.random() - 0.5) * 0.28,
+                    r: Math.random() * 1.4 + 0.6
                 });
             }
 
-            window.addEventListener('mousemove', (e) => {
-                mouse.x = e.clientX;
-                mouse.y = e.clientY;
-                mouse.active = true;
-            });
+            function draw() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                var isLight = document.documentElement.getAttribute('data-theme') === 'light';
+                ctx.fillStyle = isLight ? 'rgba(79, 70, 229, 0.24)' : 'rgba(139, 92, 246, 0.35)';
 
-            window.addEventListener('mouseleave', () => {
-                mouse.active = false;
-            });
-
-            function animate() {
-                ctx.clearRect(0, 0, width, height);
-
-                for (let i = 0; i < particles.length; i++) {
-                    const p = particles[i];
-                    p.pulse += p.pulseSpeed;
-
+                for (var i = 0; i < particles.length; i++) {
+                    var p = particles[i];
                     p.x += p.vx;
                     p.y += p.vy;
+                    if (p.x < 0 || p.x > canvas.width) p.vx *= -1;
+                    if (p.y < 0 || p.y > canvas.height) p.vy *= -1;
 
-                    if (p.x < 0) { p.x = 0; p.vx *= -1; }
-                    else if (p.x > width) { p.x = width; p.vx *= -1; }
-                    if (p.y < 0) { p.y = 0; p.vy *= -1; }
-                    else if (p.y > height) { p.y = height; p.vy *= -1; }
-
-                    if (mouse.active) {
-                        const dx = p.x - mouse.x;
-                        const dy = p.y - mouse.y;
-                        const dist = Math.sqrt(dx * dx + dy * dy);
-                        if (dist < mouse.radius && dist > 0) {
-                            const force = (1 - dist / mouse.radius) * 1.8;
-                            p.x += (dx / dist) * force;
-                            p.y += (dy / dist) * force;
-                        }
-                    }
-
-                    const currentRadius = p.radius + Math.sin(p.pulse) * 0.5;
                     ctx.beginPath();
-                    ctx.arc(p.x, p.y, Math.max(0.6, currentRadius), 0, Math.PI * 2);
-                    ctx.fillStyle = p.color;
+                    ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
                     ctx.fill();
-
-                    // Connect neighboring particles
-                    for (let j = i + 1; j < particles.length; j++) {
-                        const p2 = particles[j];
-                        const dx = p.x - p2.x;
-                        const dy = p.y - p2.y;
-                        const dist = Math.sqrt(dx * dx + dy * dy);
-                        const maxDist = 115;
-
-                        if (dist < maxDist) {
-                            const alpha = (1 - dist / maxDist) * 0.32;
-                            ctx.beginPath();
-                            ctx.moveTo(p.x, p.y);
-                            ctx.lineTo(p2.x, p2.y);
-                            ctx.strokeStyle = document.body.classList.contains('light-theme') ? `rgba(99, 102, 241, ${alpha.toFixed(3)})` : `rgba(255, 110, 60, ${alpha.toFixed(3)})`;
-                            ctx.lineWidth = 0.8;
-                            ctx.stroke();
-                        }
-                    }
-
-                    // Connect to mouse cursor
-                    if (mouse.active) {
-                        const dx = p.x - mouse.x;
-                        const dy = p.y - mouse.y;
-                        const dist = Math.sqrt(dx * dx + dy * dy);
-                        if (dist < 130) {
-                            const alpha = (1 - dist / 130) * 0.45;
-                            ctx.beginPath();
-                            ctx.moveTo(p.x, p.y);
-                            ctx.lineTo(mouse.x, mouse.y);
-                            ctx.strokeStyle = document.body.classList.contains('light-theme') ? `rgba(99, 102, 241, ${alpha.toFixed(3)})` : `rgba(255, 94, 54, ${alpha.toFixed(3)})`;
-                            ctx.lineWidth = 1;
-                            ctx.stroke();
-                        }
-                    }
                 }
-
-                requestAnimationFrame(animate);
+                requestAnimationFrame(draw);
             }
-            animate();
-        }
+            requestAnimationFrame(draw);
 
-        // 8.2 Ambient Cursor Glow Follower
-        function initCursorGlow() {
-            const glow = document.getElementById('cursorGlow');
-            if (!glow) return;
-
-            let mouseX = window.innerWidth / 2;
-            let mouseY = window.innerHeight / 2;
-            let curX = mouseX;
-            let curY = mouseY;
-            let isMoving = false;
-
-            window.addEventListener('mousemove', (e) => {
-                mouseX = e.clientX;
-                mouseY = e.clientY;
-                if (!isMoving) {
-                    glow.style.opacity = '1';
-                    isMoving = true;
-                }
-            });
-
-            window.addEventListener('mouseleave', () => {
-                glow.style.opacity = '0';
-                isMoving = false;
-            });
-
-            function renderGlow() {
-                curX += (mouseX - curX) * 0.14;
-                curY += (mouseY - curY) * 0.14;
-                glow.style.left = curX + 'px';
-                glow.style.top = curY + 'px';
-                requestAnimationFrame(renderGlow);
-            }
-            renderGlow();
-        }
-
-        // 8.3 Dynamic Animated Word Flipper
-        function initWordFlipper() {
-            const el = document.getElementById('animatedWord');
-            if (!el) return;
-
-            const words = [
-                'Intelligent AI',
-                'Neural Workflows',
-                'Autonomous Agents',
-                'Deep Analytics',
-                'Zero-Trust Security',
-                'Sub-20ms Inference'
-            ];
-            let index = 0;
-
-            setInterval(() => {
-                el.classList.add('flip-out');
-                setTimeout(() => {
-                    index = (index + 1) % words.length;
-                    el.textContent = words[index];
-                    el.classList.remove('flip-out');
-                    el.classList.add('flip-in');
-                    setTimeout(() => {
-                        el.classList.remove('flip-in');
-                    }, 40);
-                }, 420);
-            }, 2800);
-        }
-
-        // 8.4 Scroll Reveal Observer
-        function initScrollReveal() {
-            const reveals = document.querySelectorAll('.reveal, .reveal-left, .reveal-right');
-            if (!reveals.length) return;
-
-            if ('IntersectionObserver' in window) {
-                const observer = new IntersectionObserver((entries) => {
-                    entries.forEach(entry => {
-                        if (entry.isIntersecting) {
-                            entry.target.classList.add('revealed');
-                            observer.unobserve(entry.target);
-                        }
-                    });
-                }, {
-                    threshold: 0.1,
-                    rootMargin: '0px 0px -40px 0px'
-                });
-
-                reveals.forEach(el => observer.observe(el));
-            } else {
-                reveals.forEach(el => el.classList.add('revealed'));
+            var glow = document.getElementById('cursorGlow');
+            if (glow && window.innerWidth > 960) {
+                window.addEventListener('mousemove', function (e) {
+                    glow.style.left = e.clientX + 'px';
+                    glow.style.top = e.clientY + 'px';
+                }, { passive: true });
             }
         }
 
-        // 8.5 Animated Metric Count-Up Numbers
-        function initCountUp() {
-            const statsRow = document.querySelector('.hero-stats-row');
-            if (!statsRow) return;
-
-            let animated = false;
-            const runCounters = () => {
-                if (animated) return;
-                animated = true;
-
-                document.querySelectorAll('[data-target]').forEach(el => {
-                    const target = parseFloat(el.getAttribute('data-target'));
-                    const prefix = el.getAttribute('data-prefix') || '';
-                    const suffix = el.getAttribute('data-suffix') || '';
-                    const isDecimal = target % 1 !== 0;
-                    const duration = 1800;
-                    const startTime = performance.now();
-
-                    function update(now) {
-                        const elapsed = now - startTime;
-                        const progress = Math.min(elapsed / duration, 1);
-                        const ease = 1 - Math.pow(1 - progress, 4); // easeOutQuart
-                        const currentVal = target * ease;
-
-                        el.textContent = prefix + (isDecimal ? currentVal.toFixed(1) : Math.round(currentVal)) + suffix;
-
-                        if (progress < 1) {
-                            requestAnimationFrame(update);
-                        } else {
-                            el.textContent = prefix + (isDecimal ? target.toFixed(1) : target) + suffix;
-                        }
-                    }
-                    requestAnimationFrame(update);
-                });
-            };
-
-            if ('IntersectionObserver' in window) {
-                const obs = new IntersectionObserver(entries => {
-                    if (entries[0].isIntersecting) {
-                        runCounters();
-                        obs.disconnect();
-                    }
-                }, { threshold: 0.25 });
-                obs.observe(statsRow);
-            } else {
-                runCounters();
-            }
-        }
-
-        // 8.6 3D Perspective Tilt on Cards
-        function initTiltCards() {
-            const cards = document.querySelectorAll('.tilt-card');
-            cards.forEach(card => {
-                card.addEventListener('mouseenter', () => {
-                    card.style.transition = 'transform 0.12s ease-out, box-shadow 0.2s ease, border-color 0.2s ease';
-                });
-
-                card.addEventListener('mousemove', (e) => {
-                    const rect = card.getBoundingClientRect();
-                    const x = e.clientX - rect.left;
-                    const y = e.clientY - rect.top;
-                    const cx = rect.width / 2;
-                    const cy = rect.height / 2;
-                    const rotX = ((y - cy) / cy) * -6.5;
-                    const rotY = ((x - cx) / cx) * 6.5;
-                    card.style.transform = `perspective(1000px) rotateX(${rotX.toFixed(2)}deg) rotateY(${rotY.toFixed(2)}deg) scale3d(1.015, 1.015, 1.015)`;
-                });
-
-                card.addEventListener('mouseleave', () => {
-                    card.style.transition = 'transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.3s ease, border-color 0.3s ease';
-                    card.style.transform = 'perspective(1000px) rotateX(0deg) rotateY(0deg) scale3d(1, 1, 1)';
-                });
-            });
-        }
-
-        // 8.7 Magnetic Button Pull Effect
-        function initMagneticButtons() {
-            const buttons = document.querySelectorAll('.magnetic-btn');
-            buttons.forEach(btn => {
-                btn.addEventListener('mousemove', (e) => {
-                    const rect = btn.getBoundingClientRect();
-                    const x = e.clientX - (rect.left + rect.width / 2);
-                    const y = e.clientY - (rect.top + rect.height / 2);
-                    btn.style.transform = `translate(${x * 0.22}px, ${y * 0.22}px)`;
-                });
-
-                btn.addEventListener('mouseleave', () => {
-                    btn.style.transform = 'translate(0px, 0px)';
-                });
-            });
-        }
-
-        // 8.8 Button Click Ripple Animation
-        function initButtonRipples() {
-            document.querySelectorAll('.btn').forEach(btn => {
-                btn.addEventListener('click', function(e) {
-                    const rect = btn.getBoundingClientRect();
-                    const circle = document.createElement('span');
-                    circle.classList.add('btn-ripple');
-                    const diameter = Math.max(rect.width, rect.height);
-                    const radius = diameter / 2;
-                    circle.style.width = circle.style.height = `${diameter}px`;
-                    circle.style.left = `${e.clientX - rect.left - radius}px`;
-                    circle.style.top = `${e.clientY - rect.top - radius}px`;
-                    btn.appendChild(circle);
-                    setTimeout(() => circle.remove(), 600);
-                });
-            });
-        }
-
-        // 8.9 Theme Toggle Engine (Light / Dark Mode)
-        function initTheme() {
-            const savedTheme = localStorage.getItem('mindhelix_theme') || 
-                (window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
-            applyTheme(savedTheme);
-        }
-
-        function applyTheme(theme) {
-            const icon = document.getElementById('themeIcon');
-            const toggleBtn = document.getElementById('themeToggleBtn');
-            
-            if (theme === 'light') {
-                document.documentElement.setAttribute('data-theme', 'light');
-                document.body.classList.add('light-theme');
-                if (icon) {
-                    icon.className = 'bx bx-moon';
-                    icon.style.transform = 'rotate(360deg)';
-                }
-                if (toggleBtn) {
-                    toggleBtn.title = 'Switch to Dark Mode';
-                    toggleBtn.setAttribute('aria-label', 'Switch to Dark Mode');
-                }
-            } else {
-                document.documentElement.setAttribute('data-theme', 'dark');
-                document.body.classList.remove('light-theme');
-                if (icon) {
-                    icon.className = 'bx bx-sun';
-                    icon.style.transform = 'rotate(0deg)';
-                }
-                if (toggleBtn) {
-                    toggleBtn.title = 'Switch to Light Mode';
-                    toggleBtn.setAttribute('aria-label', 'Switch to Light Mode');
-                }
-            }
-            localStorage.setItem('mindhelix_theme', theme);
-        }
-
-        function toggleTheme() {
-            const currentTheme = document.body.classList.contains('light-theme') ? 'light' : 'dark';
-            const newTheme = currentTheme === 'light' ? 'dark' : 'light';
-            applyTheme(newTheme);
-        }
-
-        // 8.10 Center Navbar Minimize / Expand Engine
-        function toggleNavbarMinimize() {
-            const navbar = document.querySelector('.navbar');
-            const btn = document.getElementById('navbarMinimizeBtn');
-            if (!navbar) return;
-            const isMin = navbar.classList.toggle('navbar-minimized');
-            if (btn) {
-                btn.title = isMin ? 'Expand Navigation Header' : 'Minimize Navigation Header';
-                btn.setAttribute('aria-label', btn.title);
-                const icon = document.getElementById('navbarMinimizeIcon');
-                if (icon) icon.className = isMin ? 'fa-solid fa-caret-down' : 'fa-solid fa-caret-up';
-            }
-            try {
-                localStorage.setItem('landing_navbar_minimized', isMin ? 'true' : 'false');
-            } catch (e) {}
-        }
-
-        function initNavbarMinimize() {
-            try {
-                if (localStorage.getItem('landing_navbar_minimized') === 'true') {
-                    const navbar = document.querySelector('.navbar');
-                    const btn = document.getElementById('navbarMinimizeBtn');
-                    if (navbar) {
-                        navbar.classList.add('navbar-minimized');
-                        if (btn) {
-                            btn.title = 'Expand Navigation Header';
-                            btn.setAttribute('aria-label', 'Expand Navigation Header');
-                            const icon = document.getElementById('navbarMinimizeIcon');
-                            if (icon) icon.className = 'fa-solid fa-caret-down';
-                        }
-                    }
-                }
-            } catch (e) {}
-        }
-
-        // Master Animation Initialization
-        function initAnimations() {
-            initNeuralCanvas();
-            initCursorGlow();
+        document.addEventListener('DOMContentLoaded', function () {
+            var currentTheme = document.documentElement.getAttribute('data-theme') || 'dark';
+            if (currentTheme === 'light') document.body.classList.add('light-theme');
+            syncThemeIcon(currentTheme);
+            syncAuthButtons();
             initWordFlipper();
-            initScrollReveal();
-            initCountUp();
-            initTiltCards();
-            initMagneticButtons();
-            initButtonRipples();
-            initTheme();
-            initNavbarMinimize();
-        }
+            initSpotlightAndTilt();
+            initStatsCounter();
+            initRevealObserver();
+            initScrollProgress();
+            initNeuralCanvas();
 
-        if (document.readyState === 'loading') {
-            document.addEventListener('DOMContentLoaded', initAnimations);
-        } else {
-            initAnimations();
-        }
+            // Gentle workbench preview rotation until user clicks a mode
+            var modes = ['chat', 'sandbox', 'firewall'];
+            var modeIdx = 0;
+            setInterval(function () {
+                if (workbenchUserInteracted) return;
+                modeIdx = (modeIdx + 1) % modes.length;
+                var m = modes[modeIdx];
+                var btn = document.querySelector('.wb-tab[data-wb="' + m + '"]');
+                if (btn) switchWorkbenchTab(btn, m, true);
+            }, 5000);
+
+            document.addEventListener('keydown', function (e) {
+                if (e.key === 'Escape') {
+                    closeMobileDrawer();
+                    closeHomeLoginModal();
+                }
+            });
+
+            var loginModal = document.getElementById('homeLoginModal');
+            if (loginModal) {
+                loginModal.addEventListener('click', function (e) {
+                    if (e.target === loginModal) closeHomeLoginModal();
+                });
+            }
+
+            document.addEventListener('click', function (e) {
+                var drawer = document.getElementById('mobileNavDrawer');
+                var menuBtn = document.getElementById('mobileMenuBtn');
+                if (drawer && drawer.classList.contains('open') && !drawer.contains(e.target) && (!menuBtn || !menuBtn.contains(e.target))) {
+                    closeMobileDrawer();
+                }
+            });
+        });
     </script>
-
-    <!-- LOGIN POPUP MODAL -->
-    <div id="homeLoginModal" class="login-popup-overlay"
-        style="display: none; position: fixed; inset: 0; background: rgba(0, 0, 0, 0.78); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); z-index: 1000; align-items: center; justify-content: center; padding: 20px;">
-        <div class="login-popup-card"
-            style="background: rgba(15, 23, 42, 0.95); border: 1px solid rgba(255, 255, 255, 0.12); border-radius: 20px; width: 100%; max-width: 440px; padding: 32px 28px; box-shadow: 0 25px 60px rgba(0,0,0,0.6); text-align: center; position: relative;">
-            <button onclick="closeHomeLoginModal()"
-                style="position: absolute; top: 16px; right: 16px; background: rgba(255,255,255,0.08); border: none; color: #94a3b8; width: 32px; height: 32px; border-radius: 50%; font-size: 16px; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: all 0.2s;">✕</button>
-            <div
-                style="width: 60px; height: 60px; border-radius: 16px; background: rgba(239, 68, 68, 0.12); border: 1px solid rgba(239, 68, 68, 0.3); display: flex; align-items: center; justify-content: center; margin: 0 auto 18px;">
-                <i class="fa-solid fa-lock" style="font-size: 26px; color: #f87171;"></i>
-            </div>
-            <h3 style="font-size: 20px; font-weight: 700; color: #fff; margin-bottom: 8px;">Session Locked</h3>
-            <p
-                style="font-size: 15px; color: #fca5a5; font-weight: 600; margin-bottom: 22px; line-height: 1.5; background: rgba(239,68,68,0.1); padding: 10px 14px; border-radius: 10px; border: 1px solid rgba(239,68,68,0.25);">
-                You need to log in to continue the session.
-            </p>
-            <div style="display: flex; flex-direction: column; gap: 10px;">
-                <a href="login.html?reason=session_expired" class="btn btn-primary btn-lg"
-                    style="width: 100%; justify-content: center;">
-                    <i class="bx bxs-log-in-circle"></i> Login
-                </a>
-                <a href="register.html" class="btn btn-glass" style="width: 100%; justify-content: center;">
-                    <i class="bx bxs-user-plus"></i> Create Free Account
-                </a>
-            </div>
-        </div>
-    </div>
 </body>
-
 </html>

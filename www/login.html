@@ -1,776 +1,637 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover">
-    <title>Login - MindHelix AI</title>
-    
-    <!-- Google Fonts & Icons -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Outfit:wght@400;500;600;700;800;900&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
-    <link href='https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css' rel='stylesheet'>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    
-    <!-- Home, Login & Responsive Stylesheets -->
-    <link rel="stylesheet" href="home.css">
-    <link rel="stylesheet" href="style.css">
-    <link rel="stylesheet" href="responsive.css">
-    <script src="responsive.js" defer></script>
+    <title>Sign In | MindHelix AI</title>
 
-    <!-- Google Identity Services (Sign in with Google) -->
+    <!-- Pre-init Theme (Zero FOUC) -->
+    <script>
+        (function () {
+            try {
+                var saved = localStorage.getItem('mindhelix_theme') || 'dark';
+                document.documentElement.setAttribute('data-theme', saved);
+                if (saved === 'light') {
+                    document.documentElement.classList.add('light-theme');
+                }
+            } catch (e) {}
+        })();
+    </script>
+
+    <!-- Icons & Styles -->
+    <link href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="login.css">
+
+    <!-- Google Identity Services -->
     <script src="https://accounts.google.com/gsi/client" async defer></script>
 </head>
 <body>
+    <!-- AMBIENT LAYER -->
+    <canvas id="neuralCanvas" class="neural-canvas" aria-hidden="true"></canvas>
+    <div id="cursorGlow" class="cursor-glow" aria-hidden="true"></div>
+    <div class="bg-ambient" aria-hidden="true"></div>
+    <div class="bg-grid" aria-hidden="true"></div>
 
-    <!-- INTERACTIVE NEURAL PARTICLES CANVAS -->
-    <canvas id="neuralCanvas" class="neural-canvas"></canvas>
-
-    <!-- AMBIENT CURSOR GLOW FOLLOWER -->
-    <div id="cursorGlow" class="cursor-glow"></div>
-
-    <!-- BACKGROUND GLOW EFFECTS -->
-    <div class="bg-ambient">
-        <div class="bg-orb bg-orb-1"></div>
-        <div class="bg-orb bg-orb-2"></div>
-        <div class="bg-orb bg-orb-3"></div>
-    </div>
-    <div class="bg-grid"></div>
-
-    <!-- BACK TO HOME NAVIGATION BUTTON -->
-    <a href="home.html" class="btn btn-glass back-home-btn magnetic-btn" id="backHomeBtn" style="position: absolute; top: 24px; left: 24px; z-index: 100;">
-        <i class='bx bx-left-arrow-alt' style="font-size: 20px;"></i> Back to Home
-    </a>
-
-    <!-- 3D PERSPECTIVE STAGE -->
-    <div class="login-3d-scene" id="loginScene">
-
-        <!-- 3D ROTATING HOLOGRAPHIC CYBER RINGS -->
-        <div class="cyber-ring ring-1"></div>
-        <div class="cyber-ring ring-2"></div>
-
-        <!-- 3D GLASSMORPHISM CARD WITH PARALLAX DEPTH -->
-        <div class="login-card-3d" id="loginCard">
-
-            <!-- SPECULAR DYNAMIC CARD GLINT -->
-            <div class="card-glint" id="cardGlint"></div>
-
-            <!-- 3D FLOATING SATELLITE BADGES -->
-            <div class="sat-badge sat-top-right">
-                <span class="pulse-dot"></span>
-                <span>256-Bit SSL Secured</span>
+    <!-- ========================================================================
+         TOP UTILITY HEADER
+         ======================================================================== -->
+    <header class="auth-topbar">
+        <a href="/" class="brand">
+            <div class="brand-icon">
+                <img src="logo.svg" alt="MindHelix AI Logo">
             </div>
-            <div class="sat-badge sat-bottom-left">
-                <i class="fa-solid fa-microchip" style="color: #ff8a65;"></i>
-                <span>Neural Engine v2.5</span>
-            </div>
+            <div class="brand-text">Mind<span>Helix</span> <span class="brand-version">v2.5</span></div>
+        </a>
 
-            <!-- CARD HEADER: BRAND & TITLES -->
-            <div class="card-layer-brand">
-                <div class="login-brand-icon">
-                    <img src="logo.svg" alt="MindHelix AI Logo">
-                </div>
-                <h1 class="login-title">Welcome <span class="gradient-text">Back</span></h1>
-                <p class="login-subtitle">Sign in to orchestrate your autonomous AI workflows</p>
-            </div>
+        <div class="topbar-actions">
+            <button type="button" class="theme-toggle-btn" id="themeToggleBtn" onclick="toggleTheme()"
+                aria-label="Toggle Light and Dark Mode" title="Switch Theme">
+                <i class="bx bx-sun" id="themeIcon"></i>
+            </button>
+            <a href="/" class="btn btn-glass" id="backHomeBtn">
+                <i class="bx bx-left-arrow-alt"></i>
+                <span class="topbar-home-text">Back to Home</span>
+            </a>
+        </div>
+    </header>
 
-            <!-- SESSION EXPIRATION NOTICE -->
-            <div id="sessionNotice" style="display:none; background: rgba(239, 68, 68, 0.15); border: 1px solid rgba(239, 68, 68, 0.4); color: #fecaca; padding: 12px 16px; border-radius: 12px; margin-bottom: 20px; font-size: 13.5px; align-items: center; gap: 10px; text-align: left; box-shadow: 0 4px 15px rgba(239, 68, 68, 0.15); transform: translateZ(30px);">
-                <i class="fa-solid fa-lock" style="font-size: 16px; color: #f87171; flex-shrink: 0;"></i>
-                <span style="font-weight: 500;">You need to log in to continue the session.</span>
-            </div>
+    <!-- ========================================================================
+         2-COLUMN ENTERPRISE AUTH CONTAINER
+         ======================================================================== -->
+    <main class="auth-main">
+        <div class="auth-shell">
 
-            <!-- 3D FORM -->
-            <form id="loginForm" class="login-form-3d" onsubmit="loginUser(event)">
-
-                <!-- EMAIL FIELD -->
-                <div class="input-box">
-                    <input type="email" id="email" placeholder="Email address" required autocomplete="email">
-                    <i class='bx bxs-envelope input-icon'></i>
-                </div>
-
-                <!-- PASSWORD FIELD WITH SHOW/HIDE TOGGLE -->
-                <div class="input-box">
-                    <input type="password" id="password" placeholder="Password" required autocomplete="current-password">
-                    <button type="button" class="password-toggle-btn" id="togglePasswordBtn" onclick="togglePasswordVisibility()" aria-label="Toggle password visibility">
-                        <i class='bx bx-hide' id="togglePasswordIcon"></i>
-                    </button>
-                </div>
-
-                <!-- REMEMBER ME & FORGOT PASSWORD -->
-                <div class="remember-forget">
-                    <label>
-                        <input type="checkbox" id="rememberMe">
-                        <span>Remember me</span>
-                    </label>
-                    <a href="forgot-password.html">Forgot Password?</a>
-                </div>
-
-                <!-- 3D PRIMARY ACTION BUTTON -->
-                <button type="submit" id="loginBtn" class="btn-login-3d magnetic-btn">
-                    <i class='bx bxs-lock-open-alt' style="font-size: 20px;"></i>
-                    <span>Login</span>
-                </button>
-
-                <!-- OR DIVIDER -->
-                <div class="or-divider">
-                    <span>OR</span>
-                </div>
-
-                <!-- 3D GOOGLE LOGIN ACTION BUTTON -->
-                <button type="button" id="googleLoginBtn" class="btn-google-3d magnetic-btn" onclick="loginWithGoogle(event)">
-                    <svg class="google-icon" viewBox="0 0 24 24" aria-hidden="true">
-                        <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
-                        <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
-                        <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z"/>
-                        <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z"/>
-                    </svg>
-                    <span>Login with Google</span>
-                </button>
-
-                <!-- Hidden container for Google GIS official render if needed -->
-                <div id="googleHiddenBtn" style="position: absolute; opacity: 0.001; pointer-events: none; width: 1px; height: 1px; overflow: hidden;"></div>
-
-                <!-- REGISTRATION LINK -->
-                <div class="register-link">
-                    <p>
-                        Don't Have an account?
-                        <a href="register.html">Register</a>
+            <!-- LEFT COLUMN: PLATFORM SECURITY & ARCHITECTURE SHOWCASE -->
+            <section class="auth-showcase" aria-label="MindHelix Workspace Overview">
+                <div>
+                    <div class="showcase-pill">
+                        <span class="pulse-dot"></span>
+                        <span>ZERO-TRUST GATEWAY &bull; ONLINE</span>
+                    </div>
+                    <h2 class="showcase-title">
+                        Access Your <span class="gradient-text">Neural Command Center</span>
+                    </h2>
+                    <p class="showcase-desc">
+                        Continue your encrypted workspaces, multi-model inference streams, and sandboxed builds in one unified studio.
                     </p>
                 </div>
-            </form>
+
+                <div class="showcase-list">
+                    <div class="showcase-item">
+                        <div class="showcase-icon"><i class="bx bx-network-chart"></i></div>
+                        <div>
+                            <strong>5-Tier Autonomous Model Cascade</strong>
+                            <span>Nemotron 3.5, Qwen3, Llama 3.3, Mistral &amp; Gemini failover in &lt;18ms</span>
+                        </div>
+                    </div>
+
+                    <div class="showcase-item">
+                        <div class="showcase-icon emerald"><i class="bx bx-shield-quarter"></i></div>
+                        <div>
+                            <strong>4-Layer Edge Firewall WAF</strong>
+                            <span>Real-time SQLi, XSS, flood rate limiting &amp; prompt guard active</span>
+                        </div>
+                    </div>
+
+                    <div class="showcase-item">
+                        <div class="showcase-icon purple"><i class="bx bx-terminal"></i></div>
+                        <div>
+                            <strong>Isolated Multi-Runtime Sandboxes</strong>
+                            <span>Execute Python, Node.js, Bash &amp; noVNC previews alongside chat</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="showcase-footer">
+                    <span><i class="bx bxs-lock-alt"></i> AES-256 Vault Encryption</span>
+                    <span><i class="bx bxs-check-shield"></i> Session Sync Ready</span>
+                </div>
+            </section>
+
+            <!-- RIGHT COLUMN: SIGN IN FORM CARD -->
+            <section class="auth-card spotlight-card" id="loginCard" aria-label="Sign In Form">
+                <div class="auth-card-header">
+                    <h1>Welcome Back</h1>
+                    <p>Sign in with your MindHelix credentials or Google account</p>
+                </div>
+
+                <!-- SESSION EXPIRED NOTICE -->
+                <div id="sessionNotice" class="auth-notice error" role="alert">
+                    <i class="bx bxs-lock-alt"></i>
+                    <span>Your session has expired or requires sign-in to continue.</span>
+                </div>
+
+                <!-- INLINE AUTH FEEDBACK BANNER -->
+                <div id="authFeedback" class="auth-notice" role="status" aria-live="polite">
+                    <i class="bx bxs-info-circle" id="authFeedbackIcon"></i>
+                    <span id="authFeedbackText"></span>
+                </div>
+
+                <form id="loginForm" class="auth-form" onsubmit="loginUser(event)">
+                    <!-- EMAIL -->
+                    <div class="field-group">
+                        <label for="email" class="field-label">Email Address</label>
+                        <div class="input-box">
+                            <i class="bx bxs-envelope input-leading-icon"></i>
+                            <input type="email" id="email" placeholder="engineer@company.com" required autocomplete="email">
+                        </div>
+                    </div>
+
+                    <!-- PASSWORD -->
+                    <div class="field-group">
+                        <div class="field-label-row">
+                            <label for="password" class="field-label">Password</label>
+                            <span class="caps-warning" id="capsWarning">CAPS LOCK ON</span>
+                        </div>
+                        <div class="input-box">
+                            <i class="bx bxs-lock-alt input-leading-icon"></i>
+                            <input type="password" id="password" placeholder="Enter your password" required autocomplete="current-password">
+                            <button type="button" class="password-toggle-btn" id="togglePasswordBtn" onclick="togglePasswordVisibility()" aria-label="Toggle password visibility">
+                                <i class="bx bx-hide" id="togglePasswordIcon"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- REMEMBER ME & FORGOT PASSWORD -->
+                    <div class="remember-forget">
+                        <label for="rememberMe">
+                            <input type="checkbox" id="rememberMe">
+                            <span>Remember email</span>
+                        </label>
+                        <a href="/forgot-password">Forgot Password?</a>
+                    </div>
+
+                    <!-- SUBMIT -->
+                    <button type="submit" id="loginBtn" class="btn-login-primary">
+                        <i class="bx bxs-lock-open-alt"></i>
+                        <span>Sign In</span>
+                    </button>
+
+                    <!-- DIVIDER -->
+                    <div class="or-divider"><span>or continue with</span></div>
+
+                    <!-- GOOGLE LOGIN -->
+                    <button type="button" id="googleLoginBtn" class="btn-google-oauth" onclick="loginWithGoogle(event)">
+                        <svg class="google-icon" viewBox="0 0 24 24" aria-hidden="true">
+                            <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
+                            <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
+                            <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z"/>
+                            <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z"/>
+                        </svg>
+                        <span>Continue with Google</span>
+                    </button>
+
+                    <!-- Hidden container for Google GIS official render -->
+                    <div id="googleHiddenBtn" style="position: absolute; opacity: 0.001; pointer-events: none; width: 1px; height: 1px; overflow: hidden;"></div>
+
+                    <!-- REGISTER -->
+                    <div class="register-link">
+                        <span>Don't have a workspace?</span>
+                        <a href="/register">Create Account</a>
+                    </div>
+                </form>
+            </section>
         </div>
-    </div>
-
-    <!-- 3D INTERACTIVE ANIMATION & AUTHENTICATION ENGINE -->
-    <script>
-    // 1. Session & Auth Redirection
-    if (localStorage.getItem("user")) {
-        window.location.replace("ai.html");
-    }
-
-    // 2. Check if redirected due to session expiration
-    const urlParams = new URLSearchParams(window.location.search);
-    if (urlParams.get("reason") === "session_expired" || urlParams.get("msg") === "session" || localStorage.getItem("ai_trial_expired") === "true") {
-        const notice = document.getElementById("sessionNotice");
-        if (notice) notice.style.display = "flex";
-    }
-
-    // 3. Password Show/Hide Toggle
-    function togglePasswordVisibility() {
-        const pwd = document.getElementById("password");
-        const icon = document.getElementById("togglePasswordIcon");
-        if (!pwd) return;
-        if (pwd.type === "password") {
-            pwd.type = "text";
-            if (icon) {
-                icon.classList.remove("bx-hide");
-                icon.classList.add("bx-show");
-            }
-        } else {
-            pwd.type = "password";
-            if (icon) {
-                icon.classList.remove("bx-show");
-                icon.classList.add("bx-hide");
-            }
-        }
-    }
-
-    // 4. Interactive Neural Particle Canvas
-    function initNeuralCanvas() {
-        const canvas = document.getElementById('neuralCanvas');
-        if (!canvas) return;
-        const ctx = canvas.getContext('2d');
-        if (!ctx) return;
-
-        let width, height;
-        let particles = [];
-        const particleCount = Math.min(60, Math.max(30, Math.floor(window.innerWidth / 30)));
-        const mouse = { x: -9999, y: -9999, radius: 140, active: false };
-
-        function resize() {
-            const dpr = Math.min(window.devicePixelRatio || 1, 2);
-            width = window.innerWidth;
-            height = window.innerHeight;
-            canvas.width = width * dpr;
-            canvas.height = height * dpr;
-            canvas.style.width = width + 'px';
-            canvas.style.height = height + 'px';
-            ctx.scale(dpr, dpr);
-        }
-        resize();
-        window.addEventListener('resize', resize);
-
-        const colors = [
-            'rgba(255, 94, 54, 0.75)',
-            'rgba(255, 138, 101, 0.7)',
-            'rgba(168, 85, 247, 0.65)',
-            'rgba(56, 189, 248, 0.6)',
-            'rgba(255, 255, 255, 0.65)'
-        ];
-
-        for (let i = 0; i < particleCount; i++) {
-            particles.push({
-                x: Math.random() * width,
-                y: Math.random() * height,
-                vx: (Math.random() - 0.5) * 0.7,
-                vy: (Math.random() - 0.5) * 0.7,
-                radius: Math.random() * 2 + 1,
-                color: colors[Math.floor(Math.random() * colors.length)],
-                pulse: Math.random() * Math.PI * 2,
-                pulseSpeed: 0.02 + Math.random() * 0.02
-            });
-        }
-
-        window.addEventListener('mousemove', (e) => {
-            mouse.x = e.clientX;
-            mouse.y = e.clientY;
-            mouse.active = true;
-        });
-
-        window.addEventListener('mouseleave', () => {
-            mouse.active = false;
-        });
-
-        function animate() {
-            ctx.clearRect(0, 0, width, height);
-
-            for (let i = 0; i < particles.length; i++) {
-                const p = particles[i];
-                p.pulse += p.pulseSpeed;
-
-                p.x += p.vx;
-                p.y += p.vy;
-
-                if (p.x < 0) { p.x = 0; p.vx *= -1; }
-                else if (p.x > width) { p.x = width; p.vx *= -1; }
-                if (p.y < 0) { p.y = 0; p.vy *= -1; }
-                else if (p.y > height) { p.y = height; p.vy *= -1; }
-
-                if (mouse.active) {
-                    const dx = p.x - mouse.x;
-                    const dy = p.y - mouse.y;
-                    const dist = Math.sqrt(dx * dx + dy * dy);
-                    if (dist < mouse.radius && dist > 0) {
-                        const force = (1 - dist / mouse.radius) * 1.8;
-                        p.x += (dx / dist) * force;
-                        p.y += (dy / dist) * force;
-                    }
-                }
-
-                const currentRadius = p.radius + Math.sin(p.pulse) * 0.5;
-                ctx.beginPath();
-                ctx.arc(p.x, p.y, Math.max(0.6, currentRadius), 0, Math.PI * 2);
-                ctx.fillStyle = p.color;
-                ctx.fill();
-
-                // Connect neighboring particles
-                for (let j = i + 1; j < particles.length; j++) {
-                    const p2 = particles[j];
-                    const dx = p.x - p2.x;
-                    const dy = p.y - p2.y;
-                    const dist = Math.sqrt(dx * dx + dy * dy);
-                    const maxDist = 115;
-
-                    if (dist < maxDist) {
-                        const alpha = (1 - dist / maxDist) * 0.32;
-                        ctx.beginPath();
-                        ctx.moveTo(p.x, p.y);
-                        ctx.lineTo(p2.x, p2.y);
-                        ctx.strokeStyle = `rgba(255, 110, 60, ${alpha.toFixed(3)})`;
-                        ctx.lineWidth = 0.8;
-                        ctx.stroke();
-                    }
-                }
-
-                // Connect to mouse cursor
-                if (mouse.active) {
-                    const dx = p.x - mouse.x;
-                    const dy = p.y - mouse.y;
-                    const dist = Math.sqrt(dx * dx + dy * dy);
-                    if (dist < 130) {
-                        const alpha = (1 - dist / 130) * 0.45;
-                        ctx.beginPath();
-                        ctx.moveTo(p.x, p.y);
-                        ctx.lineTo(mouse.x, mouse.y);
-                        ctx.strokeStyle = `rgba(255, 94, 54, ${alpha.toFixed(3)})`;
-                        ctx.lineWidth = 1;
-                        ctx.stroke();
-                    }
-                }
-            }
-
-            requestAnimationFrame(animate);
-        }
-        animate();
-    }
-
-    // 5. Ambient Cursor Glow Follower
-    function initCursorGlow() {
-        const glow = document.getElementById('cursorGlow');
-        if (!glow) return;
-
-        let mouseX = window.innerWidth / 2;
-        let mouseY = window.innerHeight / 2;
-        let curX = mouseX;
-        let curY = mouseY;
-
-        window.addEventListener('mousemove', (e) => {
-            mouseX = e.clientX;
-            mouseY = e.clientY;
-            glow.style.opacity = '1';
-        });
-
-        window.addEventListener('mouseleave', () => {
-            glow.style.opacity = '0';
-        });
-
-        function renderGlow() {
-            curX += (mouseX - curX) * 0.14;
-            curY += (mouseY - curY) * 0.14;
-            glow.style.left = curX + 'px';
-            glow.style.top = curY + 'px';
-            requestAnimationFrame(renderGlow);
-        }
-        renderGlow();
-    }
-
-    // 6. Realistic 3D Perspective Card Tilt & Specular Light Physics
-    function init3DCardTilt() {
-        const scene = document.getElementById('loginScene');
-        const card = document.getElementById('loginCard');
-        const glint = document.getElementById('cardGlint');
-        if (!card) return;
-
-        let targetRotX = 0;
-        let targetRotY = 0;
-        let currentRotX = 0;
-        let currentRotY = 0;
-        let isHovered = false;
-        let rafId = null;
-
-        function updateCardTransform() {
-            // Smooth spring lerp interpolation
-            currentRotX += (targetRotX - currentRotX) * 0.12;
-            currentRotY += (targetRotY - currentRotY) * 0.12;
-
-            const scale = isHovered ? 1.025 : 1;
-            card.style.transform = `perspective(1200px) rotateX(${currentRotX.toFixed(2)}deg) rotateY(${currentRotY.toFixed(2)}deg) scale3d(${scale}, ${scale}, ${scale})`;
-
-            // Continue animation loop until settled
-            if (isHovered || Math.abs(targetRotX - currentRotX) > 0.05 || Math.abs(targetRotY - currentRotY) > 0.05) {
-                rafId = requestAnimationFrame(updateCardTransform);
-            } else {
-                card.style.transform = `perspective(1200px) rotateX(0deg) rotateY(0deg) scale3d(1, 1, 1)`;
-                rafId = null;
-            }
-        }
-
-        function handlePointerMove(e) {
-            const rect = card.getBoundingClientRect();
-            const clientX = e.clientX ?? (e.touches && e.touches[0].clientX);
-            const clientY = e.clientY ?? (e.touches && e.touches[0].clientY);
-            if (clientX === undefined || clientY === undefined) return;
-
-            const cx = rect.left + rect.width / 2;
-            const cy = rect.top + rect.height / 2;
-            const dx = clientX - cx;
-            const dy = clientY - cy;
-
-            // Compute tilt angles (max ~13 degrees)
-            targetRotX = Math.max(-13, Math.min(13, -(dy / (rect.height / 2)) * 11));
-            targetRotY = Math.max(-13, Math.min(13, (dx / (rect.width / 2)) * 11));
-
-            // Dynamic specular glint coordinates
-            if (glint) {
-                const glintX = Math.round(((clientX - rect.left) / rect.width) * 100);
-                const glintY = Math.round(((clientY - rect.top) / rect.height) * 100);
-                glint.style.setProperty('--glint-x', `${glintX}%`);
-                glint.style.setProperty('--glint-y', `${glintY}%`);
-                glint.style.opacity = '1';
-            }
-
-            isHovered = true;
-            if (!rafId) {
-                rafId = requestAnimationFrame(updateCardTransform);
-            }
-        }
-
-        function handlePointerLeave() {
-            targetRotX = 0;
-            targetRotY = 0;
-            isHovered = false;
-            if (glint) {
-                glint.style.opacity = '0.6';
-            }
-            if (!rafId) {
-                rafId = requestAnimationFrame(updateCardTransform);
-            }
-        }
-
-        // Window-wide gentle parallax tracking + card-focused high precision
-        window.addEventListener('mousemove', (e) => {
-            const rect = card.getBoundingClientRect();
-            const padding = 120;
-            // Check if cursor is near or over the card
-            if (
-                e.clientX >= rect.left - padding &&
-                e.clientX <= rect.right + padding &&
-                e.clientY >= rect.top - padding &&
-                e.clientY <= rect.bottom + padding
-            ) {
-                handlePointerMove(e);
-            } else if (isHovered) {
-                handlePointerLeave();
-            }
-        });
-
-        if (scene) {
-            scene.addEventListener('mouseleave', handlePointerLeave);
-        }
-
-        // Mobile Device Orientation Gyroscope Support
-        if (window.DeviceOrientationEvent) {
-            window.addEventListener('deviceorientation', (e) => {
-                if (e.gamma !== null && e.beta !== null && window.innerWidth <= 800) {
-                    targetRotY = Math.max(-14, Math.min(14, e.gamma * 0.7));
-                    targetRotX = Math.max(-14, Math.min(14, (e.beta - 45) * 0.7));
-                    if (!rafId) {
-                        rafId = requestAnimationFrame(updateCardTransform);
-                    }
-                }
-            });
-        }
-    }
-
-    // 7. Magnetic Button Pull Effect
-    function initMagneticButtons() {
-        const buttons = document.querySelectorAll('.magnetic-btn');
-        buttons.forEach(btn => {
-            btn.addEventListener('mousemove', (e) => {
-                const rect = btn.getBoundingClientRect();
-                const x = e.clientX - (rect.left + rect.width / 2);
-                const y = e.clientY - (rect.top + rect.height / 2);
-                btn.style.transform = `translate(${x * 0.25}px, ${y * 0.25}px)`;
-            });
-
-            btn.addEventListener('mouseleave', () => {
-                btn.style.transform = 'translate(0px, 0px)';
-            });
-        });
-    }
-
-    // 8. Button Ripple Animation
-    function initButtonRipples() {
-        document.querySelectorAll('.btn-login-3d, .btn-google-3d, .btn').forEach(btn => {
-            btn.addEventListener('click', function(e) {
-                const rect = btn.getBoundingClientRect();
-                const circle = document.createElement('span');
-                circle.classList.add('btn-ripple');
-                const diameter = Math.max(rect.width, rect.height);
-                const radius = diameter / 2;
-                circle.style.width = circle.style.height = `${diameter}px`;
-                circle.style.left = `${e.clientX - rect.left - radius}px`;
-                circle.style.top = `${e.clientY - rect.top - radius}px`;
-                btn.appendChild(circle);
-                setTimeout(() => circle.remove(), 600);
-            });
-        });
-    }
-
-    // 9. Asynchronous User Authentication Handler
-    async function loginUser(e) {
-        e.preventDefault();
-        const emailInput = document.getElementById("email");
-        const passwordInput = document.getElementById("password");
-        const loginBtn = document.getElementById("loginBtn") || e.target.querySelector("button[type='submit']");
-
-        const email = emailInput ? emailInput.value.trim() : "";
-        const password = passwordInput ? passwordInput.value : "";
-
-        if (!email || !password) {
-            alert("Please enter both email and password");
-            return;
-        }
-
-        // Visual loading feedback
-        const originalHtml = loginBtn.innerHTML;
-        loginBtn.disabled = true;
-        loginBtn.style.opacity = "0.85";
-        loginBtn.style.cursor = "wait";
-        loginBtn.innerHTML = "<i class='bx bx-loader-alt bx-spin' style='font-size: 20px; margin-right: 8px; vertical-align: middle;'></i> Authenticating...";
-
-        try {
-            const response = await fetch("/api/login", {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ email, password })
-            });
-
-            let data;
-            const text = await response.text();
-            try {
-                data = JSON.parse(text);
-            } catch (err) {
-                throw new Error(text || `Server returned error (${response.status})`);
-            }
-
-            if (data.success) {
-                loginBtn.innerHTML = "<i class='bx bx-check-circle' style='font-size: 22px; margin-right: 8px; vertical-align: middle;'></i> Success!";
-                loginBtn.style.background = "linear-gradient(135deg, #10b981, #059669)";
-                loginBtn.style.boxShadow = "0 12px 30px rgba(16, 185, 129, 0.4)";
-                
-                // Unlock trial session completely for authenticated user
-                localStorage.removeItem("ai_trial_expired");
-                localStorage.removeItem("ai_trial_deadline");
-                localStorage.removeItem("ai_trial_start_time");
-                localStorage.setItem("user", JSON.stringify(data.user));
-                
-                setTimeout(() => {
-                    window.location.replace("ai.html");
-                }, 400);
-            } else {
-                alert(data.error || "Login failed");
-                loginBtn.disabled = false;
-                loginBtn.style.opacity = "1";
-                loginBtn.style.cursor = "pointer";
-                loginBtn.innerHTML = originalHtml;
-            }
-        } catch (error) {
-            console.error("Login error:", error);
-            alert(error.message || "Login failed. Please check your connection and try again.");
-            loginBtn.disabled = false;
-            loginBtn.style.opacity = "1";
-            loginBtn.style.cursor = "pointer";
-            loginBtn.innerHTML = originalHtml;
-        }
-    }
-
-    // 10. Google Sign-In Integration Engine
-    let googleClientId = "";
-    let googleGsiInitialized = false;
-
-    async function loadGoogleAuthConfig() {
-        try {
-            const res = await fetch("/api/auth/google/config");
-            const data = await res.json();
-            if (data && data.clientId) {
-                googleClientId = data.clientId.trim();
-                setupGoogleGsi();
-            }
-        } catch (e) {
-            console.warn("Could not retrieve Google auth config:", e.message);
-        }
-    }
-
-    function setupGoogleGsi() {
-        if (!googleClientId || !window.google || !google.accounts || !google.accounts.id) {
-            return;
-        }
-        try {
-            google.accounts.id.initialize({
-                client_id: googleClientId,
-                callback: handleGoogleCredentialResponse,
-                auto_select: false,
-                cancel_on_tap_outside: true
-            });
-            const hiddenContainer = document.getElementById("googleHiddenBtn");
-            if (hiddenContainer) {
-                google.accounts.id.renderButton(hiddenContainer, {
-                    theme: "outline",
-                    size: "large"
-                });
-            }
-            googleGsiInitialized = true;
-        } catch (err) {
-            console.error("Google GSI init error:", err);
-        }
-    }
-
-    window.addEventListener("load", () => {
-        loadGoogleAuthConfig();
-    });
-
-    function showGoogleModal() {
-        const modal = document.getElementById("googleModalOverlay");
-        if (modal) modal.style.display = "flex";
-    }
-
-    function closeGoogleModal(e) {
-        if (e && e.target && e.target !== document.getElementById("googleModalOverlay")) return;
-        const modal = document.getElementById("googleModalOverlay");
-        if (modal) modal.style.display = "none";
-    }
-
-    async function loginWithGoogle(e) {
-        if (e) e.preventDefault();
-
-        // 1. If Google Client ID is configured and GIS loaded
-        if (googleClientId && window.google && google.accounts && google.accounts.id) {
-            if (!googleGsiInitialized) {
-                setupGoogleGsi();
-            }
-            
-            // Trigger hidden Google GSI button if rendered, or prompt One Tap / Token client
-            const hiddenBtn = document.querySelector("#googleHiddenBtn div[role='button']");
-            if (hiddenBtn) {
-                hiddenBtn.click();
-            } else {
-                google.accounts.id.prompt((notification) => {
-                    if (notification.isNotDisplayed() || notification.isSkippedMoment()) {
-                        if (google.accounts.oauth2) {
-                            const tokenClient = google.accounts.oauth2.initTokenClient({
-                                client_id: googleClientId,
-                                scope: "email profile openid",
-                                callback: async (tokenResp) => {
-                                    if (tokenResp && tokenResp.access_token) {
-                                        fetchAndLoginWithAccessToken(tokenResp.access_token);
-                                    }
-                                }
-                            });
-                            tokenClient.requestAccessToken();
-                        }
-                    }
-                });
-            }
-            return;
-        }
-
-        // 2. If Google Client ID is not configured yet, show setup modal / demo sign-in
-        showGoogleModal();
-    }
-
-    async function handleGoogleCredentialResponse(response) {
-        if (!response || !response.credential) {
-            alert("No Google credential returned");
-            return;
-        }
-        await postGoogleAuth({ credential: response.credential });
-    }
-
-    async function fetchAndLoginWithAccessToken(accessToken) {
-        try {
-            const res = await fetch("https://www.googleapis.com/oauth2/v3/userinfo", {
-                headers: { Authorization: `Bearer ${accessToken}` }
-            });
-            const userInfo = await res.json();
-            if (userInfo && userInfo.email) {
-                await postGoogleAuth({ userInfo });
-            } else {
-                throw new Error("Unable to retrieve Google profile data");
-            }
-        } catch (err) {
-            console.error("Google userinfo error:", err);
-            alert("Failed to retrieve Google user profile: " + err.message);
-        }
-    }
-
-    async function proceedDemoGoogleLogin() {
-        closeGoogleModal();
-        await postGoogleAuth({
-            userInfo: {
-                email: "google.user@mindhelix.ai",
-                name: "MindHelix Google User",
-                sub: "google-demo-id"
-            }
-        });
-    }
-
-    async function postGoogleAuth(payload) {
-        const googleBtn = document.getElementById("googleLoginBtn");
-        const originalHtml = googleBtn.innerHTML;
-
-        googleBtn.disabled = true;
-        googleBtn.style.opacity = "0.85";
-        googleBtn.style.cursor = "wait";
-        googleBtn.innerHTML = "<i class='bx bx-loader-alt bx-spin' style='font-size: 20px; margin-right: 8px; vertical-align: middle;'></i> Connecting to Google...";
-
-        try {
-            const response = await fetch("/api/auth/google", {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify(payload)
-            });
-
-            let data;
-            const text = await response.text();
-            try {
-                data = JSON.parse(text);
-            } catch (err) {
-                throw new Error(text || `Server returned error (${response.status})`);
-            }
-
-            if (data.success) {
-                googleBtn.innerHTML = "<i class='bx bx-check-circle' style='font-size: 22px; margin-right: 8px; vertical-align: middle; color: #10b981;'></i> Connected!";
-                googleBtn.style.background = "rgba(16, 185, 129, 0.15)";
-                googleBtn.style.borderColor = "rgba(16, 185, 129, 0.6)";
-                googleBtn.style.boxShadow = "0 12px 30px rgba(16, 185, 129, 0.35)";
-
-                localStorage.removeItem("ai_trial_expired");
-                localStorage.removeItem("ai_trial_deadline");
-                localStorage.removeItem("ai_trial_start_time");
-                localStorage.setItem("user", JSON.stringify(data.user));
-
-                setTimeout(() => {
-                    window.location.replace("ai.html");
-                }, 400);
-            } else {
-                alert(data.error || "Google login failed");
-                googleBtn.disabled = false;
-                googleBtn.style.opacity = "1";
-                googleBtn.style.cursor = "pointer";
-                googleBtn.innerHTML = originalHtml;
-            }
-        } catch (error) {
-            console.error("Google login error:", error);
-            alert(error.message || "Google authentication failed. Please try again.");
-            googleBtn.disabled = false;
-            googleBtn.style.opacity = "1";
-            googleBtn.style.cursor = "pointer";
-            googleBtn.innerHTML = originalHtml;
-        }
-    }
-
-    // 11. Master Animation Initializer
-    function initAnimations() {
-        initNeuralCanvas();
-        initCursorGlow();
-        init3DCardTilt();
-        initMagneticButtons();
-        initButtonRipples();
-    }
-
-    if (document.readyState === 'loading') {
-        document.addEventListener('DOMContentLoaded', initAnimations);
-    } else {
-        initAnimations();
-    }
-    </script>
-
-    <!-- GOOGLE AUTH SETUP & DEMO MODAL -->
-    <div id="googleModalOverlay" class="google-modal-overlay" onclick="closeGoogleModal(event)">
+    </main>
+
+    <!-- ========================================================================
+         GOOGLE OAUTH SETUP & DEMO MODAL
+         ======================================================================== -->
+    <div id="googleModalOverlay" class="google-modal-overlay" role="dialog" aria-modal="true" aria-labelledby="googleModalTitle" onclick="closeGoogleModal(event)">
         <div class="google-modal-card" onclick="event.stopPropagation()">
-            <div style="width: 52px; height: 52px; margin: 0 auto; border-radius: 50%; background: rgba(66, 133, 244, 0.15); display: flex; align-items: center; justify-content: center; border: 1px solid rgba(66, 133, 244, 0.35);">
-                <svg viewBox="0 0 24 24" width="28" height="28">
+            <div class="google-modal-icon">
+                <svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true">
                     <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
                     <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
                     <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z"/>
                     <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z"/>
                 </svg>
             </div>
-            <h3>Google Cloud OAuth</h3>
-            <p>To enable live Google logins, add your OAuth Client ID into your project's <code style="color: #ff8a65;">.env</code> file:</p>
+            <h3 id="googleModalTitle">Google Cloud OAuth</h3>
+            <p>To enable live Google logins, configure your OAuth Client ID inside the project environment file:</p>
             <span class="env-badge">GOOGLE_CLIENT_ID=your-client-id.apps.googleusercontent.com</span>
             <div class="google-modal-actions">
-                <button type="button" class="btn btn-primary" onclick="proceedDemoGoogleLogin()" style="width: 100%; height: 46px; border-radius: 12px; background: linear-gradient(135deg, #4285F4, #1a73e8); color: #fff; border: none; font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px;">
-                    <i class='bx bx-user-check' style="font-size: 19px;"></i>
+                <button type="button" class="btn-google-demo" onclick="proceedDemoGoogleLogin()">
+                    <i class="bx bx-user-check" style="font-size:1.15rem;"></i>
                     <span>Continue with Demo Google Account</span>
                 </button>
-                <button type="button" class="btn btn-glass" onclick="closeGoogleModal()" style="width: 100%; height: 42px; border-radius: 12px; background: rgba(255, 255, 255, 0.08); color: #cbd5e1; border: 1px solid rgba(255, 255, 255, 0.15); cursor: pointer;">
+                <button type="button" class="btn btn-glass" style="width:100%;" onclick="closeGoogleModal()">
                     Cancel
                 </button>
             </div>
         </div>
     </div>
+
+    <!-- ========================================================================
+         AUTHENTICATION & INTERACTIVE ENGINE
+         ======================================================================== -->
+    <script>
+        // 1. Redirect already authenticated users
+        if (localStorage.getItem("user")) {
+            window.location.replace("/ai");
+        }
+
+        // 2. Theme Toggle & Persistence
+        function syncThemeIcon(theme) {
+            var icon = document.getElementById("themeIcon");
+            if (!icon) return;
+            icon.className = theme === "light" ? "bx bx-moon" : "bx bx-sun";
+        }
+
+        function toggleTheme() {
+            var html = document.documentElement;
+            var current = html.getAttribute("data-theme") || "dark";
+            var next = current === "light" ? "dark" : "light";
+            html.setAttribute("data-theme", next);
+            if (next === "light") {
+                html.classList.add("light-theme");
+                document.body.classList.add("light-theme");
+            } else {
+                html.classList.remove("light-theme");
+                document.body.classList.remove("light-theme");
+            }
+            try {
+                localStorage.setItem("mindhelix_theme", next);
+            } catch (e) {}
+            syncThemeIcon(next);
+        }
+
+        // 3. Inline Feedback Banner
+        function showAuthFeedback(message, type) {
+            var box = document.getElementById("authFeedback");
+            var textEl = document.getElementById("authFeedbackText");
+            var iconEl = document.getElementById("authFeedbackIcon");
+            if (!box || !textEl) return;
+
+            box.className = "auth-notice visible " + (type || "error");
+            textEl.textContent = message;
+            if (iconEl) {
+                iconEl.className = type === "success" ? "bx bxs-check-circle" : "bx bxs-error-circle";
+            }
+        }
+
+        function clearAuthFeedback() {
+            var box = document.getElementById("authFeedback");
+            if (box) box.className = "auth-notice";
+        }
+
+        // 4. Password Toggle & CapsLock Indicator
+        function togglePasswordVisibility() {
+            var pwd = document.getElementById("password");
+            var icon = document.getElementById("togglePasswordIcon");
+            if (!pwd) return;
+            var showing = pwd.type === "text";
+            pwd.type = showing ? "password" : "text";
+            if (icon) {
+                icon.className = showing ? "bx bx-hide" : "bx bx-show";
+            }
+        }
+
+        function initCapsWarning() {
+            var pwd = document.getElementById("password");
+            var badge = document.getElementById("capsWarning");
+            if (!pwd || !badge) return;
+            function check(e) {
+                if (e.getModifierState) {
+                    badge.classList.toggle("visible", e.getModifierState("CapsLock"));
+                }
+            }
+            pwd.addEventListener("keydown", check);
+            pwd.addEventListener("keyup", check);
+            pwd.addEventListener("blur", function () {
+                badge.classList.remove("visible");
+            });
+        }
+
+        // 5. Email / Password Login Handler
+        async function loginUser(e) {
+            e.preventDefault();
+            clearAuthFeedback();
+
+            var emailInput = document.getElementById("email");
+            var passwordInput = document.getElementById("password");
+            var rememberCheck = document.getElementById("rememberMe");
+            var loginBtn = document.getElementById("loginBtn");
+
+            var email = emailInput ? emailInput.value.trim() : "";
+            var password = passwordInput ? passwordInput.value : "";
+
+            if (!email || !password) {
+                showAuthFeedback("Please enter both your email address and password.", "error");
+                return;
+            }
+
+            try {
+                if (rememberCheck && rememberCheck.checked) {
+                    localStorage.setItem("mindhelix_remember_email", email);
+                } else {
+                    localStorage.removeItem("mindhelix_remember_email");
+                }
+            } catch (err) {}
+
+            var originalHtml = loginBtn.innerHTML;
+            loginBtn.disabled = true;
+            loginBtn.innerHTML = "<i class='bx bx-loader-alt bx-spin' style='font-size:1.15rem;'></i><span>Authenticating...</span>";
+
+            try {
+                var response = await fetch("/api/login", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ email: email, password: password })
+                });
+
+                var data;
+                var text = await response.text();
+                try {
+                    data = JSON.parse(text);
+                } catch (err) {
+                    throw new Error(text || ("Server error (" + response.status + ")"));
+                }
+
+                if (data.success) {
+                    loginBtn.style.background = "linear-gradient(135deg, #10b981, #059669)";
+                    loginBtn.innerHTML = "<i class='bx bx-check-circle' style='font-size:1.2rem;'></i><span>Authenticated!</span>";
+                    showAuthFeedback("Signed in cleanly. Redirecting to AI Studio...", "success");
+
+                    localStorage.removeItem("ai_trial_expired");
+                    localStorage.removeItem("ai_trial_deadline");
+                    localStorage.removeItem("ai_trial_start_time");
+                    localStorage.setItem("user", JSON.stringify(data.user));
+
+                    setTimeout(function () {
+                        window.location.replace("/ai");
+                    }, 350);
+                } else {
+                    showAuthFeedback(data.error || "Invalid credentials. Please verify and retry.", "error");
+                    loginBtn.disabled = false;
+                    loginBtn.innerHTML = originalHtml;
+                }
+            } catch (error) {
+                console.error("Login error:", error);
+                showAuthFeedback(error.message || "Unable to connect to MindHelix servers.", "error");
+                loginBtn.disabled = false;
+                loginBtn.innerHTML = originalHtml;
+            }
+        }
+
+        // 6. Google Sign-In Integration Engine
+        var googleClientId = "";
+        var googleGsiInitialized = false;
+
+        async function loadGoogleAuthConfig() {
+            try {
+                var res = await fetch("/api/auth/google/config");
+                var data = await res.json();
+                if (data && data.clientId) {
+                    googleClientId = data.clientId.trim();
+                    setupGoogleGsi();
+                }
+            } catch (e) {
+                console.warn("Could not retrieve Google auth config:", e.message);
+            }
+        }
+
+        function setupGoogleGsi() {
+            if (!googleClientId || !window.google || !google.accounts || !google.accounts.id) return;
+            try {
+                google.accounts.id.initialize({
+                    client_id: googleClientId,
+                    callback: handleGoogleCredentialResponse,
+                    auto_select: false,
+                    cancel_on_tap_outside: true
+                });
+                var hiddenContainer = document.getElementById("googleHiddenBtn");
+                if (hiddenContainer) {
+                    google.accounts.id.renderButton(hiddenContainer, { theme: "outline", size: "large" });
+                }
+                googleGsiInitialized = true;
+            } catch (err) {
+                console.error("Google GSI init error:", err);
+            }
+        }
+
+        function showGoogleModal() {
+            var modal = document.getElementById("googleModalOverlay");
+            if (modal) modal.classList.add("open");
+        }
+
+        function closeGoogleModal(e) {
+            if (e && e.target && e.target !== document.getElementById("googleModalOverlay")) return;
+            var modal = document.getElementById("googleModalOverlay");
+            if (modal) modal.classList.remove("open");
+        }
+
+        async function loginWithGoogle(e) {
+            if (e) e.preventDefault();
+            clearAuthFeedback();
+
+            if (googleClientId && window.google && google.accounts && google.accounts.id) {
+                if (!googleGsiInitialized) setupGoogleGsi();
+
+                var hiddenBtn = document.querySelector("#googleHiddenBtn div[role='button']");
+                if (hiddenBtn) {
+                    hiddenBtn.click();
+                } else {
+                    google.accounts.id.prompt(function (notification) {
+                        if (notification.isNotDisplayed() || notification.isSkippedMoment()) {
+                            if (google.accounts.oauth2) {
+                                var tokenClient = google.accounts.oauth2.initTokenClient({
+                                    client_id: googleClientId,
+                                    scope: "email profile openid",
+                                    callback: function (tokenResp) {
+                                        if (tokenResp && tokenResp.access_token) {
+                                            fetchAndLoginWithAccessToken(tokenResp.access_token);
+                                        }
+                                    }
+                                });
+                                tokenClient.requestAccessToken();
+                            }
+                        }
+                    });
+                }
+                return;
+            }
+
+            showGoogleModal();
+        }
+
+        async function handleGoogleCredentialResponse(response) {
+            if (!response || !response.credential) {
+                showAuthFeedback("No Google credential was returned.", "error");
+                return;
+            }
+            await postGoogleAuth({ credential: response.credential });
+        }
+
+        async function fetchAndLoginWithAccessToken(accessToken) {
+            try {
+                var res = await fetch("https://www.googleapis.com/oauth2/v3/userinfo", {
+                    headers: { Authorization: "Bearer " + accessToken }
+                });
+                var userInfo = await res.json();
+                if (userInfo && userInfo.email) {
+                    await postGoogleAuth({ userInfo: userInfo });
+                } else {
+                    throw new Error("Unable to retrieve Google profile data");
+                }
+            } catch (err) {
+                console.error("Google userinfo error:", err);
+                showAuthFeedback("Failed to retrieve Google profile: " + err.message, "error");
+            }
+        }
+
+        async function proceedDemoGoogleLogin() {
+            closeGoogleModal();
+            await postGoogleAuth({
+                userInfo: {
+                    email: "google.user@mindhelix.ai",
+                    name: "MindHelix Google User",
+                    sub: "google-demo-id"
+                }
+            });
+        }
+
+        async function postGoogleAuth(payload) {
+            var googleBtn = document.getElementById("googleLoginBtn");
+            var originalHtml = googleBtn.innerHTML;
+
+            googleBtn.disabled = true;
+            googleBtn.innerHTML = "<i class='bx bx-loader-alt bx-spin' style='font-size:1.15rem;'></i><span>Connecting to Google...</span>";
+
+            try {
+                var response = await fetch("/api/auth/google", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify(payload)
+                });
+
+                var data;
+                var text = await response.text();
+                try {
+                    data = JSON.parse(text);
+                } catch (err) {
+                    throw new Error(text || ("Server error (" + response.status + ")"));
+                }
+
+                if (data.success) {
+                    googleBtn.innerHTML = "<i class='bx bx-check-circle' style='font-size:1.2rem; color:#10b981;'></i><span>Connected!</span>";
+                    showAuthFeedback("Google account verified. Opening AI Studio...", "success");
+
+                    localStorage.removeItem("ai_trial_expired");
+                    localStorage.removeItem("ai_trial_deadline");
+                    localStorage.removeItem("ai_trial_start_time");
+                    localStorage.setItem("user", JSON.stringify(data.user));
+
+                    setTimeout(function () {
+                        window.location.replace("/ai");
+                    }, 350);
+                } else {
+                    showAuthFeedback(data.error || "Google authentication failed.", "error");
+                    googleBtn.disabled = false;
+                    googleBtn.innerHTML = originalHtml;
+                }
+            } catch (error) {
+                console.error("Google login error:", error);
+                showAuthFeedback(error.message || "Google sign-in failed. Please retry.", "error");
+                googleBtn.disabled = false;
+                googleBtn.innerHTML = originalHtml;
+            }
+        }
+
+        // 7. Ambient Particle Field & Spotlight Hover
+        function initAmbientEffects() {
+            var card = document.getElementById("loginCard");
+            if (card) {
+                card.addEventListener("mousemove", function (e) {
+                    var rect = card.getBoundingClientRect();
+                    card.style.setProperty("--mx", (e.clientX - rect.left) + "px");
+                    card.style.setProperty("--my", (e.clientY - rect.top) + "px");
+                });
+            }
+
+            var glow = document.getElementById("cursorGlow");
+            if (glow && window.innerWidth > 900) {
+                window.addEventListener("mousemove", function (e) {
+                    glow.style.left = e.clientX + "px";
+                    glow.style.top = e.clientY + "px";
+                }, { passive: true });
+            }
+
+            var canvas = document.getElementById("neuralCanvas");
+            if (!canvas) return;
+            var ctx = canvas.getContext("2d");
+            if (!ctx) return;
+
+            var particles = [];
+            var count = window.innerWidth < 768 ? 16 : 30;
+            function resize() {
+                canvas.width = window.innerWidth;
+                canvas.height = window.innerHeight;
+            }
+            resize();
+            window.addEventListener("resize", resize);
+
+            for (var i = 0; i < count; i++) {
+                particles.push({
+                    x: Math.random() * canvas.width,
+                    y: Math.random() * canvas.height,
+                    vx: (Math.random() - 0.5) * 0.25,
+                    vy: (Math.random() - 0.5) * 0.25,
+                    r: Math.random() * 1.4 + 0.6
+                });
+            }
+
+            function draw() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                var isLight = document.documentElement.getAttribute("data-theme") === "light";
+                ctx.fillStyle = isLight ? "rgba(79, 70, 229, 0.22)" : "rgba(139, 92, 246, 0.34)";
+                for (var i = 0; i < particles.length; i++) {
+                    var p = particles[i];
+                    p.x += p.vx;
+                    p.y += p.vy;
+                    if (p.x < 0 || p.x > canvas.width) p.vx *= -1;
+                    if (p.y < 0 || p.y > canvas.height) p.vy *= -1;
+                    ctx.beginPath();
+                    ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+                requestAnimationFrame(draw);
+            }
+            requestAnimationFrame(draw);
+        }
+
+        // 8. Bootstrap on DOM Ready
+        document.addEventListener("DOMContentLoaded", function () {
+            var currentTheme = document.documentElement.getAttribute("data-theme") || "dark";
+            if (currentTheme === "light") document.body.classList.add("light-theme");
+            syncThemeIcon(currentTheme);
+
+            // Session expiry notice check
+            var urlParams = new URLSearchParams(window.location.search);
+            if (urlParams.get("reason") === "session_expired" || urlParams.get("msg") === "session" || localStorage.getItem("ai_trial_expired") === "true") {
+                var notice = document.getElementById("sessionNotice");
+                if (notice) notice.classList.add("visible");
+            }
+
+            // Restore remembered email if checked previously
+            try {
+                var savedEmail = localStorage.getItem("mindhelix_remember_email");
+                var emailEl = document.getElementById("email");
+                var rememberEl = document.getElementById("rememberMe");
+                if (savedEmail && emailEl) {
+                    emailEl.value = savedEmail;
+                    if (rememberEl) rememberEl.checked = true;
+                }
+            } catch (e) {}
+
+            document.addEventListener("keydown", function (e) {
+                if (e.key === "Escape") closeGoogleModal();
+            });
+
+            initCapsWarning();
+            initAmbientEffects();
+            loadGoogleAuthConfig();
+        });
+    </script>
 </body>
 </html>

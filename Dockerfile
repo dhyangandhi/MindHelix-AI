@@ -5,8 +5,8 @@
 
 FROM node:20-alpine
 
-# Install Python 3, py3-pip, and bash for the live code execution sandbox
-RUN apk add --no-cache python3 py3-pip bash curl
+# Install Python 3, py3-pip, bash, and build tools for code execution and native modules
+RUN apk add --no-cache python3 py3-pip bash curl build-base
 
 WORKDIR /app
 

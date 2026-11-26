@@ -124,6 +124,7 @@ function resolveRouteFile(routeName) {
         case 'register':
             return resolveFilePath("www", "register.html");
         case 'ai':
+        case 'ai-studio':
             return resolveFilePath("www", "ai.html");
         case 'dashboard':
         case 'dashbord':
@@ -244,7 +245,7 @@ app.get(["/register", "/register.html", "/www/register.html"], (req, res) => {
     sendFileSafe(res, resolveFilePath("www", "register.html"));
 });
 
-app.get(["/ai", "/ai.html", "/www/ai.html"], (req, res) => {
+app.get(["/ai", "/ai.html", "/www/ai.html", "/ai-studio", "/ai-studio.html"], (req, res) => {
     sendFileSafe(res, resolveFilePath("www", "ai.html"));
 });
 

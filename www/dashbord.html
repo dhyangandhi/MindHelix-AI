@@ -4,280 +4,496 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover">
+    <title>Dashboard — MindHelix AI | Neural Operations & Cluster Hub</title>
+    <meta name="description" content="MindHelix AI Next-Gen Neural Operations Dashboard. Real-time multi-model telemetry, live code sandbox, 4-layer WAF, and generative studio.">
+
+    <!-- Fonts & Icons -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/icon?family=Material+Icons+Sharp" rel="stylesheet">
     <link rel="stylesheet" href="Dashbord.css">
     <link rel="stylesheet" href="responsive.css">
-    <script src="responsive.js" defer></script>
-    <title>Dashboard - MindHelix AI</title>
+
+    <!-- Immediate Theme Initialization to avoid flash -->
+    <script>
+        (function() {
+            const savedTheme = localStorage.getItem('mindhelix_theme') || 'dark';
+            if (savedTheme === 'light') {
+                document.documentElement.classList.add('light-mode-variables');
+                document.body ? document.body.classList.add('light-mode-variables') : document.addEventListener('DOMContentLoaded', () => document.body.classList.add('light-mode-variables'));
+            }
+        })();
+    </script>
 </head>
 
 <body>
 
     <div class="container">
-        <!-- Sidebar Section -->
+        <!-- ========================================== -->
+        <!-- 1. SIDEBAR NAVIGATION                      -->
+        <!-- ========================================== -->
         <aside>
             <div class="toggle">
                 <div class="logo">
-                    <img src="1logo.svg" style="width: 32px; height: 32px; object-fit: contain;">
-                    <h2>Mind<span class="danger" style="color: #00f2fe;">Helix</span></h2>
+                    <img src="1logo.svg" alt="MindHelix AI Logo" onerror="this.src='logo.svg'">
+                    <h2>Mind<span style="color: var(--color-primary);">Helix</span></h2>
                 </div>
                 <div class="close" id="close-btn">
-                    <span class="material-icons-sharp">
-                        close
-                    </span>
+                    <span class="material-icons-sharp">close</span>
                 </div>
             </div>
 
             <div class="sidebar">
                 <a href="/dashboard" class="active">
-                    <span class="material-icons-sharp">
-                        dashboard
-                    </span>
+                    <span class="material-icons-sharp">dashboard</span>
                     <h3>Dashboard</h3>
                 </a>
                 <a href="/ai">
-                    <span class="material-icons-sharp">
-                        auto_awesome
-                    </span>
+                    <span class="material-icons-sharp">auto_awesome</span>
                     <h3>AI Studio</h3>
                 </a>
                 <a href="/firewall">
-                    <span class="material-icons-sharp">
-                        security
-                    </span>
+                    <span class="material-icons-sharp">security</span>
                     <h3>Firewall</h3>
-                    <span class="message-count" style="background: #00f2fe; color: #000; font-weight: 700;">4L</span>
+                    <span class="badge-pill">4L WAF</span>
                 </a>
                 <a href="/contact">
-                    <span class="material-icons-sharp">
-                        mail_outline
-                    </span>
+                    <span class="material-icons-sharp">mail_outline</span>
                     <h3>Contact</h3>
                 </a>
                 <a href="/">
-                    <span class="material-icons-sharp">
-                        home
-                    </span>
+                    <span class="material-icons-sharp">home</span>
                     <h3>Home</h3>
                 </a>
                 <a href="/login">
-                    <span class="material-icons-sharp">
-                        logout
-                    </span>
+                    <span class="material-icons-sharp">logout</span>
                     <h3>Logout</h3>
                 </a>
             </div>
+
+            <!-- Cluster Telemetry Status Badge -->
+            <div class="cluster-status-box">
+                <div class="status-header">
+                    <span>Cluster Health</span>
+                    <span class="pulse-dot"></span>
+                </div>
+                <div style="font-size: 0.82rem; font-weight: 700; color: var(--color-text-main); font-family: 'JetBrains Mono', monospace;">
+                    5/5 Nodes Active
+                </div>
+                <div style="font-size: 0.72rem; color: var(--color-text-sub); margin-top: 2px;">
+                    Uptime: 99.98% • Latency: 142ms
+                </div>
+            </div>
         </aside>
-        <!-- End of Sidebar Section -->
 
-        <!-- Main Content -->
+        <!-- ========================================== -->
+        <!-- 2. MAIN BENTO GRID CONTENT                 -->
+        <!-- ========================================== -->
         <main>
-            <h1>Analytics</h1>
-            <!-- Analyses -->
-            <div class="analyse">
-                <div class="sales">
-                    <div class="status">
-                        <div class="info">
-                            <h3>Total Sales</h3>
-                            <h1>$65,024</h1>
-                        </div>
-                        <div class="progresss">
-                            <svg>
-                                <circle cx="38" cy="38" r="36"></circle>
-                            </svg>
-                            <div class="percentage">
-                                <p>+81%</p>
-                            </div>
-                        </div>
-                    </div>
+            <!-- Dashboard Top Header Bar -->
+            <div class="main-header">
+                <div class="title-group">
+                    <h1>
+                        Neural Control Center
+                        <span class="badge-edition">v2.5 ENTERPRISE</span>
+                    </h1>
+                    <p>Real-time AI telemetry, multi-model fallback cascade, live sandbox runner & 4-layer WAF posture</p>
                 </div>
-                <div class="visits">
-                    <div class="status">
-                        <div class="info">
-                            <h3>Site Visit</h3>
-                            <h1>24,981</h1>
-                        </div>
-                        <div class="progresss">
-                            <svg>
-                                <circle cx="38" cy="38" r="36"></circle>
-                            </svg>
-                            <div class="percentage">
-                                <p>-48%</p>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                <div class="searches">
-                    <div class="status">
-                        <div class="info">
-                            <h3>Searches</h3>
-                            <h1>14,147</h1>
-                        </div>
-                        <div class="progresss">
-                            <svg>
-                                <circle cx="38" cy="38" r="36"></circle>
-                            </svg>
-                            <div class="percentage">
-                                <p>+21%</p>
-                            </div>
-                        </div>
-                    </div>
+                <div class="actions-group">
+                    <button class="btn btn-glass" id="btn-simulate-waf">
+                        <span class="material-icons-sharp" style="font-size: 16px; color: var(--color-primary);">shield</span>
+                        Test WAF Audit
+                    </button>
+                    <a href="/ai" class="btn btn-primary">
+                        <span class="material-icons-sharp" style="font-size: 16px;">add</span>
+                        New AI Session
+                    </a>
                 </div>
             </div>
-            <!-- End of Analyses -->
 
-            <!-- New Users Section -->
-            <div class="new-users">
-                <h2>New Users</h2>
-                <div class="user-list">
-                    <div class="user">
-                        <img src="profile-1.jpg">
-                        <h2>Jack</h2>
-                        <p>54 Min Ago</p>
+            <!-- ========================================== -->
+            <!-- TOP BENTO GRID SYSTEM                      -->
+            <!-- ========================================== -->
+            <div class="bento-grid">
+
+                <!-- Bento Card 1: Multi-Model Reasoning Gateway (Col Span 7) -->
+                <div class="bento-card col-span-7">
+                    <div>
+                        <div class="card-header">
+                            <div class="title-badge">
+                                <div class="icon-box icon-cyan">
+                                    <span class="material-icons-sharp">psychology</span>
+                                </div>
+                                <div>
+                                    <h3>Neural Inference Gateway</h3>
+                                    <div style="font-size: 0.72rem; color: var(--color-text-sub);">5-Tier Fallback Cascade Engine</div>
+                                </div>
+                            </div>
+                            <span class="card-tag" id="active-model-display">Nemotron 3.5 Super VL</span>
+                        </div>
+
+                        <!-- Model Selector Pills -->
+                        <div class="model-selector-bar">
+                            <div class="model-pill active" data-model="Nemotron 3.5 Super VL">⚡ Nemotron 3.5 VL</div>
+                            <div class="model-pill" data-model="DeepSeek R1 Reasoning">🧠 DeepSeek R1</div>
+                            <div class="model-pill" data-model="Meta Llama 3.3 70B">🦙 Llama 3.3 70B</div>
+                            <div class="model-pill" data-model="Qwen 2.5 Coder 32B">💻 Qwen 2.5 Coder</div>
+                            <div class="model-pill" data-model="Mistral Nemo 12B">🌪️ Mistral Nemo</div>
+                        </div>
+
+                        <!-- Prompt Test Inference Box -->
+                        <div class="prompt-interactive-box">
+                            <textarea id="prompt-input" placeholder="Type a prompt to test inference with the active model... (e.g. 'Optimize my database query...')"></textarea>
+                            <div class="box-bottom">
+                                <span style="font-size: 0.72rem; color: var(--color-text-sub); font-family: monospace;" id="prompt-meta">
+                                    Status: Ready • Fallback Tier 1 Active
+                                </span>
+                                <button class="btn btn-primary" id="btn-run-prompt" style="padding: 0.35rem 0.85rem; font-size: 0.76rem;">
+                                    Test Inference
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Live Response Area -->
+                        <div id="prompt-output" style="display: none; padding: 0.75rem; border-radius: 10px; background: rgba(0,0,0,0.3); border: 1px solid var(--color-border); font-size: 0.8rem; line-height: 1.5; color: var(--color-text-main);"></div>
                     </div>
-                    <div class="user">
-                        <img src="profile-2.jpg">
-                        <h2>Amir</h2>
-                        <p>3 Hours Ago</p>
-                    </div>
-                    <div class="user">
-                        <img src="profile-3.jpg">
-                        <h2>Ember</h2>
-                        <p>6 Hours Ago</p>
-                    </div>
-                    <div class="user">
-                        <img src="profile-4.jpg">
-                        <h2>More</h2>
-                        <p>New User</p>
+
+                    <div style="margin-top: 0.8rem; display: flex; align-items: center; justify-content: space-between; font-size: 0.74rem; color: var(--color-text-sub); font-family: 'JetBrains Mono', monospace;">
+                        <span>Tokens Today: <b style="color: var(--color-primary);">1.84M</b></span>
+                        <span>Avg Latency: <b style="color: var(--color-success);">184ms</b></span>
+                        <span>Success Rate: <b style="color: var(--color-success);">99.94%</b></span>
                     </div>
                 </div>
-            </div>
-            <!-- End of New Users Section -->
 
-            <!-- Recent Orders Table -->
-            <div class="recent-orders">
-                <h2>Recent Orders</h2>
-                <table>
-                    <thead>
-                        <tr>
-                            <th>Product Name</th>
-                            <th>Product Number</th>
-                            <th>Payment</th>
-                            <th>Status</th>
-                            <th>Action</th>
-                        </tr>
-                    </thead>
-                    <tbody></tbody>
-                </table>
-                <a href="#">Show All</a>
+                <!-- Bento Card 2: Live Code Sandbox Runner (Col Span 5) -->
+                <div class="bento-card col-span-5">
+                    <div>
+                        <div class="card-header">
+                            <div class="title-badge">
+                                <div class="icon-box icon-emerald">
+                                    <span class="material-icons-sharp">terminal</span>
+                                </div>
+                                <div>
+                                    <h3>Live Sandbox Runner</h3>
+                                    <div style="font-size: 0.72rem; color: var(--color-text-sub);">Node.js 20 • Python 3 • Shell</div>
+                                </div>
+                            </div>
+                            <span class="card-tag" style="color: var(--color-success);" id="sandbox-timer">38ms</span>
+                        </div>
+
+                        <!-- Terminal Window Output -->
+                        <div class="terminal-window" id="sandbox-terminal">
+                            <div style="color: #64748b;">// MindHelix Multi-Runtime Sandbox v2.5</div>
+                            <div><span style="color: #8b5cf6;">const</span> helix = <span style="color: #00f2fe;">require</span>(<span style="color: #10b981;">'@mindhelix/core'</span>);</div>
+                            <div><span style="color: #8b5cf6;">const</span> res = <span style="color: #8b5cf6;">await</span> helix.dispatch({ model: <span style="color: #10b981;">'nemotron-3.5'</span> });</div>
+                            <div style="color: #10b981; margin-top: 6px;">[STDOUT] Connected to OpenRouter Neural Cascade</div>
+                            <div style="color: #00f2fe;">✓ Ready for script execution.</div>
+                        </div>
+                    </div>
+
+                    <div style="display: flex; align-items: center; justify-content: space-between; margin-top: 1rem;">
+                        <span style="font-size: 0.74rem; color: var(--color-text-sub); font-family: 'JetBrains Mono', monospace;">
+                            Isolation: <b style="color: var(--color-success);">Strict Container</b>
+                        </span>
+                        <button class="btn btn-glass" id="btn-run-sandbox" style="padding: 0.35rem 0.85rem; font-size: 0.76rem;">
+                            Execute Sandbox
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Bento Card 3: 4-Layer WAF Security Shield (Col Span 4) -->
+                <div class="bento-card col-span-4">
+                    <div>
+                        <div class="card-header">
+                            <div class="title-badge">
+                                <div class="icon-box icon-cyan">
+                                    <span class="material-icons-sharp">verified_user</span>
+                                </div>
+                                <h3>4-Layer WAF Shield</h3>
+                            </div>
+                            <span class="card-tag" style="color: var(--color-primary);">L1-L4 ACTIVE</span>
+                        </div>
+                        <div class="metric-number" style="color: var(--color-primary);">100%</div>
+                        <div class="metric-sub">
+                            <span class="material-icons-sharp" style="font-size: 16px; color: var(--color-success);">check_circle</span>
+                            <span>1,842 Threats Neutralized</span>
+                        </div>
+                        <div class="progress-bar-wrap">
+                            <div class="progress-bar-fill" style="width: 100%; background: linear-gradient(90deg, #00f2fe, #10b981);"></div>
+                        </div>
+                    </div>
+                    <div style="font-size: 0.72rem; color: var(--color-text-sub); margin-top: 0.8rem; font-family: monospace;">
+                        Perimeter WAF • SQLi • Jailbreak Guard
+                    </div>
+                </div>
+
+                <!-- Bento Card 4: FLUX.1 8K Image Synthesis Studio (Col Span 4) -->
+                <div class="bento-card col-span-4">
+                    <div>
+                        <div class="card-header">
+                            <div class="title-badge">
+                                <div class="icon-box icon-purple">
+                                    <span class="material-icons-sharp">auto_fix_high</span>
+                                </div>
+                                <h3>FLUX 8K Studio</h3>
+                            </div>
+                            <span class="card-tag" style="color: var(--color-accent);">PRO ENGINE</span>
+                        </div>
+                        <div class="metric-number" style="color: var(--color-accent);">820<span style="font-size: 1.1rem; font-weight: normal; color: var(--color-text-sub);">ms</span></div>
+                        <div class="metric-sub">
+                            <span class="material-icons-sharp" style="font-size: 16px; color: var(--color-accent);">photo_library</span>
+                            <span>FLUX.1 Schnell & SDXL Preset Styler</span>
+                        </div>
+                        <div class="progress-bar-wrap">
+                            <div class="progress-bar-fill" style="width: 84%; background: linear-gradient(90deg, #8b5cf6, #ec4899);"></div>
+                        </div>
+                    </div>
+                    <div style="font-size: 0.72rem; color: var(--color-text-sub); margin-top: 0.8rem; font-family: monospace;">
+                        Generations: 24/30 Remaining Today
+                    </div>
+                </div>
+
+                <!-- Bento Card 5: Cross-Platform Runtimes (Col Span 4) -->
+                <div class="bento-card col-span-4">
+                    <div>
+                        <div class="card-header">
+                            <div class="title-badge">
+                                <div class="icon-box icon-amber">
+                                    <span class="material-icons-sharp">devices</span>
+                                </div>
+                                <h3>Multi-Device Sync</h3>
+                            </div>
+                            <span class="card-tag" style="color: var(--color-warning);">SYNCHRONIZED</span>
+                        </div>
+                        <div class="metric-number" style="color: var(--color-warning);">3<span style="font-size: 1.1rem; font-weight: normal; color: var(--color-text-sub);"> Runtimes</span></div>
+                        <div class="metric-sub">
+                            <span class="material-icons-sharp" style="font-size: 16px; color: var(--color-warning);">sync</span>
+                            <span>Web • Capacitor Android • Electron</span>
+                        </div>
+                        <div class="progress-bar-wrap">
+                            <div class="progress-bar-fill" style="width: 100%; background: linear-gradient(90deg, #f59e0b, #10b981);"></div>
+                        </div>
+                    </div>
+                    <div style="font-size: 0.72rem; color: var(--color-text-sub); margin-top: 0.8rem; font-family: monospace;">
+                        Shared State & Offline SQLite Bridge
+                    </div>
+                </div>
+
             </div>
-            <!-- End of Recent Orders -->
+
+            <!-- ========================================== -->
+            <!-- 3. ACTIVE CLUSTER TELEMETRY & SERVICES     -->
+            <!-- ========================================== -->
+            <div class="cluster-nodes-section">
+                <div class="section-header">
+                    <h2>
+                        <span class="material-icons-sharp" style="color: var(--color-primary);">hub</span>
+                        Active Cluster Services & Telemetry Nodes
+                    </h2>
+                    <span class="card-tag" style="color: var(--color-success); font-family: monospace;">
+                        ● All Systems Operational
+                    </span>
+                </div>
+
+                <div style="overflow-x: auto;">
+                    <table class="cluster-table" id="cluster-nodes-table">
+                        <thead>
+                            <tr>
+                                <th>Service / Node Name</th>
+                                <th>Architecture & Model</th>
+                                <th>Latency</th>
+                                <th>Status</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <!-- Pre-rendered for instant high-speed visual display -->
+                            <tr>
+                                <td>
+                                    <div class="node-name-cell">
+                                        <span class="material-icons-sharp" style="font-size: 18px; color: var(--color-success);">dns</span>
+                                        <div>
+                                            <div>OpenRouter Multi-Model Gateway</div>
+                                            <div style="font-size: 0.7rem; color: var(--color-text-sub); font-family: monospace;">SRV-AI-9021</div>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td class="font-mono text-muted">Nemotron 3.5 / DeepSeek R1</td>
+                                <td class="font-mono" style="color: var(--color-primary);">142ms</td>
+                                <td><span class="status-badge status-active">● Active</span></td>
+                                <td><button class="btn btn-glass" style="padding: 0.25rem 0.6rem; font-size: 0.72rem;" onclick="inspectNode('SRV-AI-9021')">Inspect</button></td>
+                            </tr>
+                            <tr>
+                                <td>
+                                    <div class="node-name-cell">
+                                        <span class="material-icons-sharp" style="font-size: 18px; color: var(--color-success);">dns</span>
+                                        <div>
+                                            <div>FLUX.1 8K Image Synthesis Engine</div>
+                                            <div style="font-size: 0.7rem; color: var(--color-text-sub); font-family: monospace;">SRV-IMG-4108</div>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td class="font-mono text-muted">FLUX.1 Schnell & SDXL</td>
+                                <td class="font-mono" style="color: var(--color-primary);">820ms</td>
+                                <td><span class="status-badge status-active">● Active</span></td>
+                                <td><button class="btn btn-glass" style="padding: 0.25rem 0.6rem; font-size: 0.72rem;" onclick="inspectNode('SRV-IMG-4108')">Inspect</button></td>
+                            </tr>
+                            <tr>
+                                <td>
+                                    <div class="node-name-cell">
+                                        <span class="material-icons-sharp" style="font-size: 18px; color: var(--color-primary);">security</span>
+                                        <div>
+                                            <div>4-Layer Security Firewall & WAF</div>
+                                            <div style="font-size: 0.7rem; color: var(--color-text-sub); font-family: monospace;">SEC-FW-0042</div>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td class="font-mono text-muted">Perimeter / SQLi / Jailbreak</td>
+                                <td class="font-mono" style="color: var(--color-primary);">4ms</td>
+                                <td><span class="status-badge status-active">● Secured</span></td>
+                                <td><button class="btn btn-glass" style="padding: 0.25rem 0.6rem; font-size: 0.72rem;" onclick="inspectNode('SEC-FW-0042')">Inspect</button></td>
+                            </tr>
+                            <tr>
+                                <td>
+                                    <div class="node-name-cell">
+                                        <span class="material-icons-sharp" style="font-size: 18px; color: var(--color-success);">dns</span>
+                                        <div>
+                                            <div>Neon Postgres Serverless Pool</div>
+                                            <div style="font-size: 0.7rem; color: var(--color-text-sub); font-family: monospace;">DB-PG-8831</div>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td class="font-mono text-muted">Prisma ORM & AES-256 Masking</td>
+                                <td class="font-mono" style="color: var(--color-primary);">18ms</td>
+                                <td><span class="status-badge status-active">● Active</span></td>
+                                <td><button class="btn btn-glass" style="padding: 0.25rem 0.6rem; font-size: 0.72rem;" onclick="inspectNode('DB-PG-8831')">Inspect</button></td>
+                            </tr>
+                            <tr>
+                                <td>
+                                    <div class="node-name-cell">
+                                        <span class="material-icons-sharp" style="font-size: 18px; color: var(--color-success);">dns</span>
+                                        <div>
+                                            <div>Live Code Execution Sandbox</div>
+                                            <div style="font-size: 0.7rem; color: var(--color-text-sub); font-family: monospace;">CLS-WRK-0004</div>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td class="font-mono text-muted">Node.js 20 / Python 3 / Bash</td>
+                                <td class="font-mono" style="color: var(--color-primary);">38ms</td>
+                                <td><span class="status-badge status-active">● Active</span></td>
+                                <td><button class="btn btn-glass" style="padding: 0.25rem 0.6rem; font-size: 0.72rem;" onclick="inspectNode('CLS-WRK-0004')">Inspect</button></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
 
         </main>
-        <!-- End of Main Content -->
 
-        <!-- Right Section -->
+        <!-- ========================================== -->
+        <!-- 4. RIGHT TELEMETRY & AUDIT SECTION         -->
+        <!-- ========================================== -->
         <div class="right-section">
-            <div class="nav">
-                <button id="menu-btn">
-                    <span class="material-icons-sharp">
-                        menu
-                    </span>
+
+            <!-- Right Nav Bar with Theme Toggle & Profile -->
+            <div class="right-nav">
+                <button class="menu-toggle-btn" id="menu-btn" aria-label="Toggle menu">
+                    <span class="material-icons-sharp">menu</span>
                 </button>
-                <div class="dark-mode">
-                    <span class="material-icons-sharp active">
-                        light_mode
-                    </span>
-                    <span class="material-icons-sharp">
-                        dark_mode
-                    </span>
+
+                <!-- Dark / Light Mode Switcher -->
+                <div class="dark-mode-toggle" title="Toggle Dark/Light Mode">
+                    <span class="material-icons-sharp">light_mode</span>
+                    <span class="material-icons-sharp active">dark_mode</span>
                 </div>
 
-                <div class="profile">
+                <!-- Admin Profile Chip -->
+                <div class="profile-chip">
                     <div class="info">
-                        <p>Hey, <b>Admin</b></p>
-                        <small class="text-muted">MindHelix Core</small>
+                        <b>Admin</b>
+                        <small>Cluster Ops</small>
                     </div>
-                    <div class="profile-photo">
-                        <img src="profile-1.jpg">
-                    </div>
-                </div>
-
-            </div>
-            <!-- End of Nav -->
-
-            <div class="user-profile">
-                <div class="logo">
-                    <img src="1logo.svg" style="width: 50px; height: 50px; object-fit: contain;">
-                    <h2>MindHelix AI</h2>
-                    <p>Cluster Infrastructure Ops</p>
+                    <img src="profile-1.jpg" alt="Admin Profile" class="avatar" onerror="this.src='1logo.svg'">
                 </div>
             </div>
 
-            <div class="reminders">
-                <div class="header">
-                    <h2>Reminders</h2>
-                    <span class="material-icons-sharp">
-                        notifications_none
-                    </span>
-                </div>
+            <!-- Resource Allocations Card -->
+            <div class="right-card">
+                <h3>
+                    <span>Resource Allocation</span>
+                    <span class="material-icons-sharp" style="color: var(--color-primary); font-size: 18px;">tune</span>
+                </h3>
 
-                <div class="notification">
-                    <div class="icon">
-                        <span class="material-icons-sharp">
-                            volume_up
-                        </span>
+                <div class="donut-stats-grid">
+                    <div class="donut-stat-item">
+                        <div class="val">82%</div>
+                        <div class="lbl">Token Quota Left</div>
                     </div>
-                    <div class="content">
-                        <div class="info">
-                            <h3>Workshop</h3>
-                            <small class="text_muted">
-                                08:00 AM - 12:00 PM
-                            </small>
+                    <div class="donut-stat-item">
+                        <div class="val" style="color: var(--color-success);">1.4<small style="font-size: 0.75rem;">GB</small></div>
+                        <div class="lbl">Sandbox RAM (35%)</div>
+                    </div>
+                    <div class="donut-stat-item">
+                        <div class="val" style="color: var(--color-accent);">42%</div>
+                        <div class="lbl">GPU Synthesizer</div>
+                    </div>
+                    <div class="donut-stat-item">
+                        <div class="val" style="color: var(--color-warning);">0.08<small style="font-size: 0.75rem;">s</small></div>
+                        <div class="lbl">Avg Cold Start</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Live Security & Audit Feed -->
+            <div class="right-card">
+                <h3>
+                    <span>Audit & Telemetry Stream</span>
+                    <span class="material-icons-sharp" style="color: var(--color-text-sub); font-size: 18px;">notifications_none</span>
+                </h3>
+
+                <div class="audit-feed-list">
+                    <div class="audit-item">
+                        <span class="dot" style="background: var(--color-success); box-shadow: 0 0 8px var(--color-success);"></span>
+                        <div class="content-col">
+                            <div><strong>Nemotron 3.5 Cascade</strong> executed 1,420 token query</div>
+                            <div class="time">Just now • 164ms latency</div>
                         </div>
-                        <span class="material-icons-sharp">
-                            more_vert
-                        </span>
                     </div>
-                </div>
 
-                <div class="notification deactive">
-                    <div class="icon">
-                        <span class="material-icons-sharp">
-                            edit
-                        </span>
-                    </div>
-                    <div class="content">
-                        <div class="info">
-                            <h3>Workshop</h3>
-                            <small class="text_muted">
-                                08:00 AM - 12:00 PM
-                            </small>
+                    <div class="audit-item">
+                        <span class="dot" style="background: var(--color-primary); box-shadow: 0 0 8px var(--color-primary);"></span>
+                        <div class="content-col">
+                            <div><strong>Layer 4 Prompt Guard</strong> neutralized jailbreak pattern</div>
+                            <div class="time">4 mins ago • Pattern #JBK-92</div>
                         </div>
-                        <span class="material-icons-sharp">
-                            more_vert
-                        </span>
+                    </div>
+
+                    <div class="audit-item">
+                        <span class="dot" style="background: var(--color-accent); box-shadow: 0 0 8px var(--color-accent);"></span>
+                        <div class="content-col">
+                            <div><strong>FLUX.1 Schnell</strong> synthesized 8K preset asset</div>
+                            <div class="time">12 mins ago • 1024x1024</div>
+                        </div>
+                    </div>
+
+                    <div class="audit-item">
+                        <span class="dot" style="background: var(--color-warning); box-shadow: 0 0 8px var(--color-warning);"></span>
+                        <div class="content-col">
+                            <div><strong>Neon Data Masking</strong> encrypted users2 table token</div>
+                            <div class="time">28 mins ago • AES-256-CBC</div>
+                        </div>
                     </div>
                 </div>
-
-                <div class="notification add-reminder">
-                    <div>
-                        <span class="material-icons-sharp">
-                            add
-                        </span>
-                        <h3>Add Reminder</h3>
-                    </div>
-                </div>
-
             </div>
 
         </div>
 
-
     </div>
 
+    <!-- Scripts -->
     <script src="orders.js"></script>
     <script src="index.js"></script>
+    <script src="responsive.js" defer></script>
 </body>
 
 </html>
