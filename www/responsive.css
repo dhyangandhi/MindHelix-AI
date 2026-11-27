@@ -46,10 +46,15 @@ body {
   padding-right: var(--safe-right);
 }
 
-/* Prevent image and media overflow across all viewports */
-img, svg, video, canvas, audio, iframe, embed, object {
+/* Prevent image and media overflow across all viewports (keep explicit iframe heights intact) */
+img, svg, video, canvas, audio, embed, object {
   max-width: 100%;
   height: auto;
+  vertical-align: middle;
+}
+
+iframe {
+  max-width: 100%;
   vertical-align: middle;
 }
 

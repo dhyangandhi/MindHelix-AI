@@ -431,6 +431,10 @@ nav#navbar.navbar.navbar-minimized .navbar-minimize-tab {
     border-top: 1px solid var(--border-hairline);
 }
 
+#mobileAccountLoginBtn {
+    grid-column: 1 / -1;
+}
+
 /* ============================================================================
    BUTTONS
    ============================================================================ */
@@ -2057,10 +2061,27 @@ body.light-theme .footer {
 /* ============================================================================
    RESPONSIVE BREAKPOINTS
    ============================================================================ */
+@media (max-width: 1220px) and (min-width: 961px) {
+    body nav#navbar.navbar {
+        gap: 10px;
+        padding: 0 14px;
+    }
+
+    body nav#navbar.navbar .nav-links li a {
+        padding: 7px 9px;
+        font-size: 0.8rem;
+    }
+
+    .nav-actions .btn {
+        padding: 8px 13px;
+        font-size: 0.82rem;
+    }
+}
+
 @media (max-width: 1120px) {
     body nav#navbar.navbar .nav-links li a {
-        padding: 7px 10px;
-        font-size: 0.82rem;
+        padding: 7px 8px;
+        font-size: 0.78rem;
     }
 
     .hero-inner {
@@ -2120,8 +2141,9 @@ body.light-theme .footer {
     }
 
     #navLoginBtn,
-    #navRegisterBtn {
-        display: none;
+    #navRegisterBtn,
+    #navAccountLoginBtn {
+        display: none !important;
     }
 
     .hero {

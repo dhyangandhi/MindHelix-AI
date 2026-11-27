@@ -662,6 +662,7 @@
                 <a href="/ai" class="nav-link"><i class="fa-solid fa-brain"></i> AI Studio</a>
                 <a href="/dashboard" class="nav-link"><i class="fa-solid fa-chart-line"></i> Dashboard</a>
                 <a href="/components" class="nav-link"><i class="fa-solid fa-layer-group"></i> Components</a>
+                <a href="/logout" class="nav-link" onclick="try{localStorage.removeItem('user')}catch(e){}" style="color: var(--danger-red);"><i class="fa-solid fa-right-from-bracket"></i> Admin Logout</a>
             </div>
         </div>
     </header>
@@ -850,7 +851,11 @@
 
         async function fetchFirewallTelemetry() {
             try {
-                const res = await fetch("/api/firewall/status");
+                const res = await fetch("/api/firewall/status", { credentials: "same-origin" });
+                if (res.status === 401 || res.status === 403) {
+                    window.location.replace("/login?reason=admin_required&next=%2Ffirewall");
+                    return;
+                }
                 if (!res.ok) return;
                 const data = await res.json();
                 

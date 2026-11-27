@@ -229,6 +229,34 @@ document.addEventListener('DOMContentLoaded', () => {
             alert('🛡️ MindHelix 4-Layer WAF Test Triggered:\n\n• Layer 1: Perimeter IP check passed.\n• Layer 2: SQLi/XSS sanitizer analyzed query string (Clean).\n• Layer 3: Brute-force window monitored (Normal).\n• Layer 4: Prompt jailbreak pattern evaluated (Neutralized).\n\nOverall Posture: 100% HEALTHY');
         });
     }
+
+    // 8. Admin-Only Gate & Profile Role Sync
+    (async function syncDashboardAccess() {
+        let isAdmin = false;
+        let userLabel = 'Guest Preview';
+        let roleLabel = 'Client Session';
+        try {
+            const res = await fetch('/api/auth/me', { credentials: 'same-origin' });
+            if (res.ok) {
+                const data = await res.json();
+                if (data && data.authenticated && data.user) {
+                    isAdmin = Boolean(data.isAdmin);
+                    userLabel = data.user.fullname || data.user.username || data.user.email || 'User';
+                    roleLabel = isAdmin ? 'Administrator' : 'Client Access';
+                    try { localStorage.setItem('user', JSON.stringify(data.user)); } catch (e) {}
+                }
+            }
+        } catch (err) {}
+
+        document.querySelectorAll('[data-admin-only="true"]').forEach(el => {
+            el.style.display = isAdmin ? 'flex' : 'none';
+        });
+
+        const nameEl = document.querySelector('.profile-chip .info b');
+        const subEl = document.querySelector('.profile-chip .info small');
+        if (nameEl) nameEl.textContent = userLabel;
+        if (subEl) subEl.textContent = roleLabel;
+    })();
 });
 
 // Helper functions

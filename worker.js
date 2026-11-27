@@ -3,11 +3,151 @@ import bcrypt from "bcryptjs";
 import crypto from "node:crypto";
 
 const DEFAULT_OPENROUTER_MODEL = "nvidia/nemotron-3.5-super-vl:free";
+const SESSION_COOKIE_NAME = "mindhelix_session";
+const SESSION_TTL_MS = 1000 * 60 * 60 * 24 * 7;
 
 const algorithm = "aes-256-cbc";
 
 function getSecretKey(key) {
     return crypto.createHash("sha256").update(key).digest("base64").substring(0, 32);
+}
+
+function getSessionSecret(env) {
+    return (env?.SESSION_SECRET || env?.ENCRYPTION_KEY || "mindhelix-session-secret-fallback-key").trim();
+}
+
+function getConfiguredAdminEmails(env) {
+    const raw = [env?.ADMIN_EMAILS, env?.ADMIN_EMAIL].filter(Boolean).join(",");
+    return new Set(
+        raw
+            .split(",")
+            .map((e) => e.trim().toLowerCase())
+            .filter(Boolean)
+    );
+}
+
+function resolveWorkerRole(email, dbRole, env) {
+    const clean = String(email || "").trim().toLowerCase();
+    if (clean && getConfiguredAdminEmails(env).has(clean)) {
+        return "admin";
+    }
+    if (String(dbRole || "").trim().toLowerCase() === "admin") {
+        return "admin";
+    }
+    return "client";
+}
+
+function parseCookies(request) {
+    const header = request.headers.get("Cookie") || "";
+    const out = {};
+    header.split(";").forEach((part) => {
+        const idx = part.indexOf("=");
+        if (idx === -1) return;
+        const k = part.slice(0, idx).trim();
+        const v = part.slice(idx + 1).trim();
+        if (k) {
+            try {
+                out[k] = decodeURIComponent(v);
+            } catch (e) {
+                out[k] = v;
+            }
+        }
+    });
+    return out;
+}
+
+function createWorkerSessionToken(userPayload, env) {
+    const now = Date.now();
+    const payload = {
+        email: String(userPayload.email || "").trim().toLowerCase(),
+        username: userPayload.username || "",
+        fullname: userPayload.fullname || "",
+        role: userPayload.role === "admin" ? "admin" : "client",
+        iat: now,
+        exp: now + SESSION_TTL_MS,
+    };
+    const encoded = Buffer.from(JSON.stringify(payload), "utf8").toString("base64url");
+    const sig = crypto
+        .createHmac("sha256", getSessionSecret(env))
+        .update(encoded)
+        .digest("base64url");
+    return `${encoded}.${sig}`;
+}
+
+function verifyWorkerSessionToken(token, env) {
+    if (!token || typeof token !== "string" || !token.includes(".")) return null;
+    try {
+        const parts = token.split(".");
+        if (parts.length !== 2) return null;
+        const [encoded, sig] = parts;
+        const expected = crypto
+            .createHmac("sha256", getSessionSecret(env))
+            .update(encoded)
+            .digest("base64url");
+        const a = Buffer.from(sig, "utf8");
+        const b = Buffer.from(expected, "utf8");
+        if (a.length !== b.length || !crypto.timingSafeEqual(a, b)) return null;
+        const payload = JSON.parse(Buffer.from(encoded, "base64url").toString("utf8"));
+        if (!payload || !payload.email || !payload.exp || Date.now() > Number(payload.exp)) return null;
+        return payload;
+    } catch (e) {
+        return null;
+    }
+}
+
+function buildCookieHeader(request, token, clear = false) {
+    const isHttps = new URL(request.url).protocol === "https:";
+    const attrs = [
+        `${SESSION_COOKIE_NAME}=${clear ? "" : encodeURIComponent(token)}`,
+        "Path=/",
+        "HttpOnly",
+        "SameSite=Lax",
+        clear ? "Max-Age=0" : `Max-Age=${Math.floor(SESSION_TTL_MS / 1000)}`,
+    ];
+    if (isHttps) attrs.push("Secure");
+    return attrs.join("; ");
+}
+
+async function getWorkerAuthUser(request, env, sql) {
+    const cookies = parseCookies(request);
+    const session = verifyWorkerSessionToken(cookies[SESSION_COOKIE_NAME], env);
+    if (!session) return null;
+
+    let effectiveRole = resolveWorkerRole(session.email, session.role, env);
+    if (sql && session.email) {
+        try {
+            const rows = await sql.query("SELECT role FROM users2 WHERE email_hash = $1 LIMIT 1", [hashEmail(session.email)]);
+            if (rows && rows.length > 0) {
+                effectiveRole = resolveWorkerRole(session.email, rows[0].role, env);
+            } else if (!getConfiguredAdminEmails(env).has(session.email)) {
+                effectiveRole = "client";
+            }
+        } catch (e) {
+            effectiveRole = getConfiguredAdminEmails(env).has(session.email) ? "admin" : "client";
+        }
+    }
+
+    return {
+        email: session.email,
+        username: session.username || "",
+        fullname: session.fullname || "",
+        role: effectiveRole,
+        isAdmin: effectiveRole === "admin",
+    };
+}
+
+function forbiddenHtmlResponse(email) {
+    const safeEmail = String(email || "client")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;");
+    return new Response(`<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0,viewport-fit=cover"><title>403 Admin Access Only | MindHelix AI</title>
+<style>body{margin:0;min-height:100vh;display:grid;place-items:center;padding:24px;background:#060912;color:#f8fafc;font-family:Inter,sans-serif}.card{max-width:460px;width:100%;background:rgba(13,19,34,.92);border:1px solid rgba(239,68,68,.35);border-radius:20px;padding:34px 28px;text-align:center}.badge{width:58px;height:58px;border-radius:16px;margin:0 auto 16px;display:grid;place-items:center;background:rgba(239,68,68,.15);border:1px solid rgba(239,68,68,.4);color:#f87171;font-size:24px;font-weight:800}.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}a{flex:1;padding:11px 16px;border-radius:11px;text-decoration:none;font-weight:600;font-size:.88rem}.primary{background:linear-gradient(135deg,#ff5e36,#8b5cf6);color:#fff}.glass{background:rgba(255,255,255,.06);color:#f8fafc;border:1px solid rgba(255,255,255,.14)}</style>
+</head><body><div class="card"><div class="badge">403</div><h1>Administrator Access Required</h1><p style="color:#94a3b8;font-size:.92rem">The Firewall Control Center is restricted to MindHelix administrators only. Account <code>${safeEmail}</code> has client privileges.</p><div class="actions"><a class="primary" href="/ai">Return to AI Studio</a><a class="glass" href="/logout">Switch Account</a></div></div></body></html>`, {
+        status: 403,
+        headers: { "Content-Type": "text/html; charset=utf-8" }
+    });
 }
 
 function encrypt(text, key) {
@@ -40,7 +180,7 @@ function hashEmail(email) {
     return crypto.createHash("sha256").update(email).digest("hex");
 }
 
-function jsonResponse(data, status = 200) {
+function jsonResponse(data, status = 200, extraHeaders = {}) {
     return new Response(JSON.stringify(data), {
         status,
         headers: {
@@ -50,7 +190,8 @@ function jsonResponse(data, status = 200) {
             "Access-Control-Allow-Headers": "Content-Type, Authorization",
             "X-Content-Type-Options": "nosniff",
             "X-Frame-Options": "SAMEORIGIN",
-            "X-Firewall-Protection": "MindHelix-4Layers-Active"
+            "X-Firewall-Protection": "MindHelix-4Layers-Active",
+            ...extraHeaders,
         }
     });
 }
@@ -83,6 +224,8 @@ function resolveAssetPath(pathname) {
         case "forget-success":
             return "/forget succefull.html";
         case "firewall":
+        case "firewall.html":
+        case "www/firewall.html":
             return "/firewall.html";
         default:
             return null;
@@ -93,6 +236,7 @@ export default {
     async fetch(request, env, ctx) {
         const url = new URL(request.url);
         const method = request.method;
+        const normPath = url.pathname.toLowerCase().replace(/\/+/g, "/").replace(/\/$/, "");
 
         // Handle CORS Preflight
         if (method === "OPTIONS") {
@@ -106,15 +250,64 @@ export default {
             });
         }
 
-        // ============================================
         // LAYER 1: EDGE METHOD & PROTOCOL FIREWALL
-        // ============================================
         if (["TRACE", "TRACK", "CONNECT", "DEBUG"].includes(method.toUpperCase())) {
             return jsonResponse({
                 success: false,
                 code: "FIREWALL_METHOD_NOT_ALLOWED",
                 error: `HTTP Method ${method} is blocked by Edge Perimeter Firewall.`
             }, 405);
+        }
+
+        const dbUrl = (env?.DATABASE_URL || "").trim();
+        const encKey = (env?.ENCRYPTION_KEY || "").trim();
+        const openrouterKey = (env?.OPENROUTER_API_KEY || "").trim();
+        const openrouterModel = (env?.OPENROUTER_MODEL || DEFAULT_OPENROUTER_MODEL).trim();
+        const sql = dbUrl ? neon(dbUrl) : null;
+
+        // --- GET /api/auth/me ---
+        if (url.pathname === "/api/auth/me") {
+            const authUser = await getWorkerAuthUser(request, env, sql);
+            if (!authUser) {
+                return jsonResponse({ success: true, authenticated: false, isAdmin: false, user: null });
+            }
+            return jsonResponse({ success: true, authenticated: true, isAdmin: authUser.isAdmin, user: authUser });
+        }
+
+        // --- LOGOUT ---
+        if (url.pathname === "/api/logout") {
+            return jsonResponse({ success: true }, 200, { "Set-Cookie": buildCookieHeader(request, "", true) });
+        }
+        if (url.pathname === "/logout") {
+            return new Response(null, {
+                status: 302,
+                headers: {
+                    "Location": "/login",
+                    "Set-Cookie": buildCookieHeader(request, "", true)
+                }
+            });
+        }
+
+        // --- ADMIN GUARD ON FIREWALL PAGE & APIs ---
+        const isFirewallPage = normPath === "/firewall" || normPath === "/firewall.html" || normPath === "/www/firewall.html";
+        if (isFirewallPage) {
+            const authUser = await getWorkerAuthUser(request, env, sql);
+            if (!authUser) {
+                return Response.redirect(new URL("/login?reason=admin_required&next=%2Ffirewall", request.url).toString(), 302);
+            }
+            if (!authUser.isAdmin) {
+                return forbiddenHtmlResponse(authUser.email);
+            }
+        }
+
+        if (normPath.startsWith("/api/firewall")) {
+            const authUser = await getWorkerAuthUser(request, env, sql);
+            if (!authUser) {
+                return jsonResponse({ success: false, error: "Unauthorized: Admin login required" }, 401);
+            }
+            if (!authUser.isAdmin) {
+                return jsonResponse({ success: false, error: "Forbidden: Administrator access only" }, 403);
+            }
         }
 
         // --- GET /api/firewall/status ---
@@ -132,17 +325,6 @@ export default {
                 }
             });
         }
-
-        const dbUrl = (env?.DATABASE_URL || "").trim();
-        const encKey = (env?.ENCRYPTION_KEY || "").trim();
-        const openrouterKey = (env?.OPENROUTER_API_KEY || "").trim();
-        const openrouterModel = (env?.OPENROUTER_MODEL || DEFAULT_OPENROUTER_MODEL).trim();
-
-        const sql = dbUrl ? neon(dbUrl) : null;
-
-        // ============================================
-        // API ENDPOINTS (POST)
-        // ============================================
 
         // --- POST /login ---
         if (method === "POST" && (url.pathname === "/login" || url.pathname === "/api/login")) {
@@ -167,10 +349,18 @@ export default {
                 const normalizedEmail = email.trim().toLowerCase();
                 const hashedEmail = hashEmail(normalizedEmail);
 
-                const rows = await sql.query(
-                    "SELECT fullname, username, email_encrypted, phone, password FROM users2 WHERE email_hash = $1 LIMIT 1",
-                    [hashedEmail]
-                );
+                let rows;
+                try {
+                    rows = await sql.query(
+                        "SELECT fullname, username, email_encrypted, phone, password, role FROM users2 WHERE email_hash = $1 LIMIT 1",
+                        [hashedEmail]
+                    );
+                } catch (colErr) {
+                    rows = await sql.query(
+                        "SELECT fullname, username, email_encrypted, phone, password FROM users2 WHERE email_hash = $1 LIMIT 1",
+                        [hashedEmail]
+                    );
+                }
 
                 if (!rows || rows.length === 0) {
                     return jsonResponse({
@@ -191,16 +381,20 @@ export default {
 
                 const decryptedEmail = user.email_encrypted ? decrypt(user.email_encrypted, encKey) : normalizedEmail;
                 const decryptedPhone = user.phone ? decrypt(user.phone, encKey) : "";
+                const role = resolveWorkerRole(decryptedEmail, user.role, env);
+                const userObj = {
+                    fullname: user.fullname || "",
+                    username: user.username || "",
+                    email: decryptedEmail,
+                    phone: decryptedPhone,
+                    role
+                };
+                const token = createWorkerSessionToken(userObj, env);
 
                 return jsonResponse({
                     success: true,
-                    user: {
-                        fullname: user.fullname || "",
-                        username: user.username || "",
-                        email: decryptedEmail,
-                        phone: decryptedPhone
-                    }
-                });
+                    user: userObj
+                }, 200, { "Set-Cookie": buildCookieHeader(request, token, false) });
             } catch (err) {
                 console.error("Worker Login Error:", err);
                 return jsonResponse({
@@ -240,11 +434,19 @@ export default {
                 const encryptedEmail = encrypt(cleanEmail, encKey);
                 const encryptedPhone = encrypt(cleanPhone, encKey);
 
-                await sql.query(
-                    `INSERT INTO users2 (fullname, username, email_hash, email_encrypted, phone, password)
-                     VALUES ($1, $2, $3, $4, $5, $6)`,
-                    [cleanFullname, cleanUsername, hashedEmail, encryptedEmail, encryptedPhone, hashedPassword]
-                );
+                try {
+                    await sql.query(
+                        `INSERT INTO users2 (fullname, username, email_hash, email_encrypted, phone, password, role)
+                         VALUES ($1, $2, $3, $4, $5, $6, 'client')`,
+                        [cleanFullname, cleanUsername, hashedEmail, encryptedEmail, encryptedPhone, hashedPassword]
+                    );
+                } catch (colErr) {
+                    await sql.query(
+                        `INSERT INTO users2 (fullname, username, email_hash, email_encrypted, phone, password)
+                         VALUES ($1, $2, $3, $4, $5, $6)`,
+                        [cleanFullname, cleanUsername, hashedEmail, encryptedEmail, encryptedPhone, hashedPassword]
+                    );
+                }
 
                 return jsonResponse({
                     success: true,
@@ -355,24 +557,19 @@ export default {
             });
         }
 
-        // ============================================
         // STATIC ASSET SERVING & CLEAN URL REWRITING
-        // ============================================
         if (env?.ASSETS) {
-            // Check if clean URL matches a page
             const resolvedPage = resolveAssetPath(url.pathname);
             if (resolvedPage) {
                 const assetUrl = new URL(resolvedPage, request.url);
                 return env.ASSETS.fetch(new Request(assetUrl, request));
             }
 
-            // Otherwise pass original request to static assets (CSS, JS, images, etc.)
             const response = await env.ASSETS.fetch(request);
             if (response.status !== 404) {
                 return response;
             }
 
-            // If 404 on clean URL, fallback to home.html
             const fallbackUrl = new URL("/home.html", request.url);
             return env.ASSETS.fetch(new Request(fallbackUrl, request));
         }

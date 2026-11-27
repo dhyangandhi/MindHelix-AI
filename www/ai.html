@@ -66,10 +66,10 @@
                     <i class="fa-solid fa-gauge-high"></i>
                     <span>Dashboard</span>
                 </a>
-                <a href="/firewall" class="quick-nav-link" title="4-Layer WAF Security Center">
+                <a href="/firewall" class="quick-nav-link" data-admin-only="true" style="display:none;" title="Admin-Only 4-Layer WAF Security Center">
                     <i class="fa-solid fa-shield-halved"></i>
                     <span>Firewall WAF</span>
-                    <span class="nav-pill-waf" style="display:none;">Active</span>
+                    <span class="nav-pill-waf" style="display:none;">Admin</span>
                 </a>
                 <button class="quick-nav-link" onclick="openLiveServerModal()" title="Live Code Sandbox & noVNC">
                     <i class="fa-solid fa-terminal"></i>
@@ -90,8 +90,8 @@
                         <span class="user-status-online"></span>
                     </div>
                     <div class="user-details">
-                        <span class="user-name" id="sidebarUserName">Admin</span>
-                        <span class="user-plan-badge">Pro Access</span>
+                        <span class="user-name" id="sidebarUserName">Workspace</span>
+                        <span class="user-plan-badge" id="sidebarUserRoleBadge">Client Access</span>
                     </div>
                     <button class="user-menu-trigger" type="button">
                         <i class="fa-solid fa-ellipsis"></i>
@@ -103,7 +103,7 @@
                     <a href="/dashboard" class="popup-menu-item">
                         <i class="fa-solid fa-gauge"></i> <span>Dashboard & Metrics</span>
                     </a>
-                    <a href="/firewall" class="popup-menu-item">
+                    <a href="/firewall" class="popup-menu-item" data-admin-only="true" style="display:none;">
                         <i class="fa-solid fa-shield-halved"></i> <span>Firewall Status</span>
                     </a>
                     <button class="popup-menu-item" type="button" onclick="exportChatMarkdown(); closeUserMenu();">
@@ -1626,20 +1626,7 @@ To connect to an external VNC GUI desktop, click 'Connect noVNC' above.</div>
             }
         }
 
-        function handlePlusFileUpload(event) {
-            const file = event.target.files && event.target.files[0];
-            if (!file) return;
-            const reader = new FileReader();
-            reader.onload = (e) => {
-                const content = e.target.result;
-                const input = document.getElementById("userInput");
-                if (input) {
-                    input.value = `[File: ${file.name}]\n` + content.substring(0, 3000);
-                    input.focus();
-                }
-            };
-            reader.readAsText(file);
-        }
+        /* Primary handlePlusFileUpload with preview chip & validation is defined below */
 
         function toggleImageMode() {
             if (checkTrialExpiredOrBlock()) return;
@@ -3295,9 +3282,12 @@ To connect to an external VNC GUI desktop, click 'Connect noVNC' above.</div>
         }
 
         function logout() {
+            try {
+                fetch("/api/logout", { method: "POST", credentials: "same-origin", keepalive: true }).catch(() => {});
+            } catch (e) {}
             localStorage.removeItem("user");
             localStorage.setItem("ai_trial_expired", "true");
-            window.location.href = "/";
+            window.location.href = "/logout";
         }
 
         function escapeHtml(text) {
@@ -3549,36 +3539,67 @@ To connect to an external VNC GUI desktop, click 'Connect noVNC' above.</div>
 
             const language = langMap[rawLang] || rawLang || 'javascript';
 
-            // Direct Browser Execution for JavaScript / Node.js
+            // 1. Direct Browser / Local Node Execution for JavaScript
             if (language === 'javascript') {
-                try {
-                    let logs = [];
-                    const customConsole = {
-                        log: (...args) => logs.push(args.map(a => typeof a === 'object' ? JSON.stringify(a, null, 2) : String(a)).join(' ')),
-                        error: (...args) => logs.push('ERROR: ' + args.map(a => typeof a === 'object' ? JSON.stringify(a, null, 2) : String(a)).join(' ')),
-                        warn: (...args) => logs.push('WARN: ' + args.map(a => typeof a === 'object' ? JSON.stringify(a, null, 2) : String(a)).join(' ')),
-                        info: (...args) => logs.push('INFO: ' + args.map(a => typeof a === 'object' ? JSON.stringify(a, null, 2) : String(a)).join(' '))
-                    };
+                const usesNodeGlobals = /\b(require|process|Buffer|__dirname|__filename|module\.exports)\b/.test(code);
+                if (!usesNodeGlobals) {
+                    try {
+                        let logs = [];
+                        const customConsole = {
+                            log: (...args) => logs.push(args.map(a => typeof a === 'object' ? JSON.stringify(a, null, 2) : String(a)).join(' ')),
+                            error: (...args) => logs.push('ERROR: ' + args.map(a => typeof a === 'object' ? JSON.stringify(a, null, 2) : String(a)).join(' ')),
+                            warn: (...args) => logs.push('WARN: ' + args.map(a => typeof a === 'object' ? JSON.stringify(a, null, 2) : String(a)).join(' ')),
+                            info: (...args) => logs.push('INFO: ' + args.map(a => typeof a === 'object' ? JSON.stringify(a, null, 2) : String(a)).join(' '))
+                        };
 
-                    const runFn = new Function('console', code);
-                    const result = runFn(customConsole);
-                    outputContent.classList.remove('loading');
-                    let outStr = logs.join('\n');
-                    if (result !== undefined) {
-                        outStr += (outStr ? '\n' : '') + '=> ' + (typeof result === 'object' ? JSON.stringify(result, null, 2) : String(result));
+                        const runFn = new Function('console', code);
+                        const result = runFn(customConsole);
+                        outputContent.classList.remove('loading');
+                        let outStr = logs.join('\n');
+                        if (result !== undefined) {
+                            outStr += (outStr ? '\n' : '') + '=> ' + (typeof result === 'object' ? JSON.stringify(result, null, 2) : String(result));
+                        }
+                        outputContent.innerHTML = `<pre class="output-text">${escapeHtml(outStr || 'Code executed successfully (no output)')}</pre>`;
+                        scrollToOutput();
+                        return;
+                    } catch (jsErr) {
+                        outputContent.classList.remove('loading');
+                        outputContent.innerHTML = `<pre class="output-error">${escapeHtml(jsErr.stack || String(jsErr))}</pre>`;
+                        scrollToOutput();
+                        return;
                     }
-                    outputContent.innerHTML = `<pre class="output-text">${escapeHtml(outStr || 'Code executed successfully (no output)')}</pre>`;
-                    scrollToOutput();
-                    return;
-                } catch (jsErr) {
-                    outputContent.classList.remove('loading');
-                    outputContent.innerHTML = `<pre class="output-error">${escapeHtml(jsErr.stack || String(jsErr))}</pre>`;
-                    scrollToOutput();
-                    return;
                 }
             }
 
-            // For Python and other languages, execute using Judge0 API
+            // 2. Execute supported server runtimes (Node.js, Python, Bash/Shell) via MindHelix Runner first
+            if (['javascript', 'python', 'bash', 'sh', 'shell'].includes(language)) {
+                try {
+                    const localRes = await fetch('/api/run-code', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ code, language })
+                    });
+                    if (localRes.ok) {
+                        const localData = await localRes.json();
+                        const spawnMissing = localData.error && /ENOENT|spawn/i.test(localData.error);
+                        if (!spawnMissing) {
+                            outputContent.classList.remove('loading');
+                            if (localData.stderr || localData.error) {
+                                const errMsg = [localData.stdout, localData.stderr, localData.error].filter(Boolean).join('\n');
+                                outputContent.innerHTML = `<pre class="output-error">${escapeHtml(errMsg)}</pre>`;
+                            } else if (localData.stdout) {
+                                outputContent.innerHTML = `<pre class="output-text">${escapeHtml(localData.stdout.trim())}</pre>`;
+                            } else {
+                                outputContent.innerHTML = `<pre class="output-info">Program executed in ${localData.executionTimeMs || 0}ms (No output)</pre>`;
+                            }
+                            scrollToOutput();
+                            return;
+                        }
+                    }
+                } catch (localErr) {}
+            }
+
+            // 3. Fallback to Judge0 API for compiled / external languages
             try {
                 const judgeLangId = judge0LangMap[language] || 71;
                 const response = await fetch('https://ce.judge0.com/submissions?wait=true', {
@@ -3704,6 +3725,7 @@ To connect to an external VNC GUI desktop, click 'Connect noVNC' above.</div>
                 const blob = new Blob([htmlContent], { type: 'text/html;charset=utf-8' });
                 const url = URL.createObjectURL(blob);
                 window.open(url, '_blank');
+                setTimeout(() => URL.revokeObjectURL(url), 15000);
             }
         }
 
@@ -3796,12 +3818,55 @@ To connect to an external VNC GUI desktop, click 'Connect noVNC' above.</div>
             return false;
         }
 
+        async function syncAiAdminAndProfile() {
+            let isAdmin = false;
+            let userName = "Guest User";
+            let roleText = "Trial Access";
+
+            try {
+                const raw = localStorage.getItem("user");
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    if (parsed) {
+                        userName = parsed.fullname || parsed.username || parsed.email || "User";
+                        roleText = parsed.role === "admin" ? "Administrator" : "Client Access";
+                    }
+                }
+            } catch (e) {}
+
+            try {
+                const res = await fetch("/api/auth/me", { credentials: "same-origin" });
+                if (res.ok) {
+                    const info = await res.json();
+                    if (info && info.authenticated && info.user) {
+                        isAdmin = Boolean(info.isAdmin);
+                        userName = info.user.fullname || info.user.username || info.user.email || "User";
+                        roleText = isAdmin ? "Administrator" : "Client Access";
+                        try { localStorage.setItem("user", JSON.stringify(info.user)); } catch (e) {}
+                    } else {
+                        isAdmin = false;
+                    }
+                }
+            } catch (err) {}
+
+            document.querySelectorAll('[data-admin-only="true"]').forEach(el => {
+                el.style.display = isAdmin ? "flex" : "none";
+            });
+
+            const nameEl = document.getElementById("sidebarUserName");
+            const roleEl = document.getElementById("sidebarUserRoleBadge");
+            if (nameEl) nameEl.textContent = userName;
+            if (roleEl) roleEl.textContent = roleText;
+        }
+
         function initTrialController() {
             const countdownBadge = document.getElementById("trialCountdownBadge");
             const statusBar = document.getElementById("trialStatusBar");
             const startTrialBtn = document.getElementById("startTrialBtn");
             const authNavBtnText = document.getElementById("authNavBtnText");
             const authNavBtn = document.getElementById("authNavBtn");
+
+            syncAiAdminAndProfile();
 
             if (isUserLoggedIn()) {
                 // Authenticated user: full unrestricted access
@@ -4392,20 +4457,17 @@ To connect to an external VNC GUI desktop, click 'Connect noVNC' above.</div>
         // ======================
         // LIVE WEB SERVER (HTML/CSS/JS) RUNNER
         // ======================
-        function runWebPreview() {
-            const textarea = document.getElementById("lsWebCodeTextarea");
-            const iframe = document.getElementById("lsWebPreviewIframe");
-            if (!textarea || !iframe) return;
-
-            let code = (textarea.value || '').trim();
+        function buildWebPreviewDocument(rawCode, includeBridge) {
+            const code = (rawCode || '').trim();
             if (!code) {
-                iframe.srcdoc = '<!DOCTYPE html><html><head><style>body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#090d16;color:#94a3b8;font-family:sans-serif;text-align:center;padding:20px;box-sizing:border-box;}h3{color:#a855f7;margin:0 0 8px;}</style></head><body><div><h3>🚀 Live Web Server Ready</h3><p>Enter HTML/CSS/JS in editor or click "Live Server" on any code block to preview.</p></div></body></html>';
-                return;
+                return '<!DOCTYPE html><html><head><style>body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#090d16;color:#94a3b8;font-family:sans-serif;text-align:center;padding:20px;box-sizing:border-box;}h3{color:#a855f7;margin:0 0 8px;}</style></head><body><div><h3>🚀 Live Web Server Ready</h3><p>Enter HTML/CSS/JS in editor or click "Live Server" on any code block to preview.</p></div></body></html>';
             }
 
             // Zero-newline console bridge preserves exact 1:1 editor-to-browser line parity
             const _baseStyle = '<style>html,body{background-color:#090d16;color:#f8fafc;font-family:system-ui,sans-serif;margin:0;padding:16px;box-sizing:border-box;color-scheme:dark;}</style>';
-            const consoleBridge = '<script>(function(){const oL=console.log,oW=console.warn,oE=console.error;function s(t,a){try{window.parent.postMessage({type:"MINDHELIX_CONSOLE",level:t,message:Array.from(a).map(x=>typeof x==="object"?JSON.stringify(x):String(x)).join(" ")},"*");}catch(e){}}console.log=function(...a){s("log",a);oL.apply(console,a);};console.warn=function(...a){s("warn",a);oW.apply(console,a);};console.error=function(...a){s("error",a);oE.apply(console,a);};window.onerror=function(m,u,l){s("error",["[Error Line "+l+"]: "+m]);};window.addEventListener("unhandledrejection",function(e){s("error",["[Promise Rejection]: "+(e.reason&&e.reason.message?e.reason.message:String(e.reason))]);});})();<' + '/script>';
+            const consoleBridge = includeBridge
+                ? '<script>(function(){const oL=console.log,oW=console.warn,oE=console.error;function s(t,a){try{window.parent.postMessage({type:"MINDHELIX_CONSOLE",level:t,message:Array.from(a).map(x=>typeof x==="object"?JSON.stringify(x):String(x)).join(" ")},"*");}catch(e){}}console.log=function(...a){s("log",a);oL.apply(console,a);};console.warn=function(...a){s("warn",a);oW.apply(console,a);};console.error=function(...a){s("error",a);oE.apply(console,a);};window.onerror=function(m,u,l){s("error",["[Error Line "+l+"]: "+m]);};window.addEventListener("unhandledrejection",function(e){s("error",["[Promise Rejection]: "+(e.reason&&e.reason.message?e.reason.message:String(e.reason))]);});})();<' + '/script>'
+                : '';
 
             let fullDoc = code;
             const hasHtml = /<html/i.test(fullDoc);
@@ -4425,12 +4487,22 @@ To connect to an external VNC GUI desktop, click 'Connect noVNC' above.</div>
             } else if (hasBody) {
                 fullDoc = `<head>${_baseStyle}${consoleBridge}</head>${fullDoc}`;
             } else {
-                fullDoc = `<head>${_baseStyle}${consoleBridge}</head><body>${fullDoc}</body>`;
+                fullDoc = `<!DOCTYPE html><html><head><meta charset="UTF-8">${_baseStyle}${consoleBridge}</head><body>${fullDoc}</body></html>`;
             }
+            return fullDoc;
+        }
 
-            iframe.srcdoc = fullDoc;
-            appendWebConsoleLine("info", `[Live Server] Code compiled & reloaded at ${new Date().toLocaleTimeString()}`);
-            updateEditorCursorPos();
+        function runWebPreview() {
+            const textarea = document.getElementById("lsWebCodeTextarea");
+            const iframe = document.getElementById("lsWebPreviewIframe");
+            if (!textarea || !iframe) return;
+
+            const code = (textarea.value || '').trim();
+            iframe.srcdoc = buildWebPreviewDocument(code, true);
+            if (code) {
+                appendWebConsoleLine("info", `[Live Server] Code compiled & reloaded at ${new Date().toLocaleTimeString()}`);
+                updateEditorCursorPos();
+            }
         }
 
         function reloadWebPreview() {
@@ -4457,16 +4529,18 @@ To connect to an external VNC GUI desktop, click 'Connect noVNC' above.</div>
         function openWebPreviewNewTab() {
             const textarea = document.getElementById("lsWebCodeTextarea");
             if (!textarea) return;
-            const blob = new Blob([textarea.value], { type: "text/html;charset=utf-8" });
+            const doc = buildWebPreviewDocument(textarea.value, false);
+            const blob = new Blob([doc], { type: "text/html;charset=utf-8" });
             const url = URL.createObjectURL(blob);
             window.open(url, "_blank");
+            setTimeout(() => URL.revokeObjectURL(url), 15000);
         }
 
         function clearWebEditor() {
             const textarea = document.getElementById("lsWebCodeTextarea");
             if (textarea) textarea.value = "";
             const iframe = document.getElementById("lsWebPreviewIframe");
-            if (iframe) iframe.srcdoc = "";
+            if (iframe) iframe.srcdoc = buildWebPreviewDocument("", false);
             clearWebConsole();
             updateEditorCursorPos();
         }
@@ -4474,11 +4548,93 @@ To connect to an external VNC GUI desktop, click 'Connect noVNC' above.</div>
         function formatWebEditorCode() {
             const textarea = document.getElementById("lsWebCodeTextarea");
             if (!textarea) return;
-            let val = textarea.value.trim();
-            textarea.value = val;
-            appendWebConsoleLine("info", "[Live Server] Code formatted");
+            const raw = (textarea.value || "").replace(/\r\n/g, "\n").trim();
+            if (!raw) {
+                appendWebConsoleLine("info", "[Live Server] Editor is empty.");
+                return;
+            }
+
+            const voidTags = new Set(["area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "param", "source", "track", "wbr"]);
+            const lines = raw.split("\n");
+            const formatted = [];
+            let indent = 0;
+            let blankRun = 0;
+
+            for (const rawLine of lines) {
+                const line = rawLine.trim();
+                if (!line) {
+                    blankRun++;
+                    if (blankRun <= 1) formatted.push("");
+                    continue;
+                }
+                blankRun = 0;
+
+                const startsWithClosingTag = /^<\/([a-zA-Z0-9-]+)/.test(line);
+                const startsWithClosingBrace = /^[}\])]/.test(line);
+                if (startsWithClosingTag || startsWithClosingBrace) {
+                    indent = Math.max(0, indent - 1);
+                }
+
+                formatted.push("  ".repeat(indent) + line);
+
+                const isCommentOrDoctype = /^<!/.test(line) || /^\/\//.test(line) || /^\/\*/.test(line);
+                const isSameLineTagPair = /^<([a-zA-Z0-9-]+)(?:\s[^>]*)?>.*<\/\1>\s*$/.test(line);
+                const openTagMatch = line.match(/^<([a-zA-Z0-9-]+)(?:\s[^>]*)?>$/);
+                const endsWithSelfClose = /\/>\s*$/.test(line);
+
+                if (!isCommentOrDoctype && !isSameLineTagPair && !endsWithSelfClose && openTagMatch) {
+                    const tagName = openTagMatch[1].toLowerCase();
+                    if (!voidTags.has(tagName)) {
+                        indent++;
+                    }
+                } else if (!isCommentOrDoctype) {
+                    const openBraces = (line.match(/\{/g) || []).length;
+                    const closeBraces = (line.match(/\}/g) || []).length;
+                    const delta = openBraces - closeBraces;
+                    if (startsWithClosingBrace) {
+                        if (delta > 0) indent += delta;
+                        else if (delta < -1) indent = Math.max(0, indent + delta + 1);
+                    } else {
+                        indent = Math.max(0, indent + delta);
+                    }
+                }
+            }
+
+            textarea.value = formatted.join("\n").replace(/\n+$/, "");
+            appendWebConsoleLine("info", "[Live Server] Code formatted cleanly.");
             updateEditorCursorPos();
         }
+
+        // Attach IDE Tab-indentation & Ctrl+Enter shortcuts to Live Server code editors
+        (function initLiveServerEditorShortcuts() {
+            const bindEditor = (id, onRun) => {
+                const el = document.getElementById(id);
+                if (!el || el.dataset.shortcutsBound) return;
+                el.dataset.shortcutsBound = "1";
+                el.addEventListener("keydown", function (e) {
+                    if (e.key === "Tab") {
+                        e.preventDefault();
+                        const start = this.selectionStart;
+                        const end = this.selectionEnd;
+                        this.value = this.value.substring(0, start) + "  " + this.value.substring(end);
+                        this.selectionStart = this.selectionEnd = start + 2;
+                        if (id === "lsWebCodeTextarea") updateEditorCursorPos();
+                    } else if ((e.ctrlKey || e.metaKey) && e.key === "Enter") {
+                        e.preventDefault();
+                        if (typeof onRun === "function") onRun();
+                    }
+                });
+            };
+            if (document.readyState === "loading") {
+                document.addEventListener("DOMContentLoaded", () => {
+                    bindEditor("lsWebCodeTextarea", runWebPreview);
+                    bindEditor("lsBackendCodeTextarea", runBackendCode);
+                });
+            } else {
+                bindEditor("lsWebCodeTextarea", runWebPreview);
+                bindEditor("lsBackendCodeTextarea", runBackendCode);
+            }
+        })();
 
         function clearWebConsole() {
             const body = document.getElementById("lsWebConsoleBody");

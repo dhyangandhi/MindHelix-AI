@@ -226,10 +226,40 @@
          AUTHENTICATION & INTERACTIVE ENGINE
          ======================================================================== -->
     <script>
-        // 1. Redirect already authenticated users
-        if (localStorage.getItem("user")) {
-            window.location.replace("/ai");
-        }
+        // 1. Check server session cleanly before redirecting away from Login
+        (async function checkExistingServerSession() {
+            var params = new URLSearchParams(window.location.search);
+            var reason = params.get("reason") || "";
+            var nextUrl = params.get("next") || "";
+            try {
+                var res = await fetch("/api/auth/me", { credentials: "same-origin" });
+                if (res.ok) {
+                    var info = await res.json();
+                    if (info && info.authenticated && info.user) {
+                        localStorage.setItem("user", JSON.stringify(info.user));
+                        if (nextUrl === "/firewall") {
+                            if (info.isAdmin) {
+                                window.location.replace("/firewall");
+                                return;
+                            }
+                            showAuthFeedback("Signed in as client (" + info.user.email + "). Firewall is restricted to administrators only.", "error");
+                            return;
+                        }
+                        if (reason !== "admin_required") {
+                            window.location.replace("/ai");
+                            return;
+                        }
+                    } else if (reason === "admin_required") {
+                        // Force fresh login if server cookie is missing/expired
+                        localStorage.removeItem("user");
+                    }
+                }
+            } catch (err) {
+                if (localStorage.getItem("user") && reason !== "admin_required") {
+                    window.location.replace("/ai");
+                }
+            }
+        })();
 
         // 2. Theme Toggle & Persistence
         function syncThemeIcon(theme) {
@@ -349,17 +379,26 @@
                 }
 
                 if (data.success) {
-                    loginBtn.style.background = "linear-gradient(135deg, #10b981, #059669)";
-                    loginBtn.innerHTML = "<i class='bx bx-check-circle' style='font-size:1.2rem;'></i><span>Authenticated!</span>";
-                    showAuthFeedback("Signed in cleanly. Redirecting to AI Studio...", "success");
-
+                    var targetNext = new URLSearchParams(window.location.search).get("next") || "";
                     localStorage.removeItem("ai_trial_expired");
                     localStorage.removeItem("ai_trial_deadline");
                     localStorage.removeItem("ai_trial_start_time");
                     localStorage.setItem("user", JSON.stringify(data.user));
 
+                    if (targetNext === "/firewall" && (!data.user || data.user.role !== "admin")) {
+                        loginBtn.style.background = "linear-gradient(135deg, #f59e0b, #d97706)";
+                        loginBtn.innerHTML = "<i class='bx bx-shield-x' style='font-size:1.2rem;'></i><span>Client Account</span>";
+                        showAuthFeedback("Signed in as client. Firewall is admin-only — opening AI Studio...", "error");
+                        setTimeout(function () { window.location.replace("/ai"); }, 1100);
+                        return;
+                    }
+
+                    loginBtn.style.background = "linear-gradient(135deg, #10b981, #059669)";
+                    loginBtn.innerHTML = "<i class='bx bx-check-circle' style='font-size:1.2rem;'></i><span>Authenticated!</span>";
+                    showAuthFeedback("Signed in cleanly. Redirecting...", "success");
+
                     setTimeout(function () {
-                        window.location.replace("/ai");
+                        window.location.replace((targetNext === "/firewall" && data.user && data.user.role === "admin") ? "/firewall" : "/ai");
                     }, 350);
                 } else {
                     showAuthFeedback(data.error || "Invalid credentials. Please verify and retry.", "error");
@@ -514,16 +553,23 @@
                 }
 
                 if (data.success) {
-                    googleBtn.innerHTML = "<i class='bx bx-check-circle' style='font-size:1.2rem; color:#10b981;'></i><span>Connected!</span>";
-                    showAuthFeedback("Google account verified. Opening AI Studio...", "success");
-
+                    var targetNext = new URLSearchParams(window.location.search).get("next") || "";
                     localStorage.removeItem("ai_trial_expired");
                     localStorage.removeItem("ai_trial_deadline");
                     localStorage.removeItem("ai_trial_start_time");
                     localStorage.setItem("user", JSON.stringify(data.user));
 
+                    if (targetNext === "/firewall" && (!data.user || data.user.role !== "admin")) {
+                        showAuthFeedback("Signed in as client. Firewall is admin-only — opening AI Studio...", "error");
+                        setTimeout(function () { window.location.replace("/ai"); }, 1100);
+                        return;
+                    }
+
+                    googleBtn.innerHTML = "<i class='bx bx-check-circle' style='font-size:1.2rem; color:#10b981;'></i><span>Connected!</span>";
+                    showAuthFeedback("Google account verified. Redirecting...", "success");
+
                     setTimeout(function () {
-                        window.location.replace("/ai");
+                        window.location.replace((targetNext === "/firewall" && data.user && data.user.role === "admin") ? "/firewall" : "/ai");
                     }, 350);
                 } else {
                     showAuthFeedback(data.error || "Google authentication failed.", "error");
@@ -606,10 +652,13 @@
             if (currentTheme === "light") document.body.classList.add("light-theme");
             syncThemeIcon(currentTheme);
 
-            // Session expiry notice check
+            // Session expiry or admin-required notice check
             var urlParams = new URLSearchParams(window.location.search);
-            if (urlParams.get("reason") === "session_expired" || urlParams.get("msg") === "session" || localStorage.getItem("ai_trial_expired") === "true") {
-                var notice = document.getElementById("sessionNotice");
+            var reasonParam = urlParams.get("reason");
+            var notice = document.getElementById("sessionNotice");
+            if (reasonParam === "admin_required") {
+                showAuthFeedback("Administrator sign-in required to access the Firewall Control Center.", "error");
+            } else if (reasonParam === "session_expired" || urlParams.get("msg") === "session" || localStorage.getItem("ai_trial_expired") === "true") {
                 if (notice) notice.classList.add("visible");
             }
 

@@ -67,6 +67,9 @@
             <a href="/register" class="btn btn-primary" id="navRegisterBtn">
                 <i class="bx bxs-zap"></i> Get Started
             </a>
+            <a href="/login" class="btn btn-glass" id="navAccountLoginBtn" style="display: none;" title="Sign In or Switch Account">
+                <i class="bx bxs-lock-open-alt"></i> Login
+            </a>
             <button type="button" class="mobile-menu-btn" id="mobileMenuBtn" onclick="toggleMobileDrawer()"
                 aria-label="Open Navigation Menu" aria-expanded="false">
                 <i class="bx bx-menu" id="mobileMenuIcon"></i>
@@ -87,11 +90,12 @@
         <a href="#demo" onclick="closeMobileDrawer()"><span>Playground</span><i class="bx bx-chevron-right"></i></a>
         <a href="/ai" onclick="closeMobileDrawer()"><span>Live Studio</span><span class="nav-studio-dot"></span></a>
         <a href="/dashboard" onclick="closeMobileDrawer()"><span>Dashboard</span><i class="bx bx-chevron-right"></i></a>
-        <a href="/firewall" onclick="closeMobileDrawer()"><span>Firewall WAF</span><i class="bx bx-shield-quarter"></i></a>
+        <a href="/firewall" data-admin-only="true" style="display:none;" onclick="closeMobileDrawer()"><span>Firewall WAF</span><i class="bx bx-shield-quarter"></i></a>
         <a href="/contact" onclick="closeMobileDrawer()"><span>Contact</span><i class="bx bx-chevron-right"></i></a>
         <div class="mobile-drawer-actions">
             <a href="/login" class="btn btn-glass" id="mobileLoginBtn">Login</a>
             <a href="/register" class="btn btn-primary" id="mobileRegisterBtn">Get Started</a>
+            <a href="/login" class="btn btn-glass" id="mobileAccountLoginBtn" style="display: none;">Login</a>
         </div>
     </div>
 
@@ -338,7 +342,7 @@
                     <div class="waf-mini-cell"><span>L3 Sanitizer</span><span class="status">ACTIVE</span></div>
                     <div class="waf-mini-cell"><span>L4 Zero-Trust</span><span class="status">ACTIVE</span></div>
                 </div>
-                <a href="/firewall" class="bento-link">Inspect Live WAF Monitor <i class="bx bx-right-arrow-alt"></i></a>
+                <a href="/firewall" class="bento-link" data-admin-only="true" style="display:none;">Inspect Live WAF Monitor <i class="bx bx-right-arrow-alt"></i></a>
             </article>
 
             <!-- BENTO 3 (5 cols): Isolated Multi-Runtime Code Sandbox -->
@@ -656,7 +660,7 @@
                 <ul class="footer-links">
                     <li><a href="/ai">Live AI Studio</a></li>
                     <li><a href="/dashboard">Command Dashboard</a></li>
-                    <li><a href="/firewall">Firewall WAF</a></li>
+                    <li data-admin-only="true" style="display:none;"><a href="/firewall">Firewall WAF (Admin)</a></li>
                     <li><a href="#features">Core Architecture</a></li>
                 </ul>
             </div>
@@ -754,12 +758,37 @@
             }
         }
 
-        function syncAuthButtons() {
-            if (!isUserLoggedIn()) return;
+        async function syncAuthButtons() {
+            var isAdmin = false;
+            try {
+                var res = await fetch('/api/auth/me', { credentials: 'same-origin' });
+                if (res.ok) {
+                    var info = await res.json();
+                    if (info && info.authenticated && info.user) {
+                        isAdmin = Boolean(info.isAdmin);
+                        try { localStorage.setItem('user', JSON.stringify(info.user)); } catch (e) {}
+                    } else if (info && info.authenticated === false) {
+                        isAdmin = false;
+                    }
+                }
+            } catch (e) {}
+
+            document.querySelectorAll('[data-admin-only="true"]').forEach(function (el) {
+                el.style.display = isAdmin ? '' : 'none';
+            });
+
             var loginBtn = document.getElementById('navLoginBtn');
             var registerBtn = document.getElementById('navRegisterBtn');
+            var accountLoginBtn = document.getElementById('navAccountLoginBtn');
             var mobileLogin = document.getElementById('mobileLoginBtn');
             var mobileReg = document.getElementById('mobileRegisterBtn');
+            var mobileAccountLogin = document.getElementById('mobileAccountLoginBtn');
+
+            if (!isUserLoggedIn()) {
+                if (accountLoginBtn) accountLoginBtn.style.display = 'none';
+                if (mobileAccountLogin) mobileAccountLogin.style.display = 'none';
+                return;
+            }
 
             if (loginBtn) {
                 loginBtn.href = '/dashboard';
@@ -769,6 +798,9 @@
                 registerBtn.href = '/ai';
                 registerBtn.innerHTML = '<i class="bx bxs-rocket"></i> Open Studio';
             }
+            if (accountLoginBtn) {
+                accountLoginBtn.style.display = 'inline-flex';
+            }
             if (mobileLogin) {
                 mobileLogin.href = '/dashboard';
                 mobileLogin.textContent = 'Dashboard';
@@ -776,6 +808,9 @@
             if (mobileReg) {
                 mobileReg.href = '/ai';
                 mobileReg.textContent = 'Open Studio';
+            }
+            if (mobileAccountLogin) {
+                mobileAccountLogin.style.display = 'inline-flex';
             }
         }
 

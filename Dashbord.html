@@ -47,11 +47,11 @@
                     <span class="material-icons-sharp">dashboard</span>
                     <h3>Dashboard</h3>
                 </a>
-                <a href="ai-studio.html">
+                <a href="/ai">
                     <span class="material-icons-sharp">auto_awesome</span>
                     <h3>AI Studio</h3>
                 </a>
-                <a href="/firewall">
+                <a href="/firewall" data-admin-only="true" style="display:none;">
                     <span class="material-icons-sharp">security</span>
                     <h3>Firewall</h3>
                     <span class="badge-pill">4L WAF</span>
@@ -64,7 +64,7 @@
                     <span class="material-icons-sharp">home</span>
                     <h3>Home</h3>
                 </a>
-                <a href="/login">
+                <a href="/logout" onclick="try{localStorage.removeItem('user')}catch(e){}">
                     <span class="material-icons-sharp">logout</span>
                     <h3>Logout</h3>
                 </a>
@@ -103,7 +103,7 @@
                         <span class="material-icons-sharp" style="font-size: 16px; color: var(--color-primary);">shield</span>
                         Test WAF Audit
                     </button>
-                    <a href="ai-studio.html" class="btn btn-primary">
+                    <a href="/ai" class="btn btn-primary">
                         <span class="material-icons-sharp" style="font-size: 16px;">add</span>
                         New AI Session
                     </a>

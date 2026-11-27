@@ -50,9 +50,10 @@ document.addEventListener('DOMContentLoaded', () => {
     // 2. VIRTUAL KEYBOARD OPTIMIZATION FOR MOBILE DEVICES
     if (window.visualViewport) {
         const handleViewportResize = () => {
-            const chatContainer = document.querySelector('.chat-input-container');
+            if (window.innerWidth > 900) return;
+            const chatContainer = document.querySelector('.composer-fixed-footer, .chat-input-container');
             if (chatContainer) {
-                const offset = window.innerHeight - window.visualViewport.height;
+                const offset = Math.max(0, window.innerHeight - window.visualViewport.height - window.visualViewport.offsetTop);
                 if (offset > 100) {
                     // Keyboard is open on mobile
                     chatContainer.style.transform = `translateY(-${offset}px)`;

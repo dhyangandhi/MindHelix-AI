@@ -89,8 +89,280 @@ app.use(cors());
 
 app.use(express.json());
 
+// ======================
+// SESSION COOKIES & ROLE-BASED ACCESS CONTROL (ADMIN VS CLIENT)
+// ======================
+
+const SESSION_COOKIE_NAME = "mindhelix_session";
+const SESSION_TTL_MS = 1000 * 60 * 60 * 24 * 7; // 7 days
+
+function getSessionSecret() {
+    return (
+        process.env.SESSION_SECRET ||
+        process.env.ENCRYPTION_KEY ||
+        "mindhelix-session-secret-fallback-key"
+    );
+}
+
+function getConfiguredAdminEmails() {
+    const raw = [process.env.ADMIN_EMAILS, process.env.ADMIN_EMAIL]
+        .filter(Boolean)
+        .join(",");
+    return new Set(
+        raw
+            .split(",")
+            .map((e) => e.trim().toLowerCase())
+            .filter(Boolean)
+    );
+}
+
+function resolveUserRole(email, dbRole) {
+    const normalized = String(email || "").trim().toLowerCase();
+    const configuredAdmins = getConfiguredAdminEmails();
+    if (normalized && configuredAdmins.has(normalized)) {
+        return "admin";
+    }
+    if (String(dbRole || "").trim().toLowerCase() === "admin") {
+        return "admin";
+    }
+    return "client";
+}
+
+function createSessionToken(userPayload) {
+    const now = Date.now();
+    const payload = {
+        email: String(userPayload.email || "").trim().toLowerCase(),
+        username: userPayload.username || "",
+        fullname: userPayload.fullname || "",
+        role: userPayload.role === "admin" ? "admin" : "client",
+        iat: now,
+        exp: now + SESSION_TTL_MS,
+    };
+    const encoded = Buffer.from(JSON.stringify(payload), "utf8").toString("base64url");
+    const sig = crypto
+        .createHmac("sha256", getSessionSecret())
+        .update(encoded)
+        .digest("base64url");
+    return `${encoded}.${sig}`;
+}
+
+function verifySessionToken(token) {
+    if (!token || typeof token !== "string" || !token.includes(".")) return null;
+    try {
+        const parts = token.split(".");
+        if (parts.length !== 2) return null;
+        const [encoded, sig] = parts;
+        const expected = crypto
+            .createHmac("sha256", getSessionSecret())
+            .update(encoded)
+            .digest("base64url");
+
+        const sigBuf = Buffer.from(sig, "utf8");
+        const expBuf = Buffer.from(expected, "utf8");
+        if (sigBuf.length !== expBuf.length || !crypto.timingSafeEqual(sigBuf, expBuf)) {
+            return null;
+        }
+
+        const payload = JSON.parse(Buffer.from(encoded, "base64url").toString("utf8"));
+        if (!payload || !payload.email || !payload.exp || Date.now() > Number(payload.exp)) {
+            return null;
+        }
+        return payload;
+    } catch (e) {
+        return null;
+    }
+}
+
+function parseCookies(req) {
+    const header = req?.headers?.cookie || "";
+    const out = {};
+    if (!header) return out;
+    header.split(";").forEach((part) => {
+        const eqIdx = part.indexOf("=");
+        if (eqIdx === -1) return;
+        const k = part.slice(0, eqIdx).trim();
+        const v = part.slice(eqIdx + 1).trim();
+        if (k) {
+            try {
+                out[k] = decodeURIComponent(v);
+            } catch (e) {
+                out[k] = v;
+            }
+        }
+    });
+    return out;
+}
+
+function setSessionCookie(req, res, userPayload) {
+    const token = createSessionToken(userPayload);
+    const isHttps =
+        Boolean(req?.secure) ||
+        String(req?.headers?.["x-forwarded-proto"] || "").toLowerCase() === "https";
+    const attrs = [
+        `${SESSION_COOKIE_NAME}=${encodeURIComponent(token)}`,
+        "Path=/",
+        "HttpOnly",
+        "SameSite=Lax",
+        `Max-Age=${Math.floor(SESSION_TTL_MS / 1000)}`,
+    ];
+    if (isHttps) attrs.push("Secure");
+    res.setHeader("Set-Cookie", attrs.join("; "));
+}
+
+function clearSessionCookie(req, res) {
+    const isHttps =
+        Boolean(req?.secure) ||
+        String(req?.headers?.["x-forwarded-proto"] || "").toLowerCase() === "https";
+    const attrs = [
+        `${SESSION_COOKIE_NAME}=`,
+        "Path=/",
+        "HttpOnly",
+        "SameSite=Lax",
+        "Max-Age=0",
+    ];
+    if (isHttps) attrs.push("Secure");
+    res.setHeader("Set-Cookie", attrs.join("; "));
+}
+
+async function getAuthenticatedUser(req) {
+    const cookies = parseCookies(req);
+    const session = verifySessionToken(cookies[SESSION_COOKIE_NAME]);
+    if (!session) return null;
+
+    let effectiveRole = resolveUserRole(session.email, session.role);
+    if (pool && session.email) {
+        try {
+            await ensureTable();
+            const result = await pool.query(
+                `SELECT role FROM users2 WHERE email_hash = $1 LIMIT 1`,
+                [hashEmail(session.email)]
+            );
+            if (result.rows.length > 0) {
+                effectiveRole = resolveUserRole(session.email, result.rows[0].role);
+            } else if (!getConfiguredAdminEmails().has(session.email)) {
+                effectiveRole = "client";
+            }
+        } catch (e) {
+            // Fail closed on DB lookup error unless explicitly configured via env allowlist
+            effectiveRole = getConfiguredAdminEmails().has(session.email) ? "admin" : "client";
+        }
+    }
+
+    return {
+        email: session.email,
+        username: session.username || "",
+        fullname: session.fullname || "",
+        role: effectiveRole,
+        isAdmin: effectiveRole === "admin",
+    };
+}
+
+function isFirewallPathOrFile(target) {
+    if (!target) return false;
+    const normalized = String(target).toLowerCase().replace(/\\/g, "/");
+    return (
+        normalized === "/firewall" ||
+        normalized === "/firewall.html" ||
+        normalized === "/www/firewall.html" ||
+        normalized.endsWith("/firewall.html") ||
+        normalized.endsWith("firewall.html")
+    );
+}
+
+function sendAdminForbiddenPage(res, userEmail) {
+    const safeEmail = String(userEmail || "client")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    res.status(403).type("html").send(`<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>403 Admin Access Only | MindHelix AI</title>
+<style>
+  body { margin:0; min-height:100vh; min-height:100dvh; display:grid; place-items:center; padding:24px; background:#060912; color:#f8fafc; font-family:Inter,-apple-system,BlinkMacSystemFont,sans-serif; }
+  .card { max-width:460px; width:100%; background:rgba(13,19,34,.92); border:1px solid rgba(239,68,68,.35); border-radius:20px; padding:34px 28px; text-align:center; box-shadow:0 28px 65px rgba(0,0,0,.72); }
+  .badge { width:58px; height:58px; border-radius:16px; margin:0 auto 16px; display:grid; place-items:center; background:rgba(239,68,68,.15); border:1px solid rgba(239,68,68,.4); color:#f87171; font-size:24px; font-weight:800; }
+  h1 { margin:0 0 10px; font-size:1.45rem; }
+  p { margin:0 0 22px; color:#94a3b8; font-size:0.92rem; line-height:1.55; }
+  .email { color:#e2e8f0; font-family:monospace; background:rgba(255,255,255,.06); padding:2px 7px; border-radius:6px; }
+  .actions { display:flex; gap:10px; flex-wrap:wrap; }
+  a { flex:1; min-width:140px; padding:11px 16px; border-radius:11px; text-decoration:none; font-weight:600; font-size:0.88rem; }
+  .primary { background:linear-gradient(135deg,#ff5e36,#8b5cf6); color:#fff; }
+  .glass { background:rgba(255,255,255,.06); color:#f8fafc; border:1px solid rgba(255,255,255,.14); }
+</style>
+</head>
+<body>
+  <div class="card">
+    <div class="badge">403</div>
+    <h1>Administrator Access Required</h1>
+    <p>The Firewall Control Center is restricted to MindHelix administrators only. Signed in account <span class="email">${safeEmail}</span> has client privileges.</p>
+    <div class="actions">
+      <a class="primary" href="/ai">Return to AI Studio</a>
+      <a class="glass" href="/logout">Switch Account</a>
+    </div>
+  </div>
+</body>
+</html>`);
+}
+
+async function requireAdminPage(req, res, next) {
+    try {
+        const user = await getAuthenticatedUser(req);
+        if (!user) {
+            if (req.accepts("html")) {
+                return res.redirect("/login?reason=admin_required&next=%2Ffirewall");
+            }
+            return res.status(401).json({ success: false, error: "Authentication required" });
+        }
+        if (!user.isAdmin) {
+            if (req.accepts("html")) {
+                return sendAdminForbiddenPage(res, user.email);
+            }
+            return res.status(403).json({ success: false, error: "Forbidden: Administrator access only" });
+        }
+        req.authUser = user;
+        return next();
+    } catch (err) {
+        return res.status(403).json({ success: false, error: "Forbidden" });
+    }
+}
+
+async function requireAdminApi(req, res, next) {
+    try {
+        const user = await getAuthenticatedUser(req);
+        if (!user) {
+            return res.status(401).json({
+                success: false,
+                error: "Unauthorized: Please sign in with an administrator account"
+            });
+        }
+        if (!user.isAdmin) {
+            return res.status(403).json({
+                success: false,
+                error: "Forbidden: Administrator privileges required for firewall access"
+            });
+        }
+        req.authUser = user;
+        return next();
+    } catch (err) {
+        return res.status(403).json({ success: false, error: "Forbidden" });
+    }
+}
+
 // Mount MindHelix 4-Layer Defense-in-Depth Firewall
 app.use(firewall.middleware());
+
+// Enforce Admin-Only access on direct firewall paths BEFORE express.static serves any file
+app.use((req, res, next) => {
+    const normPath = (req.path || "").toLowerCase().replace(/\/+/g, "/").replace(/\/$/, "");
+    if (normPath === "/firewall" || normPath === "/firewall.html" || normPath === "/www/firewall.html") {
+        return requireAdminPage(req, res, next);
+    }
+    next();
+});
 
 const wwwDir = resolveDir("www");
 const rootDir = resolveDir(".");
@@ -199,6 +471,9 @@ app.get("/e/:token", (req, res) => {
         }
 
         if (targetFile) {
+            if (isFirewallPathOrFile(targetFile)) {
+                return requireAdminPage(req, res, () => sendFileSafe(res, targetFile));
+            }
             return sendFileSafe(res, targetFile);
         }
         sendFileSafe(res, resolveFilePath("www", "home.html"));
@@ -225,6 +500,9 @@ app.get("/secure", (req, res) => {
         }
         const targetFile = resolveRouteFile(decodedPath);
         if (targetFile) {
+            if (isFirewallPathOrFile(targetFile)) {
+                return requireAdminPage(req, res, () => sendFileSafe(res, targetFile));
+            }
             return sendFileSafe(res, targetFile);
         }
         res.redirect("/");
@@ -273,7 +551,7 @@ app.get(["/forget-success", "/forget-success.html", "/www/forget succefull.html"
     sendFileSafe(res, resolveFilePath("www", "forget succefull.html"));
 });
 
-app.get(["/firewall", "/firewall.html", "/www/firewall.html"], (req, res) => {
+app.get(["/firewall", "/firewall.html", "/www/firewall.html"], requireAdminPage, (req, res) => {
     sendFileSafe(res, resolveFilePath("www", "firewall.html"));
 });
 
@@ -351,10 +629,12 @@ async function ensureTable() {
         email_encrypted TEXT,
         phone TEXT,
         password TEXT,
+        role TEXT DEFAULT 'client',
         reset_token TEXT,
         reset_token_expiry BIGINT
       )
     `);
+        await pool.query(`ALTER TABLE users2 ADD COLUMN IF NOT EXISTS role TEXT DEFAULT 'client'`);
         tableChecked = true;
         console.log("users2 table ready");
     } catch (error) {
@@ -422,10 +702,11 @@ app.post(["/register", "/api/register"], async (req, res) => {
         email_hash,
         email_encrypted,
         phone,
-        password
+        password,
+        role
       )
       VALUES
-      ($1, $2, $3, $4, $5, $6)
+      ($1, $2, $3, $4, $5, $6, 'client')
       `,
             [
                 cleanFullname,
@@ -465,6 +746,7 @@ app.post(["/register", "/api/register"], async (req, res) => {
 app.post(["/login", "/api/login"], async (req, res) => {
     try {
         if (!checkDbConfigured(res)) return;
+        await ensureTable();
         const { email, password } = req.body || {};
 
         if (!email || !password || typeof email !== "string" || typeof password !== "string") {
@@ -478,7 +760,7 @@ app.post(["/login", "/api/login"], async (req, res) => {
         const hashedEmail = hashEmail(normalizedEmail);
 
         const result = await pool.query(
-            `SELECT fullname, username, email_encrypted, phone, password FROM users2 WHERE email_hash = $1 LIMIT 1`,
+            `SELECT fullname, username, email_encrypted, phone, password, role FROM users2 WHERE email_hash = $1 LIMIT 1`,
             [hashedEmail]
         );
 
@@ -510,15 +792,20 @@ app.post(["/login", "/api/login"], async (req, res) => {
 
         const decryptedEmail = user.email_encrypted ? decrypt(user.email_encrypted) : normalizedEmail;
         const decryptedPhone = user.phone ? decrypt(user.phone) : "";
+        const effectiveRole = resolveUserRole(decryptedEmail, user.role);
+        const userObj = {
+            fullname: user.fullname || "",
+            username: user.username || "",
+            email: decryptedEmail,
+            phone: decryptedPhone,
+            role: effectiveRole
+        };
+
+        setSessionCookie(req, res, userObj);
 
         res.json({
             success: true,
-            user: {
-                fullname: user.fullname || "",
-                username: user.username || "",
-                email: decryptedEmail,
-                phone: decryptedPhone
-            }
+            user: userObj
         });
 
     } catch (error) {
@@ -619,7 +906,7 @@ app.post(["/api/auth/google", "/api/google-login"], async (req, res) => {
 
         // Check if user already exists
         const result = await pool.query(
-            `SELECT fullname, username, email_encrypted, phone FROM users2 WHERE email_hash = $1 LIMIT 1`,
+            `SELECT fullname, username, email_encrypted, phone, role FROM users2 WHERE email_hash = $1 LIMIT 1`,
             [hashedEmail]
         );
 
@@ -627,7 +914,7 @@ app.post(["/api/auth/google", "/api/google-login"], async (req, res) => {
         if (result.rows.length > 0) {
             user = result.rows[0];
         } else {
-            // Provision new user
+            // Provision new user strictly as client unless configured in ADMIN_EMAILS
             const encryptedEmail = encrypt(cleanEmail);
             const emptyPhone = encrypt("");
             const randomPassword = await bcrypt.hash(crypto.randomUUID() + "!Google2026", 10);
@@ -640,9 +927,10 @@ app.post(["/api/auth/google", "/api/google-login"], async (req, res) => {
                     email_hash,
                     email_encrypted,
                     phone,
-                    password
-                ) VALUES ($1, $2, $3, $4, $5, $6)
-                RETURNING fullname, username, email_encrypted, phone
+                    password,
+                    role
+                ) VALUES ($1, $2, $3, $4, $5, $6, 'client')
+                RETURNING fullname, username, email_encrypted, phone, role
                 `,
                 [
                     cleanName,
@@ -660,16 +948,21 @@ app.post(["/api/auth/google", "/api/google-login"], async (req, res) => {
 
         const decryptedEmail = user.email_encrypted ? decrypt(user.email_encrypted) : cleanEmail;
         const decryptedPhone = user.phone ? decrypt(user.phone) : "";
+        const effectiveRole = resolveUserRole(decryptedEmail, user.role);
+        const userObj = {
+            fullname: user.fullname || cleanName,
+            username: user.username || baseUsername,
+            email: decryptedEmail,
+            phone: decryptedPhone,
+            role: effectiveRole,
+            provider: "google"
+        };
+
+        setSessionCookie(req, res, userObj);
 
         res.json({
             success: true,
-            user: {
-                fullname: user.fullname || cleanName,
-                username: user.username || baseUsername,
-                email: decryptedEmail,
-                phone: decryptedPhone,
-                provider: "google"
-            }
+            user: userObj
         });
     } catch (error) {
         console.error("GOOGLE LOGIN ERROR:", error);
@@ -678,6 +971,38 @@ app.post(["/api/auth/google", "/api/google-login"], async (req, res) => {
             error: "Google login server error: " + (error.message || error)
         });
     }
+});
+
+// ======================
+// SESSION STATUS & LOGOUT ROUTES
+// ======================
+
+app.get("/api/auth/me", async (req, res) => {
+    const authUser = await getAuthenticatedUser(req);
+    if (!authUser) {
+        return res.json({
+            success: true,
+            authenticated: false,
+            isAdmin: false,
+            user: null
+        });
+    }
+    res.json({
+        success: true,
+        authenticated: true,
+        isAdmin: authUser.isAdmin,
+        user: authUser
+    });
+});
+
+app.post("/api/logout", (req, res) => {
+    clearSessionCookie(req, res);
+    res.json({ success: true, message: "Signed out" });
+});
+
+app.get("/logout", (req, res) => {
+    clearSessionCookie(req, res);
+    res.redirect("/login");
 });
 
 
@@ -1536,8 +1861,10 @@ app.get("/test", (req, res) => {
 });
 
 // ======================
-// 4-LAYER FIREWALL TELEMETRY & MANAGEMENT APIs
+// 4-LAYER FIREWALL TELEMETRY & MANAGEMENT APIs (ADMIN ONLY)
 // ======================
+
+app.use("/api/firewall", requireAdminApi);
 
 app.get("/api/firewall/status", (req, res) => {
     res.json(firewall.getMetrics());
@@ -1604,6 +1931,9 @@ app.use((req, res, next) => {
         const cleanPath = req.path.replace(/^\/+/, "");
         if (cleanPath && !cleanPath.startsWith("api/")) {
             const possibleFile = resolveFilePath(cleanPath);
+            if (isFirewallPathOrFile(cleanPath) || isFirewallPathOrFile(possibleFile)) {
+                return requireAdminPage(req, res, () => sendFileSafe(res, possibleFile));
+            }
             if (fs.existsSync(possibleFile) && fs.statSync(possibleFile).isFile()) {
                 return sendFileSafe(res, possibleFile);
             }
