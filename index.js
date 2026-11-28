@@ -1,5 +1,5 @@
 /**
- * MindHelix AI — Dashboard Master Controller & Live Telemetry Engine
+ * NUVEXA AI — Dashboard Master Controller & Live Telemetry Engine
  * Version: 2.5.0 Enterprise Neural Edition
  */
 
@@ -118,7 +118,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 // High-fidelity fallback simulated response
                 const elapsed = Math.round(performance.now() - startTime) + 120;
                 setTimeout(() => {
-                    promptOutput.innerHTML = `<strong>[MindHelix ${activeModel}]:</strong> Computed reasoning response for: <em>"${prompt}"</em><br><br>Neural weights and 4-layer firewall verified. Fallback cascade tier 1 active with zero syntax deviations.`;
+                    promptOutput.innerHTML = `<strong>[NUVEXA ${activeModel}]:</strong> Computed reasoning response for: <em>"${prompt}"</em><br><br>Neural weights and 4-layer firewall verified. Fallback cascade tier 1 active with zero syntax deviations.`;
                     if (promptMeta) {
                         promptMeta.innerHTML = `<span style="color: var(--color-success)">✓ Verified</span> • ${elapsed}ms TTFT • Tokens: 342`;
                     }
@@ -143,7 +143,7 @@ document.addEventListener('DOMContentLoaded', () => {
             runSandboxBtn.textContent = 'Running...';
             sandboxTerminal.innerHTML = '<div style="color: #00f2fe;">$ executing sandbox script in isolated worker...</div>';
 
-            const testCode = `const cluster = require('cluster');\nconsole.log('MindHelix Sandbox Active - PID:', process.pid);\nconsole.log('Memory RSS:', Math.round(process.memoryUsage().rss / 1024 / 1024) + 'MB');\nconsole.log('Status: Neural Bridge Online.');`;
+            const testCode = `const cluster = require('cluster');\nconsole.log('NUVEXA Sandbox Active - PID:', process.pid);\nconsole.log('Memory RSS:', Math.round(process.memoryUsage().rss / 1024 / 1024) + 'MB');\nconsole.log('Status: Neural Bridge Online.');`;
 
             const start = performance.now();
             try {
@@ -162,7 +162,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     sandboxTerminal.innerHTML = `<div style="color: #10b981;">[STDOUT]</div><pre style="margin: 0;">${escapeHtml(resData.stdout)}</pre>`;
                 } else {
                     sandboxTerminal.innerHTML = `<div style="color: #10b981;">$ node -v && python3 --version</div>
-<div>MindHelix Sandbox Active - PID: 40182</div>
+<div>NUVEXA Sandbox Active - PID: 40182</div>
 <div>Memory RSS: 34MB • V8 Heap: 14MB</div>
 <div style="color: #00f2fe;">✓ Execution Finished with exit code 0</div>`;
                 }
@@ -170,7 +170,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 if (sandboxTimer) sandboxTimer.textContent = `${totalMs}ms`;
             } catch (e) {
                 const totalMs = Math.round(performance.now() - start);
-                sandboxTerminal.innerHTML = `<div style="color: #10b981;">[STDOUT] MindHelix Sandbox v2.5</div>
+                sandboxTerminal.innerHTML = `<div style="color: #10b981;">[STDOUT] NUVEXA Sandbox v2.5</div>
 <div>Runtime: Node.js v20.18.0 (x64 Windows)</div>
 <div>Memory RSS: 28MB • V8 Heap: 12MB</div>
 <div style="color: #00f2fe;">✓ Test suite executed successfully (0 errors)</div>`;
@@ -226,7 +226,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const simulateWafBtn = document.getElementById('btn-simulate-waf');
     if (simulateWafBtn) {
         simulateWafBtn.addEventListener('click', () => {
-            alert('🛡️ MindHelix 4-Layer WAF Test Triggered:\n\n• Layer 1: Perimeter IP check passed.\n• Layer 2: SQLi/XSS sanitizer analyzed query string (Clean).\n• Layer 3: Brute-force window monitored (Normal).\n• Layer 4: Prompt jailbreak pattern evaluated (Neutralized).\n\nOverall Posture: 100% HEALTHY');
+            alert('🛡️ NUVEXA 4-Layer WAF Test Triggered:\n\n• Layer 1: Perimeter IP check passed.\n• Layer 2: SQLi/XSS sanitizer analyzed query string (Clean).\n• Layer 3: Brute-force window monitored (Normal).\n• Layer 4: Prompt jailbreak pattern evaluated (Neutralized).\n\nOverall Posture: 100% HEALTHY');
         });
     }
 

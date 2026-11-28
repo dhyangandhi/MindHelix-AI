@@ -1,4 +1,4 @@
-# 🛡️ MindHelix AI — 4-Layer Security Firewall Audit Report
+# 🛡️ NUVEXA AI — 4-Layer Security Firewall Audit Report
 
 > **Generated:** 2026-09-25T03:46:23.164Z  
 > **Policy SHA-256 Hash:** `561cccce8b7473313cc54d6d432b2dc3d4562804ba63808ca26a689e435b8d4d`  
@@ -8,7 +8,7 @@
 
 ## 🏛️ Executive Summary
 
-MindHelix AI enforces a strict **4-Layer Defense-in-Depth** security posture designed to protect the system across Web, Mobile (Capacitor Android), Desktop (Electron), and Serverless Edge (Cloudflare Workers / Vercel).
+NUVEXA AI enforces a strict **4-Layer Defense-in-Depth** security posture designed to protect the system across Web, Mobile (Capacitor Android), Desktop (Electron), and Serverless Edge (Cloudflare Workers / Vercel).
 
 | Layer | Architecture Tier | Primary Defenses | Status |
 | :--- | :--- | :--- | :---: |

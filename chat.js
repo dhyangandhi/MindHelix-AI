@@ -1,4 +1,4 @@
-// MindHelix AI Chat Interface
+// NUVEXA AI Chat Interface
 document.addEventListener('DOMContentLoaded', () => {
     const messageInput = document.getElementById('messageInput');
     const sendBtn = document.getElementById('sendBtn');

@@ -1,5 +1,5 @@
 /**
- * MindHelix AI - 4-Layer Security Firewall Configuration
+ * NUVEXA AI - 4-Layer Security Firewall Configuration
  * Comprehensive defense-in-depth rules matrix
  */
 
@@ -21,7 +21,7 @@ module.exports = {
       "Referrer-Policy": "strict-origin-when-cross-origin",
       "Permissions-Policy": "camera=(), microphone=(), geolocation=()",
       "X-XSS-Protection": "1; mode=block",
-      "X-Firewall-Architecture": "MindHelix-4Layers-v2.0"
+      "X-Firewall-Architecture": "NUVEXA-4Layers-v2.0"
     },
     rateLimiting: {
       windowMs: 60 * 1000, // 1 minute

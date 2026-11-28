@@ -1,9 +1,9 @@
 services:
-  mindhelix-ai:
+  nuvexa-ai:
     build:
       context: .
       dockerfile: Dockerfile
-    container_name: mindhelix-ai-app
+    container_name: nuvexa-ai-app
     restart: unless-stopped
     ports:
       - "3000:3000"
@@ -20,7 +20,7 @@ services:
   # Optional noVNC Linux Desktop Container for Tab 3 Cloud Desktop
   novnc-desktop:
     image: dorowu/ubuntu-desktop-lxde-vnc:latest
-    container_name: mindhelix-novnc-sandbox
+    container_name: nuvexa-novnc-sandbox
     restart: unless-stopped
     ports:
       - "6080:80"

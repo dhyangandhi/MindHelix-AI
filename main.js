@@ -25,7 +25,7 @@ function createWindow() {
     minWidth: 1024,
     minHeight: 720,
     autoHideMenuBar: true,
-    title: "MindHelix AI — Multi-Platform Suite",
+    title: "NUVEXA AI — Multi-Platform Suite",
     webPreferences: {
       nodeIntegration: true,
       contextIsolation: false

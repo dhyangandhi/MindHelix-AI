@@ -1,4 +1,4 @@
-# 🧬 MindHelix AI — Complete System Architecture & Workflows
+# 🧬 NUVEXA AI — Complete System Architecture & Workflows
 
 > **Document Version:** 2.4.0 (Enterprise Clustered Server Edition)  
 > **Target Platforms:** Web (Vercel / Node.js Cluster), Mobile (Capacitor Android), Desktop (Electron), Edge (Cloudflare Workers)  
@@ -115,7 +115,7 @@ sequenceDiagram
 
 ### Workflow 2: Secure Login & URL Token Obfuscation Navigation
 
-MindHelix AI features an encrypted routing subsystem (`/e/:token` and `/secure?token=...`). Navigation destinations are obfuscated using Base64URL and AES-256 hashes to prevent direct page exposure and unauthorized manual tampering.
+NUVEXA AI features an encrypted routing subsystem (`/e/:token` and `/secure?token=...`). Navigation destinations are obfuscated using Base64URL and AES-256 hashes to prevent direct page exposure and unauthorized manual tampering.
 
 ```mermaid
 sequenceDiagram
@@ -155,7 +155,7 @@ sequenceDiagram
 
 ---
 
-### Workflow 3: MindHelix AI Conversational Hub & Multi-Model Fallback Cascade
+### Workflow 3: NUVEXA AI Conversational Hub & Multi-Model Fallback Cascade
 
 The AI Chat system integrates an automatic fault-tolerant multi-model fallback cascade. If the primary model encounters rate limits or upstream timeouts, the gateway automatically falls back to secondary and tertiary high-speed reasoning models.
 
@@ -310,7 +310,7 @@ sequenceDiagram
 
 ```mermaid
 flowchart TD
-    subgraph Codebase["📁 Universal Source Code (MindHelix AI)"]
+    subgraph Codebase["📁 Universal Source Code (NUVEXA AI)"]
         WWW["www/ Assets\n(HTML5, CSS3, Vanilla JS, Glassmorphic UI)"]
         API["Node.js / Express 5 API\n(server.js, utils/encryption.js)"]
         Configs["capacitor.config.json & main.js"]
@@ -353,7 +353,7 @@ flowchart TD
 | `POST /api/firewall/unblock-ip`| `firewall.unblockIP()` | IP Quarantine Release | Admin Operation Guard |
 | `POST /api/register` | `server.js` | User Registration | L3 Entropy Guard, SHA-256 Hash, AES-256 PII, Bcrypt |
 | `POST /api/login` | `server.js` | User Authentication | L3 Brute-Force Shield, Bcrypt Compare, AES Decrypt |
-| `POST /chat` | `server.js` | MindHelix AI Conversational Hub | L4 Prompt Injection & Egress Leak Guard, Multi-Model |
+| `POST /chat` | `server.js` | NUVEXA AI Conversational Hub | L4 Prompt Injection & Egress Leak Guard, Multi-Model |
 | `POST /api/generate-image` | `server.js` | AI Image Synthesis | L4 Prompt Injection Guard, FLUX.1 + OpenRouter |
 | `POST /forgot-password` | `server.js` | Reset Token Dispatch | UUID v4, 15-min TTL, Gmail Nodemailer |
 | `POST /reset-password` | `server.js` | Password Overwrite | Token Expiry Validation, Bcrypt Re-hash |
@@ -378,7 +378,7 @@ flowchart TD
 
 ## 🛡️ 5. 4-Layer Defense-in-Depth Security Firewall Architecture
 
-MindHelix AI incorporates an enterprise-grade **4-Layer Security Firewall Engine** (`security/firewall.js` and `bin/firewall.js`), providing active defense across all platforms:
+NUVEXA AI incorporates an enterprise-grade **4-Layer Security Firewall Engine** (`security/firewall.js` and `bin/firewall.js`), providing active defense across all platforms:
 
 ```mermaid
 flowchart TD

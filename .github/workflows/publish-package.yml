@@ -1,4 +1,4 @@
-name: Publish MindHelix AI Package to GitHub Packages
+name: Publish NUVEXA AI Package to GitHub Packages
 
 on:
   release:

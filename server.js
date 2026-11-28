@@ -280,7 +280,7 @@ function sendAdminForbiddenPage(res, userEmail) {
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>403 Admin Access Only | MindHelix AI</title>
+<title>403 Admin Access Only | NUVEXA AI</title>
 <style>
   body { margin:0; min-height:100vh; min-height:100dvh; display:grid; place-items:center; padding:24px; background:#060912; color:#f8fafc; font-family:Inter,-apple-system,BlinkMacSystemFont,sans-serif; }
   .card { max-width:460px; width:100%; background:rgba(13,19,34,.92); border:1px solid rgba(239,68,68,.35); border-radius:20px; padding:34px 28px; text-align:center; box-shadow:0 28px 65px rgba(0,0,0,.72); }
@@ -298,7 +298,7 @@ function sendAdminForbiddenPage(res, userEmail) {
   <div class="card">
     <div class="badge">403</div>
     <h1>Administrator Access Required</h1>
-    <p>The Firewall Control Center is restricted to MindHelix administrators only. Signed in account <span class="email">${safeEmail}</span> has client privileges.</p>
+    <p>The Firewall Control Center is restricted to NUVEXA administrators only. Signed in account <span class="email">${safeEmail}</span> has client privileges.</p>
     <div class="actions">
       <a class="primary" href="/ai">Return to AI Studio</a>
       <a class="glass" href="/logout">Switch Account</a>
@@ -352,7 +352,7 @@ async function requireAdminApi(req, res, next) {
     }
 }
 
-// Mount MindHelix 4-Layer Defense-in-Depth Firewall
+// Mount NUVEXA 4-Layer Defense-in-Depth Firewall
 app.use(firewall.middleware());
 
 // Enforce Admin-Only access on direct firewall paths BEFORE express.static serves any file
@@ -1041,7 +1041,7 @@ app.post("/chat", async (req, res) => {
         const promptCheck = firewall.inspectAIPrompt(message, firewall.getClientIP(req));
         if (!promptCheck.safe) {
             return res.status(400).json({
-                reply: `🛡️ MindHelix AI Firewall: ${promptCheck.message}`,
+                reply: `🛡️ NUVEXA AI Firewall: ${promptCheck.message}`,
                 securityIntervention: true,
                 layer: 4
             });
@@ -1071,10 +1071,10 @@ app.post("/chat", async (req, res) => {
         let lastError = null;
 
         const AI_PERSONA_PROMPTS = {
-            architect: "You are an elite Senior Full-Stack Software Architect and Systems Engineer. Always write clean, production-ready code with complete implementations (HTML, CSS, JavaScript, Python, Bash). When providing web applications or components, provide complete and runnable code that runs seamlessly in MindHelix Live Server and noVNC sandbox. Follow clean architecture principles.",
-            security: "You are a Senior Cyber Defense & Ethical Penetration Testing Specialist for MindHelix AI. Analyze architectures and code for security vulnerabilities, injection vectors, OWASP Top 10 risks, and suggest hardened, defense-in-depth mitigations and firewall configurations.",
+            architect: "You are an elite Senior Full-Stack Software Architect and Systems Engineer. Always write clean, production-ready code with complete implementations (HTML, CSS, JavaScript, Python, Bash). When providing web applications or components, provide complete and runnable code that runs seamlessly in NUVEXA Live Server and noVNC sandbox. Follow clean architecture principles.",
+            security: "You are a Senior Cyber Defense & Ethical Penetration Testing Specialist for NUVEXA AI. Analyze architectures and code for security vulnerabilities, injection vectors, OWASP Top 10 risks, and suggest hardened, defense-in-depth mitigations and firewall configurations.",
             datascience: "You are an expert Data Scientist and Algorithmic Computing Specialist. Provide mathematically sound Python/NumPy/Pandas implementations, statistical insights, data visualizations, and optimized algorithms.",
-            general: "You are MindHelix AI, an advanced intelligent AI assistant powered by state-of-the-art neural models. Provide articulate, well-structured, insightful, and helpful answers."
+            general: "You are NUVEXA AI, an advanced intelligent AI assistant powered by state-of-the-art neural models. Provide articulate, well-structured, insightful, and helpful answers."
         };
 
         const systemPrompt = AI_PERSONA_PROMPTS[persona] || AI_PERSONA_PROMPTS.architect;
@@ -1103,7 +1103,7 @@ app.post("/chat", async (req, res) => {
                             "Content-Type": "application/json",
                             "Authorization": `Bearer ${apiKey}`,
                             "HTTP-Referer": "http://localhost:3000",
-                            "X-Title": "MindHelix AI"
+                            "X-Title": "NUVEXA AI"
                         },
                         body: JSON.stringify({
                             model: m,
@@ -1184,7 +1184,7 @@ app.post("/api/run-code", async (req, res) => {
         if (!promptCheck.safe) {
             return res.status(400).json({
                 success: false,
-                error: `🛡️ MindHelix Firewall: Execution blocked - ${promptCheck.message}`
+                error: `🛡️ NUVEXA Firewall: Execution blocked - ${promptCheck.message}`
             });
         }
 
@@ -1414,7 +1414,7 @@ app.post("/api/generate-image", async (req, res) => {
         if (!promptCheck.safe) {
             return res.status(400).json({
                 success: false,
-                error: `🛡️ MindHelix AI Firewall: ${promptCheck.message}`,
+                error: `🛡️ NUVEXA AI Firewall: ${promptCheck.message}`,
                 securityIntervention: true,
                 layer: 4
             });
@@ -1422,7 +1422,7 @@ app.post("/api/generate-image", async (req, res) => {
         const apiKey = process.env.OPENROUTER_API_KEY;
 
         let imageUrl = null;
-        let provider = "MindHelix FLUX.1 Ultra HD Engine";
+        let provider = "NUVEXA FLUX.1 Ultra HD Engine";
 
         // Attempt OpenRouter AI Image API first if key and model are present
         if (apiKey && process.env.OPENROUTER_IMAGE_MODEL) {
@@ -1433,7 +1433,7 @@ app.post("/api/generate-image", async (req, res) => {
                         "Content-Type": "application/json",
                         "Authorization": `Bearer ${apiKey}`,
                         "HTTP-Referer": "http://localhost:3000",
-                        "X-Title": "MindHelix AI Image Generator"
+                        "X-Title": "NUVEXA AI Image Generator"
                     },
                     body: JSON.stringify({
                         model: process.env.OPENROUTER_IMAGE_MODEL,
@@ -1553,7 +1553,7 @@ async function searchRealVideoClip(prompt) {
 
         for (const term of searchTerms.slice(0, 3)) {
             const url = 'https://commons.wikimedia.org/w/api.php?action=query&format=json&generator=search&gsrnamespace=6&gsrsearch=filetype:video%20' + encodeURIComponent(term) + '&gsrlimit=3&prop=imageinfo&iiprop=url|mime';
-            const res = await fetch(url, { headers: { 'User-Agent': 'MindHelixAI/1.0 (dev@mindhelix.ai)' } });
+            const res = await fetch(url, { headers: { 'User-Agent': 'NUVEXAAI/1.0 (dev@nuvexa.ai)' } });
             if (!res.ok) continue;
             const data = await res.json();
             const pages = Object.values(data.query?.pages || {});
@@ -1604,7 +1604,7 @@ app.post("/api/generate-video", async (req, res) => {
         if (!promptCheck.safe) {
             return res.status(400).json({
                 success: false,
-                error: `🛡️ MindHelix AI Firewall: ${promptCheck.message}`,
+                error: `🛡️ NUVEXA AI Firewall: ${promptCheck.message}`,
                 securityIntervention: true,
                 layer: 4
             });
@@ -1655,8 +1655,8 @@ app.post("/api/generate-video", async (req, res) => {
                 height: selectedHeight,
                 seed: seed,
                 provider: isRealStream 
-                    ? "MindHelix 4K HD Video Engine (Real Stream)" 
-                    : "MindHelix Neural Video Motion Engine (4K 60FPS)"
+                    ? "NUVEXA 4K HD Video Engine (Real Stream)" 
+                    : "NUVEXA Neural Video Motion Engine (4K 60FPS)"
             }
         });
     } catch (error) {
@@ -1719,7 +1719,7 @@ app.post("/forgot-password", async (req, res) => {
             await transporter.sendMail({
                 from: process.env.EMAIL_USER,
                 to: cleanEmail,
-                subject: "Password Reset - MindHelix AI",
+                subject: "Password Reset - NUVEXA AI",
                 html: `
                   <h2>Password Reset Request</h2>
                   <p>Click the link below to reset your password (valid for 15 minutes):</p>
@@ -1975,7 +1975,7 @@ let serverInstance = null;
 if (require.main === module) {
     serverInstance = app.listen(PORT, "0.0.0.0", () => {
         console.log(`\n======================================================`);
-        console.log(` 🧬 MindHelix AI Enterprise Server`);
+        console.log(` 🧬 NUVEXA AI Enterprise Server`);
         console.log(` 🚀 Server running at: http://localhost:${PORT}`);
         console.log(` 🛡️ 4-Layer Firewall: Active & Enforced`);
         console.log(`======================================================\n`);

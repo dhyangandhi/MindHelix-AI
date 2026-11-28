@@ -1,5 +1,5 @@
 /**
- * MindHelix AI — Cluster Telemetry & Active Services Node Registry
+ * NUVEXA AI — Cluster Telemetry & Active Services Node Registry
  * Version: 2.5.0 Enterprise
  */
 const ClusterNodes = [

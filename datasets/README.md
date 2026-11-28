@@ -1,8 +1,8 @@
-# MindHelix AI — Dataset Suite & Selection Guide
+# NUVEXA AI — Dataset Suite & Selection Guide
 
 ## 1. Recommendation: Which Dataset Best Fits This Website Project?
 
-Because **MindHelix AI** combines an OpenRouter AI chat studio, multi-runtime execution sandboxes, encrypted Neon PostgreSQL user management (`users2`), and a **4-Layer Security Firewall (WAF + AI Guardrail)**, three tailored dataset families fit directly into the website — led by one clear **#1 primary recommendation**:
+Because **NUVEXA AI** combines an OpenRouter AI chat studio, multi-runtime execution sandboxes, encrypted Neon PostgreSQL user management (`users2`), and a **4-Layer Security Firewall (WAF + AI Guardrail)**, three tailored dataset families fit directly into the website — led by one clear **#1 primary recommendation**:
 
 | Priority | Dataset File (`datasets/`) | Website Modules Served | Best Use Case |
 | :---: | :--- | :--- | :--- |
@@ -10,7 +10,7 @@ Because **MindHelix AI** combines an OpenRouter AI chat studio, multi-runtime ex
 | **#2 Strong Fit** | `mindhelix_ai_studio_dataset.jsonl` / `.csv` | `www/ai.html`, `/chat`, `/api/run-code`, FLUX.1 Studio | **Model Routing, Persona Prompts & Sandbox Verification** — trains/evaluates routing across Nemotron 3.5, DeepSeek R1, Llama 3.3, Qwen 2.5 Coder, and Mistral Nemo plus HTML/Node/Python/Bash execution tasks. |
 | **#3 Telemetry Fit** | `mindhelix_telemetry_masking_dataset.jsonl` / `.csv` | `www/dashbord.html`, `dashbord.html`, `utils/encryption.js` | **Dashboard Analytics & PII Masking Audits** — powers realistic cluster telemetry charts, latency distributions, and `maskEmail` / `maskPhone` validation without touching real user PII. |
 
-### Why #1 (`mindhelix_waf_ai_security_dataset`) Is the Top Choice for MindHelix AI
+### Why #1 (`mindhelix_waf_ai_security_dataset`) Is the Top Choice for NUVEXA AI
 1. Your Admin-only **Firewall Control Center** (`www/firewall.html`) currently relies on just 5 hardcoded simulator presets (`sqli`, `xss`, `traversal`, `prompt`, `clean`).
 2. Your 4-Layer WAF (`security/firewall.js`) handles **both classic HTTP attacks (Layers 1–3)** and **LLM prompt injections / credential leaks (Layer 4)** — having a unified labeled dataset lets you measure precision, recall, and false-positive rates across developer queries (for example: safely discussing `"UNION SELECT"` vs executing an injection!).
 3. You can immediately run `npm run dataset:eval` to verify how well `security/firewall.js` classifies thousands of payloads.
@@ -19,7 +19,7 @@ Because **MindHelix AI** combines an OpenRouter AI chat studio, multi-runtime ex
 
 ## 2. Recommended Open-Source External Datasets (If Importing 100k–1M+ Public Rows)
 
-If you want to merge external public datasets from HuggingFace or Kaggle into MindHelix AI:
+If you want to merge external public datasets from HuggingFace or Kaggle into NUVEXA AI:
 - **Layer 1 & 2 (HTTP / SQLi / XSS / Traversal WAF):**
   - *CSIC 2010 HTTP Dataset* (normal & anomalous web requests)
   - *SR-BH 2020 Web Attack Dataset* or *OWASP ModSecurity CRS test corpus*

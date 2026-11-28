@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 
 /**
- * 🛡️ MindHelix AI - 4-Layer Security Firewall Build & Audit Engine
+ * 🛡️ NUVEXA AI - 4-Layer Security Firewall Build & Audit Engine
  * 
  * Command-line tool to build, verify, compile, and stress-test the 4 security layers.
  * Usage:
@@ -37,7 +37,7 @@ const colors = {
 function banner() {
   console.log(`
 ${colors.cyan}${colors.bright}======================================================================${colors.reset}
-${colors.magenta}${colors.bright}  🧬 MindHelix AI — 4-Layer Security Firewall Compiler & Guard  ${colors.reset}
+${colors.magenta}${colors.bright}  🧬 NUVEXA AI — 4-Layer Security Firewall Compiler & Guard  ${colors.reset}
 ${colors.cyan}======================================================================${colors.reset}
   [L1] Perimeter & Edge Shield  |  [L2] Web Application Firewall (WAF)
   [L3] Identity & Auth Shield   |  [L4] Data Cryptography & AI Guardrail
@@ -213,9 +213,9 @@ function runTests() {
       layer: 3,
       name: "Brute-force Multi-Attempt Lockout Defense",
       action: () => {
-        const dummyReq = { ip: "10.0.0.88", method: "POST", path: "/api/login", body: { email: "victim@mindhelix.ai" } };
+        const dummyReq = { ip: "10.0.0.88", method: "POST", path: "/api/login", body: { email: "victim@nuvexa.ai" } };
         for (let i = 0; i < 7; i++) {
-          fw.recordAuthFailure(dummyReq, "victim@mindhelix.ai");
+          fw.recordAuthFailure(dummyReq, "victim@nuvexa.ai");
         }
         const check = fw.checkLayer3(dummyReq);
         return !check.allowed && check.code === "FIREWALL_AUTH_LOCKOUT";
@@ -226,7 +226,7 @@ function runTests() {
       name: "Password Entropy & Strength Verification",
       action: () => {
         const weak = fw.validatePasswordEntropy("123");
-        const strong = fw.validatePasswordEntropy("MindHelix#2026!Secure");
+        const strong = fw.validatePasswordEntropy("NUVEXA#2026!Secure");
         return !weak.valid && strong.valid;
       }
     },
@@ -263,9 +263,9 @@ function runTests() {
         // Construct mock dummy token dynamically so static secret scanners do not flag it
         const mockKeyPrefix = "sk" + "-or-" + "v1-";
         const mockDummyKey = mockKeyPrefix + "mockDummySecretKeySampleForUnitTestingPurposesOnly12345";
-        const rawOutput = "Here is the key: postgres://user:secretpass@ep-mindhelix.neon.tech/mindhelix_db and token " + mockDummyKey;
+        const rawOutput = "Here is the key: postgres://user:secretpass@ep-nuvexa.neon.tech/nuvexa_db and token " + mockDummyKey;
         const scrubbed = fw.scrubAIResponse(rawOutput);
-        return !scrubbed.includes("secretpass") && scrubbed.includes("[REDACTED_BY_MINDHELIX_SECURITY_FIREWALL]");
+        return !scrubbed.includes("secretpass") && scrubbed.includes("[REDACTED_BY_NUVEXA_SECURITY_FIREWALL]");
       }
     }
   ];
@@ -306,7 +306,7 @@ function runAudit() {
   const fw = new MindHelixFirewall();
   const compiled = runBuild();
 
-  const auditContent = `# 🛡️ MindHelix AI — 4-Layer Security Firewall Audit Report
+  const auditContent = `# 🛡️ NUVEXA AI — 4-Layer Security Firewall Audit Report
 
 > **Generated:** ${new Date().toISOString()}  
 > **Policy SHA-256 Hash:** \`${compiled.policySignature}\`  
@@ -316,7 +316,7 @@ function runAudit() {
 
 ## 🏛️ Executive Summary
 
-MindHelix AI enforces a strict **4-Layer Defense-in-Depth** security posture designed to protect the system across Web, Mobile (Capacitor Android), Desktop (Electron), and Serverless Edge (Cloudflare Workers / Vercel).
+NUVEXA AI enforces a strict **4-Layer Defense-in-Depth** security posture designed to protect the system across Web, Mobile (Capacitor Android), Desktop (Electron), and Serverless Edge (Cloudflare Workers / Vercel).
 
 | Layer | Architecture Tier | Primary Defenses | Status |
 | :--- | :--- | :--- | :---: |

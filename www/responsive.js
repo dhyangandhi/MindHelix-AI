@@ -1,5 +1,5 @@
 /**
- * MindHelix AI - Universal Cross-Device Enhancements
+ * NUVEXA AI - Universal Cross-Device Enhancements
  * Enables responsive mobile drawer, virtual keyboard handling, and touch optimizations
  */
 

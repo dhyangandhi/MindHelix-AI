@@ -1,4 +1,4 @@
-name: MindHelix AI CI/CD Workflow & Security Pipeline
+name: NUVEXA AI CI/CD Workflow & Security Pipeline
 
 on:
   push:
@@ -27,7 +27,7 @@ jobs:
       - name: Install Dependencies
         run: npm ci || npm install --legacy-peer-deps
 
-      - name: MindHelix Security & Secrets Scan
+      - name: NUVEXA Security & Secrets Scan
         run: |
           echo "Scanning for exposed secrets and tokens..."
           # Prevent accidental check-in of real API keys
@@ -98,7 +98,7 @@ jobs:
           echo "Testing /api/run-code Node.js execution..."
           curl -s -X POST http://localhost:3000/api/run-code \
             -H "Content-Type: application/json" \
-            -d '{"code":"console.log(\"MindHelix Runner Active\");","language":"javascript"}' | grep "MindHelix Runner Active"
+            -d '{"code":"console.log(\"NUVEXA Runner Active\");","language":"javascript"}' | grep "NUVEXA Runner Active"
 
           echo "Testing /api/run-code Python execution..."
           curl -s -X POST http://localhost:3000/api/run-code \
@@ -124,7 +124,7 @@ jobs:
       - name: Build Docker Container
         run: |
           if [ -f "Dockerfile" ]; then
-            docker build -t mindhelix-ai:latest .
+            docker build -t nuvexa-ai:latest .
           else
             echo "Creating inline lightweight production Dockerfile..."
             cat << 'EOF' > Dockerfile
@@ -136,7 +136,7 @@ jobs:
           EXPOSE 3000
           CMD ["node", "server.js"]
           EOF
-            docker build -t mindhelix-ai:latest .
+            docker build -t nuvexa-ai:latest .
           fi
 
   # ----------------------------------------------------
@@ -153,6 +153,6 @@ jobs:
 
       - name: Deployment Notification
         run: |
-          echo "MindHelix AI v2.5 passed all CI/CD security and runtime stages."
+          echo "NUVEXA AI v2.5 passed all CI/CD security and runtime stages."
           echo "Deployment ready for Vercel, Cloudflare Workers, and VPS Docker hosts."
 

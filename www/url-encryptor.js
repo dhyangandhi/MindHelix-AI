@@ -1,5 +1,5 @@
 /* =========================================================
-   MINDHELIX AI - URL Encryption Helper System
+   NUVEXA AI - URL Encryption Helper System
    ========================================================= */
 
 (function () {

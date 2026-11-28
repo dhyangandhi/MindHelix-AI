@@ -1,7 +1,7 @@
-# 🚀 MindHelix AI — End-to-End System Workflows & Architecture Blueprint
+# 🚀 NUVEXA AI — End-to-End System Workflows & Architecture Blueprint
 
 > **Platform Version:** 2.5.0 (Enterprise Neural Edition)  
-> **Repository:** [MindHelix AI](https://github.com/MindHelix/MindHelix-AI)  
+> **Repository:** [NUVEXA AI](https://github.com/MindHelix/MindHelix-AI)  
 > **Status:** Production Active & Synchronized  
 > **Diagram Format:** GitHub Native Mermaid
 
@@ -19,7 +19,7 @@
 
 ## 🏛️ 1. Master System Architecture
 
-This architectural blueprint outlines how MindHelix AI routes client requests through edge middleware, AI model hubs, local code execution sandboxes, and remote HTML5 noVNC containers.
+This architectural blueprint outlines how NUVEXA AI routes client requests through edge middleware, AI model hubs, local code execution sandboxes, and remote HTML5 noVNC containers.
 
 ```mermaid
 flowchart TB
@@ -36,7 +36,7 @@ flowchart TB
     %% TOP NAVBAR & INTERACTION TIER
     %% ==========================================
     subgraph NavbarTier["🎛️ Header Navigation & Control Tier"]
-        NavBrand["MindHelix Brand & Online Status Dot"]
+        NavBrand["NUVEXA Brand & Online Status Dot"]
         ModelSelector["🧠 Centered AI Model Selector (Nemotron / DeepSeek / Llama / Qwen / Mistral)"]
         NavActions["⚡ Trial Countdown, Clear Chat & Sign Out"]
         MinimizeTab["▲ Center Minimize Tab (Smooth Collapse Engine)"]
@@ -49,7 +49,7 @@ flowchart TB
         ChatRouter["💬 /chat & /api/chat (Multi-turn Context & Cascade)"]
         CodeRunner["⚡ /api/run-code (Node.js, Python 3, Shell Sandbox)"]
         VNCConfig["🖥️ /api/vnc-config (Websockify & RFB Proxy)"]
-        SecurityFirewall["🛡️ MindHelix Execution Firewall & Code Sanitizer"]
+        SecurityFirewall["🛡️ NUVEXA Execution Firewall & Code Sanitizer"]
     end
 
     %% ==========================================
@@ -92,7 +92,7 @@ flowchart TB
 
 ## 🔄 2. GitHub CI/CD Automation Pipeline
 
-MindHelix AI utilizes an automated GitHub Actions pipeline (`.github/workflows/ci-cd.yml`) to ensure rigorous security audits, zero-leak API token checks, 4-layer firewall compilation, multi-runtime code execution testing, and automated Docker compilation.
+NUVEXA AI utilizes an automated GitHub Actions pipeline (`.github/workflows/ci-cd.yml`) to ensure rigorous security audits, zero-leak API token checks, 4-layer firewall compilation, multi-runtime code execution testing, and automated Docker compilation.
 
 ```mermaid
 flowchart LR
@@ -121,7 +121,7 @@ flowchart TD
     PersonaCheck -->|Architect| ArchSys["Inject: Senior Full-Stack Architect\n(Focus: Scalable system design, Clean Code)"]
     PersonaCheck -->|Security| SecSys["Inject: Cyber Security & WAF Expert\n(Focus: OWASP, Defense-in-depth, Pentest)"]
     PersonaCheck -->|DataScience| DSSys["Inject: Python & Data Science Specialist\n(Focus: Vectorization, NumPy, ML Models)"]
-    PersonaCheck -->|General| GenSys["Inject: MindHelix Core Intelligence\n(Focus: Balanced, helpful, concise)"]
+    PersonaCheck -->|General| GenSys["Inject: NUVEXA Core Intelligence\n(Focus: Balanced, helpful, concise)"]
 
     ArchSys & SecSys & DSSys & GenSys --> Dispatcher["Dispatch Request to OpenRouter"]
 
@@ -145,7 +145,7 @@ flowchart TD
 
 ## ⚡ 4. Live Server & noVNC Sandbox Execution Workflow
 
-MindHelix allows direct execution of generated code blocks without leaving the conversation interface:
+NUVEXA allows direct execution of generated code blocks without leaving the conversation interface:
 
 ```mermaid
 sequenceDiagram
@@ -268,7 +268,7 @@ stateDiagram-v2
 
 ## 🛡️ 6. Data Flow & Security Firewall
 
-Every transaction passing through the MindHelix ecosystem is protected by our defense-in-depth security model:
+Every transaction passing through the NUVEXA ecosystem is protected by our defense-in-depth security model:
 
 ```mermaid
 flowchart TD

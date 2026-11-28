@@ -1,10 +1,10 @@
 {
   "name": "@dhyangandhi/mindhelix-ai",
   "version": "1.0.0",
-  "description": "MindHelix AI — Next-Gen Multi-Platform AI Automation, Conversational & Generative Image Synthesis Suite",
+  "description": "NUVEXA AI — Next-Gen Multi-Platform AI Automation, Conversational & Generative Image Synthesis Suite",
   "main": "server.js",
   "bin": {
-    "mindhelix": "./bin/mindhelix.js",
+    "nuvexa": "./bin/mindhelix.js",
     "mindhelix-firewall": "./bin/firewall.js"
   },
   "repository": {
@@ -12,7 +12,7 @@
     "url": "git+https://github.com/dhyangandhi/MindHelix-AI.git"
   },
   "keywords": [
-    "mindhelix",
+    "nuvexa",
     "ai",
     "security",
     "firewall",

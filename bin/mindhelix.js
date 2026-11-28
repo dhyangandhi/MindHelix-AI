@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 
 /**
- * 🧬 MindHelix AI — Universal Cross-Platform 1-Command Launcher
+ * 🧬 NUVEXA AI — Universal Cross-Platform 1-Command Launcher
  * Runs on any device: Windows, macOS, Linux, Docker, or Cloud VM
  * Usage:
  *   npx @dhyangandhi/mindhelix-ai
@@ -29,7 +29,7 @@ const colors = {
 function printBanner(port) {
   console.log(`
 ${colors.cyan}${colors.bright}======================================================================${colors.reset}
-${colors.magenta}${colors.bright}   🧬  M I N D H E L I X   A I   —   U N I V E R S A L   E N G I N E   ${colors.reset}
+${colors.magenta}${colors.bright}   🧬  N U V E X A   A I   —   U N I V E R S A L   E N G I N E   ${colors.reset}
 ${colors.cyan}${colors.bright}======================================================================${colors.reset}
   ${colors.green}✔ Operating System:${colors.reset}   ${process.platform} (${process.arch})
   ${colors.green}✔ Node.js Runtime:${colors.reset}    ${process.version}
@@ -65,17 +65,17 @@ function openBrowser(url) {
 
 if (args.includes("--help") || args.includes("-h")) {
   console.log(`
-🧬 MindHelix AI — Next-Gen Multi-Platform AI Suite
+🧬 NUVEXA AI — Next-Gen Multi-Platform AI Suite
 
 Usage:
-  mindhelix [options]
+  nuvexa [options]
   npx @dhyangandhi/mindhelix-ai [options]
 
 Options:
   -p, --port <number>   Specify custom port (default: 3000)
   --desktop             Launch native Electron desktop application
   --no-open             Do not automatically open default web browser
-  -v, --version         Display MindHelix AI version
+  -v, --version         Display NUVEXA AI version
   -h, --help            Show this help reference
 
 Examples:
@@ -89,9 +89,9 @@ Examples:
 if (args.includes("--version") || args.includes("-v")) {
   try {
     const pkg = require("../package.json");
-    console.log(`MindHelix AI v${pkg.version}`);
+    console.log(`NUVEXA AI v${pkg.version}`);
   } catch (e) {
-    console.log("MindHelix AI v2.5.0");
+    console.log("NUVEXA AI v2.5.0");
   }
   process.exit(0);
 }
@@ -107,7 +107,7 @@ if (portIndex !== -1 && args[portIndex + 1]) {
 const shouldOpenBrowser = !args.includes("--no-open");
 
 if (args.includes("--desktop")) {
-  console.log(`${colors.cyan}Launching MindHelix AI Desktop Application (Electron)...${colors.reset}`);
+  console.log(`${colors.cyan}Launching NUVEXA AI Desktop Application (Electron)...${colors.reset}`);
   const electronPath = require.resolve("electron");
   const mainScript = path.join(__dirname, "..", "main.js");
   const proc = spawn(electronPath, [mainScript], { stdio: "inherit" });
@@ -125,7 +125,7 @@ if (args.includes("--desktop")) {
       }, 1000);
     }
   } catch (err) {
-    console.error(`${colors.red}Error starting MindHelix AI:${colors.reset}`, err.message);
+    console.error(`${colors.red}Error starting NUVEXA AI:${colors.reset}`, err.message);
     process.exit(1);
   }
 }

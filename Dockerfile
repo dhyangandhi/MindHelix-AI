@@ -1,5 +1,5 @@
 # ========================================================
-# MindHelix AI - Multi-Runtime Production Container
+# NUVEXA AI - Multi-Runtime Production Container
 # Includes Node.js 20, Python 3, and Shell execution sandbox
 # ========================================================
 

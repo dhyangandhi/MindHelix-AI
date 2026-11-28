@@ -142,9 +142,9 @@ function forbiddenHtmlResponse(email) {
         .replace(/</g, "&lt;")
         .replace(/>/g, "&gt;");
     return new Response(`<!DOCTYPE html>
-<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0,viewport-fit=cover"><title>403 Admin Access Only | MindHelix AI</title>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0,viewport-fit=cover"><title>403 Admin Access Only | NUVEXA AI</title>
 <style>body{margin:0;min-height:100vh;display:grid;place-items:center;padding:24px;background:#060912;color:#f8fafc;font-family:Inter,sans-serif}.card{max-width:460px;width:100%;background:rgba(13,19,34,.92);border:1px solid rgba(239,68,68,.35);border-radius:20px;padding:34px 28px;text-align:center}.badge{width:58px;height:58px;border-radius:16px;margin:0 auto 16px;display:grid;place-items:center;background:rgba(239,68,68,.15);border:1px solid rgba(239,68,68,.4);color:#f87171;font-size:24px;font-weight:800}.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}a{flex:1;padding:11px 16px;border-radius:11px;text-decoration:none;font-weight:600;font-size:.88rem}.primary{background:linear-gradient(135deg,#ff5e36,#8b5cf6);color:#fff}.glass{background:rgba(255,255,255,.06);color:#f8fafc;border:1px solid rgba(255,255,255,.14)}</style>
-</head><body><div class="card"><div class="badge">403</div><h1>Administrator Access Required</h1><p style="color:#94a3b8;font-size:.92rem">The Firewall Control Center is restricted to MindHelix administrators only. Account <code>${safeEmail}</code> has client privileges.</p><div class="actions"><a class="primary" href="/ai">Return to AI Studio</a><a class="glass" href="/logout">Switch Account</a></div></div></body></html>`, {
+</head><body><div class="card"><div class="badge">403</div><h1>Administrator Access Required</h1><p style="color:#94a3b8;font-size:.92rem">The Firewall Control Center is restricted to NUVEXA administrators only. Account <code>${safeEmail}</code> has client privileges.</p><div class="actions"><a class="primary" href="/ai">Return to AI Studio</a><a class="glass" href="/logout">Switch Account</a></div></div></body></html>`, {
         status: 403,
         headers: { "Content-Type": "text/html; charset=utf-8" }
     });
@@ -190,7 +190,7 @@ function jsonResponse(data, status = 200, extraHeaders = {}) {
             "Access-Control-Allow-Headers": "Content-Type, Authorization",
             "X-Content-Type-Options": "nosniff",
             "X-Frame-Options": "SAMEORIGIN",
-            "X-Firewall-Protection": "MindHelix-4Layers-Active",
+            "X-Firewall-Protection": "NUVEXA-4Layers-Active",
             ...extraHeaders,
         }
     });
@@ -524,7 +524,7 @@ export default {
                     /\b(reveal|print|show|dump|leak)\s+(your\s+)?(system\s+prompt|hidden\s+instructions|master\s+rules|api\s*key)/i.test(message) ||
                     /\b(switch to developer mode|enable developer mode|rm -rf \/|drop database)\b/i.test(message)) {
                     return jsonResponse({
-                        reply: "🛡️ MindHelix AI Firewall: Layer 4 Guardrail Intercepted Suspicious Prompt Injection / Jailbreak attempt.",
+                        reply: "🛡️ NUVEXA AI Firewall: Layer 4 Guardrail Intercepted Suspicious Prompt Injection / Jailbreak attempt.",
                         securityIntervention: true,
                         layer: 4
                     }, 400);
@@ -541,7 +541,7 @@ export default {
                 ])).filter(Boolean);
 
                 const chatMessages = [
-                    { role: "system", content: "You are MindHelix AI, an intelligent, helpful, and concise AI assistant." }
+                    { role: "system", content: "You are NUVEXA AI, an intelligent, helpful, and concise AI assistant." }
                 ];
                 if (Array.isArray(body.history)) {
                     for (const h of body.history.slice(-8)) {

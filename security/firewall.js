@@ -1,5 +1,5 @@
 /**
- * 🧬 MindHelix AI - 4-Layer Defense-in-Depth Security Firewall Engine
+ * 🧬 NUVEXA AI - 4-Layer Defense-in-Depth Security Firewall Engine
  * 
  * Layer 1: Perimeter & Edge Network Shield (Headers, DDoS/Rate Limiting, IP Filtering, Method Whitelist)
  * Layer 2: Web Application Firewall (WAF) (SQLi, XSS, Path Traversal, Malicious Bot & User-Agent Filters)
@@ -129,7 +129,7 @@ class MindHelixFirewall {
           allowed: false,
           status: 403,
           code: "FIREWALL_IP_BANNED",
-          message: "Access Denied: Your IP address is temporarily quarantined by MindHelix Security Shield.",
+          message: "Access Denied: Your IP address is temporarily quarantined by NUVEXA Security Shield.",
           layer: 1
         };
       } else {
@@ -501,7 +501,7 @@ class MindHelixFirewall {
           safe: false,
           layer: 4,
           threatType: "AI_PROMPT_INJECTION",
-          message: "MindHelix AI Guardrail Shield: Suspicious prompt injection / jailbreak payload intercepted and neutralized."
+          message: "NUVEXA AI Guardrail Shield: Suspicious prompt injection / jailbreak payload intercepted and neutralized."
         };
       }
     }
@@ -517,7 +517,7 @@ class MindHelixFirewall {
     const leakPatterns = this.config.layer4.sensitiveDataLeakKeywords || [];
     for (const pattern of leakPatterns) {
       if (pattern.test(scrubbed)) {
-        scrubbed = scrubbed.replace(pattern, "[REDACTED_BY_MINDHELIX_SECURITY_FIREWALL]");
+        scrubbed = scrubbed.replace(pattern, "[REDACTED_BY_NUVEXA_SECURITY_FIREWALL]");
         this.logEvent({
           layer: 4,
           layerName: "Data Cryptography & AI Guardrail Firewall",
@@ -587,7 +587,7 @@ class MindHelixFirewall {
       method: "POST",
       url: "/api/test",
       originalUrl: `/api/test?input=${encodeURIComponent(payload)}`,
-      headers: { "user-agent": "MindHelixSecurityTest/1.0" },
+      headers: { "user-agent": "NUVEXASecurityTest/1.0" },
       query: { q: payload },
       body: { data: payload }
     };

@@ -1,14 +1,14 @@
 #!/usr/bin/env bash
 
 # ======================================================================
-#   🧬  M I N D H E L I X   A I   —   1 - C O M M A N D   L A U N C H E R
+#   🧬  N U V E X A   A I   —   1 - C O M M A N D   L A U N C H E R
 #   Compatible with macOS, Ubuntu, Debian, Arch, CentOS, Alpine, Raspberry Pi
 # ======================================================================
 
 set -e
 
 echo "======================================================================"
-echo "   🧬  M I N D H E L I X   A I   —   U N I V E R S A L   S H E L L"
+echo "   🧬  N U V E X A   A I   —   U N I V E R S A L   S H E L L"
 echo "======================================================================"
 echo ""
 
@@ -25,6 +25,6 @@ if [ ! -d "node_modules" ]; then
     npm install --omit=dev
 fi
 
-# 3. Launch MindHelix
-echo "🚀 [INFO] Launching MindHelix AI Platform..."
+# 3. Launch NUVEXA
+echo "🚀 [INFO] Launching NUVEXA AI Platform..."
 exec node bin/mindhelix.js "$@"

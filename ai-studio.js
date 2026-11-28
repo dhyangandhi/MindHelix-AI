@@ -1,4 +1,4 @@
-// MindHelix AI Studio - Integrated Chat Interface
+// NUVEXA AI Studio - Integrated Chat Interface
 document.addEventListener('DOMContentLoaded', () => {
     const messageInput = document.getElementById('messageInput');
     const sendBtn = document.getElementById('sendBtn');
@@ -183,9 +183,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
     function getAIResponse(userMessage) {
         const responses = {
-            'build': `I'll help you build that with production-ready code! Using the MindHelix architecture, I can create:\n\n**Frontend:** React + TypeScript with Tailwind CSS\n**Backend:** Node.js + Express with Prisma ORM\n**Database:** PostgreSQL with proper indexes\n**Security:** 4-layer WAF + JWT authentication\n\nWhat specific features should I prioritize first?`,
+            'build': `I'll help you build that with production-ready code! Using the NUVEXA architecture, I can create:\n\n**Frontend:** React + TypeScript with Tailwind CSS\n**Backend:** Node.js + Express with Prisma ORM\n**Database:** PostgreSQL with proper indexes\n**Security:** 4-layer WAF + JWT authentication\n\nWhat specific features should I prioritize first?`,
 
-            'dashboard': `Perfect! I'll design a comprehensive dashboard with:\n\n• Real-time metrics with WebSocket updates\n• Interactive charts using Recharts/D3\n• Responsive grid layout (Bento-style)\n• Dark/Light theme support\n• Role-based access control\n\nShould I include the multi-model AI integration like our current MindHelix dashboard?`,
+            'dashboard': `Perfect! I'll design a comprehensive dashboard with:\n\n• Real-time metrics with WebSocket updates\n• Interactive charts using Recharts/D3\n• Responsive grid layout (Bento-style)\n• Dark/Light theme support\n• Role-based access control\n\nShould I include the multi-model AI integration like our current NUVEXA dashboard?`,
 
             'api': `Excellent choice! I'll architect a robust REST API:\n\n**Stack:**\n- Express.js with TypeScript\n- JWT + Refresh tokens\n- Rate limiting (100 req/min)\n- PostgreSQL + Prisma ORM\n- OpenAPI 3.0 documentation\n\n**Security:**\n- bcrypt password hashing\n- SQL injection prevention\n- CORS configuration\n- Input validation with Zod\n\nWhat endpoints do you need first?`,
 
@@ -193,7 +193,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
             'optimize': `I'll analyze your code for performance:\n\n**Analysis Areas:**\n1. **Time Complexity** - Algorithm optimization\n2. **Database** - Query analysis & indexing\n3. **Caching** - Redis/memory strategies\n4. **Bundle Size** - Code splitting & tree-shaking\n5. **Memory** - Leak detection & optimization\n\nShare the code or metrics you'd like me to review!`,
 
-            'default': `I'm MindHelix AI, powered by ${activeModel}. I can help you with:\n\n🎨 **Full-Stack Development** - React, Node.js, databases\n🔐 **Security** - Authentication, WAF, encryption\n⚡ **Performance** - Optimization & scaling\n💾 **Database Design** - Schema & queries\n🤖 **AI Integration** - Multi-model APIs\n\nWhat would you like to build today?`
+            'default': `I'm NUVEXA AI, powered by ${activeModel}. I can help you with:\n\n🎨 **Full-Stack Development** - React, Node.js, databases\n🔐 **Security** - Authentication, WAF, encryption\n⚡ **Performance** - Optimization & scaling\n💾 **Database Design** - Schema & queries\n🤖 **AI Integration** - Multi-model APIs\n\nWhat would you like to build today?`
         };
 
         const lowerMessage = userMessage.toLowerCase();

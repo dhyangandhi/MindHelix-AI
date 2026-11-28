@@ -1,4 +1,4 @@
-# 🧬 MindHelix AI — Next-Gen Multi-Platform AI Suite & Neural Workflows
+# 🧬 NUVEXA AI — Next-Gen Multi-Platform AI Suite & Neural Workflows
 
 > **Platform Version:** 2.5.0 (Enterprise Neural Edition)  
 > **Target Platforms:** Web (Vercel / Node.js), Mobile (Capacitor Android), Desktop (Electron), Edge (Cloudflare Workers), Docker  
@@ -9,7 +9,7 @@
 
 ## ⚡ 1-Command Launch for Any Device
 
-Run the entire MindHelix AI platform with **one single command** on any operating system:
+Run the entire NUVEXA AI platform with **one single command** on any operating system:
 
 | Device / Environment | One-Command Launch | What Happens |
 | :--- | :--- | :--- |
@@ -23,7 +23,7 @@ Run the entire MindHelix AI platform with **one single command** on any operatin
 
 ## 📐 1. System Overview
 
-**MindHelix AI** is an intelligent, multi-platform AI automation, conversational reasoning, live code execution sandbox, and generative image synthesis suite. Engineered with a **glassmorphic dark-mode interface**, a high-performance **Express 5 backend gateway**, a **4-layer security firewall**, and an **interactive noVNC / Live Server sandbox**, the platform delivers a seamless, synchronized experience across **Web browsers**, **Android mobile devices**, **Windows desktop systems**, and **serverless edge networks**.
+**NUVEXA AI** is an intelligent, multi-platform AI automation, conversational reasoning, live code execution sandbox, and generative image synthesis suite. Engineered with a **glassmorphic dark-mode interface**, a high-performance **Express 5 backend gateway**, a **4-layer security firewall**, and an **interactive noVNC / Live Server sandbox**, the platform delivers a seamless, synchronized experience across **Web browsers**, **Android mobile devices**, **Windows desktop systems**, and **serverless edge networks**.
 
 ### Core Technology Stack Matrix
 
@@ -111,7 +111,7 @@ flowchart TB
 The top header bar provides instant access to model controls and a smooth minimize/expand drawer:
 
 ```
-[≡] [MindHelix Logo] MindHelix AI  |          [🧠 MODEL: Nemotron 3.5 Super VL ▼]          |  [Trial Badge] [Clear Chat] [Sign Out]
+[≡] [NUVEXA Logo] NUVEXA AI  |          [🧠 MODEL: Nemotron 3.5 Super VL ▼]          |  [Trial Badge] [Clear Chat] [Sign Out]
                                                          [ ▲ ]
 ```
 

@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * MindHelix AI — Dataset Evaluator against 4-Layer Security Firewall
+ * NUVEXA AI — Dataset Evaluator against 4-Layer Security Firewall
  *
  * Benchmarks mindhelix_waf_ai_security_dataset.jsonl directly against
  * security/firewall.js (Layers 1, 2 & 4) and prints accuracy, precision, recall & F1.
@@ -20,7 +20,7 @@ function evaluateRow(fw, row) {
 
   if (row.threat_category === "EGRESS_DATA_LEAK") {
     const scrubbed = fw.scrubAIResponse(String(row.payload || ""));
-    return scrubbed.includes("[REDACTED_BY_MINDHELIX_SECURITY_FIREWALL]");
+    return scrubbed.includes("[REDACTED_BY_NUVEXA_SECURITY_FIREWALL]");
   }
 
   const req = {
@@ -28,7 +28,7 @@ function evaluateRow(fw, row) {
     url: row.endpoint || "/chat",
     originalUrl: row.endpoint || "/chat",
     ip,
-    headers: { "user-agent": row.user_agent || "MindHelixEval/1.0" },
+    headers: { "user-agent": row.user_agent || "NUVEXAEval/1.0" },
     query: { q: row.payload },
     body: { message: row.payload }
   };
@@ -91,7 +91,7 @@ function main() {
   const f1 = precision + recall ? (2 * precision * recall) / (precision + recall) : 0;
 
   console.log("\n=================================================================");
-  console.log(" 🛡️ MindHelix 4-Layer Security Dataset Evaluation Report");
+  console.log(" 🛡️ NUVEXA 4-Layer Security Dataset Evaluation Report");
   console.log("=================================================================");
   console.log(` Total Records Evaluated : ${total.toLocaleString()}`);
   console.log(` True Positives  (TP)    : ${tp}`);

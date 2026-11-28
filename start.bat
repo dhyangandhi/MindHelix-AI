@@ -1,10 +1,10 @@
 @echo off
-title MindHelix AI - Enterprise Suite
+title NUVEXA AI - Enterprise Suite
 chcp 65001 >nul
 cls
 
 echo ======================================================================
-echo    🧬  M I N D H E L I X   A I   —   1 - C L I C K   L A U N C H E R
+echo    🧬  N U V E X A   A I   —   1 - C L I C K   L A U N C H E R
 echo ======================================================================
 echo.
 
@@ -30,7 +30,7 @@ if not exist "node_modules" (
 )
 
 :: 3. Launch Platform
-echo [INFO] Starting MindHelix AI Platform...
+echo [INFO] Starting NUVEXA AI Platform...
 echo.
 node bin/mindhelix.js
 
