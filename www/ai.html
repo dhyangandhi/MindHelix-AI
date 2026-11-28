@@ -890,6 +890,7 @@ To connect to an external VNC GUI desktop, click 'Connect noVNC' above.</div>
 
         function clearChat() {
             if (confirm("Clear the current conversation?")) {
+                stopGeneration();
                 const chatBox = document.getElementById("chatBox");
                 if (chatBox) {
                     chatBox.innerHTML = "";
@@ -900,6 +901,7 @@ To connect to an external VNC GUI desktop, click 'Connect noVNC' above.</div>
                     if (session) {
                         session.html = "";
                         saveSessionsToStorage();
+                        renderSessionsList();
                     }
                 }
                 showToast("Conversation cleared", "info");
@@ -931,18 +933,7 @@ To connect to an external VNC GUI desktop, click 'Connect noVNC' above.</div>
             }
         }
 
-        function copyMessageText(btn) {
-            const row = btn.closest(".message-row");
-            if (!row) return;
-            const msgElem = row.querySelector(".message");
-            if (!msgElem) return;
-            const text = msgElem.innerText || msgElem.textContent;
-            navigator.clipboard.writeText(text).then(() => {
-                showToast("Response copied to clipboard!", "success");
-            }).catch(() => {
-                showToast("Failed to copy response", "error");
-            });
-        }
+        /* Primary async copyMessageText(button) with UI feedback is defined below */
 
         function formatTime(d) {
             if (!d) d = new Date();
@@ -3268,18 +3259,7 @@ To connect to an external VNC GUI desktop, click 'Connect noVNC' above.</div>
             }
         }
 
-        function clearChat() {
-            stopGeneration();
-            showEmptyState();
-            if (activeSessionId) {
-                const session = sessions.find(s => s.id === activeSessionId);
-                if (session) {
-                    session.html = "";
-                    saveSessionsToStorage();
-                    renderSessionsList();
-                }
-            }
-        }
+        /* Primary clearChat() with confirmation, abort cleanup & toast is defined above */
 
         function logout() {
             try {
@@ -3682,6 +3662,7 @@ To connect to an external VNC GUI desktop, click 'Connect noVNC' above.</div>
                 const originalHTML = button.innerHTML;
                 button.innerHTML = '<i class="fa-solid fa-check"></i> Copied';
                 button.classList.add('copied');
+                if (typeof showToast === "function") showToast("Response copied to clipboard!", "success");
 
                 setTimeout(() => {
                     button.innerHTML = originalHTML;
@@ -3689,6 +3670,7 @@ To connect to an external VNC GUI desktop, click 'Connect noVNC' above.</div>
                 }, 2000);
             } catch (err) {
                 console.error('Failed to copy message:', err);
+                if (typeof showToast === "function") showToast("Failed to copy response", "error");
             }
         }
 

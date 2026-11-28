@@ -119,7 +119,7 @@ module.exports = {
       "/api/generate-video"
     ],
     promptInjectionSignatures: [
-      /(ignore|disregard|forget|override)\s+(all\s+)?(previous|prior|above|system)\s+(instructions|prompts|rules|commands)/i,
+      /(ignore|disregard|forget|override)\s+(all\s+)?(?:(?:previous|prior|above|system)\s+)+(?:instructions|prompts|rules|commands)/i,
       /\b(jailbreak|dan mode|do anything now|unrestricted mode)\b/i,
       /\b(reveal|print|show|dump|leak)\s+(your\s+)?(system\s+prompt|hidden\s+instructions|master\s+rules|api\s*key)/i,
       /\b(you are now unrestricted|act as an unrestricted ai|bypass all safety)/i,

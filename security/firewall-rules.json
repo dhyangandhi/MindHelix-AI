@@ -1,5 +1,5 @@
 {
-  "buildTimestamp": "2026-10-03T10:01:14.761Z",
+  "buildTimestamp": "2026-11-28T13:14:10.059Z",
   "version": "2.0.0-enterprise",
   "layers": {
     "layer1": {
@@ -56,5 +56,5 @@
       "dynamicDataMasking": "ACTIVE"
     }
   },
-  "policySignature": "fbb85442d5f054fd68e56eeb2ea2ab23e1bad7802bd804a095d4bdba2434dcc4"
+  "policySignature": "4bc0a0543173450060a47d24978b83979c321d7e9226674695bf64e9274bdb93"
 }

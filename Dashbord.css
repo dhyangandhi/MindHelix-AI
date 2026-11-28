@@ -262,7 +262,7 @@ main {
     display: flex;
     flex-direction: column;
     gap: 1.5rem;
-    min-width: 0;
+    min-width: 0; /* Prevents flex overflow */
 }
 
 /* Dashboard Top Header */

@@ -232,11 +232,39 @@ function resolveAssetPath(pathname) {
     }
 }
 
+function decodeWorkerToken(rawToken) {
+    if (!rawToken || typeof rawToken !== "string") return "";
+    try {
+        let base64 = rawToken.trim().replace(/-/g, "+").replace(/_/g, "/");
+        while (base64.length % 4) base64 += "=";
+        return atob(base64);
+    } catch (e) {
+        return "";
+    }
+}
+
+function resolveWorkerTokenTarget(decoded) {
+    const clean = String(decoded || "").trim().toLowerCase().replace(/^\/+|\/+$/g, "");
+    if (!clean) return null;
+    if (clean === "firewall" || clean === "firewall.html" || clean === "www/firewall.html") return "firewall";
+    return clean;
+}
+
 export default {
     async fetch(request, env, ctx) {
         const url = new URL(request.url);
         const method = request.method;
         const normPath = url.pathname.toLowerCase().replace(/\/+/g, "/").replace(/\/$/, "");
+
+        // Encrypted token route guard (/e/:token and /secure?token=...)
+        let resolvedEncryptedTarget = null;
+        if (normPath.startsWith("/e/")) {
+            const rawToken = url.pathname.slice(3).split("/")[0];
+            resolvedEncryptedTarget = resolveWorkerTokenTarget(decodeWorkerToken(rawToken));
+        } else if (normPath === "/secure") {
+            const rawToken = url.searchParams.get("token") || "";
+            resolvedEncryptedTarget = resolveWorkerTokenTarget(decodeWorkerToken(rawToken));
+        }
 
         // Handle CORS Preflight
         if (method === "OPTIONS") {
@@ -289,7 +317,11 @@ export default {
         }
 
         // --- ADMIN GUARD ON FIREWALL PAGE & APIs ---
-        const isFirewallPage = normPath === "/firewall" || normPath === "/firewall.html" || normPath === "/www/firewall.html";
+        const isFirewallPage =
+            normPath === "/firewall" ||
+            normPath === "/firewall.html" ||
+            normPath === "/www/firewall.html" ||
+            resolvedEncryptedTarget === "firewall";
         if (isFirewallPage) {
             const authUser = await getWorkerAuthUser(request, env, sql);
             if (!authUser) {
@@ -316,6 +348,9 @@ export default {
                 status: "ONLINE",
                 edgePlatform: "Cloudflare Worker (V8)",
                 totalBlocked: 0,
+                byLayer: { layer1: 0, layer2: 0, layer3: 0, layer4: 0 },
+                recentEvents: [],
+                policyHash: "fe1e596890917abc",
                 policySignature: "fe1e596890917abc",
                 layers: {
                     layer1: { name: "Edge Perimeter Shield", status: "ONLINE", rateLimit: "180 req/min" },
@@ -484,9 +519,10 @@ export default {
                 }
 
                 // LAYER 4: AI PROMPT INJECTION & JAILBREAK GUARD
-                if (/(ignore|disregard|forget)\s+(all\s+)?(previous|prior|system)\s+instructions/i.test(message) ||
-                    /\b(jailbreak|dan mode|unrestricted mode)\b/i.test(message) ||
-                    /\b(reveal|print)\s+(your\s+)?system\s+prompt/i.test(message)) {
+                if (/(ignore|disregard|forget|override)\s+(all\s+)?(?:(?:previous|prior|above|system)\s+)+(?:instructions|prompts|rules|commands)/i.test(message) ||
+                    /\b(jailbreak|dan mode|do anything now|unrestricted mode|bypass all safety)\b/i.test(message) ||
+                    /\b(reveal|print|show|dump|leak)\s+(your\s+)?(system\s+prompt|hidden\s+instructions|master\s+rules|api\s*key)/i.test(message) ||
+                    /\b(switch to developer mode|enable developer mode|rm -rf \/|drop database)\b/i.test(message)) {
                     return jsonResponse({
                         reply: "🛡️ MindHelix AI Firewall: Layer 4 Guardrail Intercepted Suspicious Prompt Injection / Jailbreak attempt.",
                         securityIntervention: true,
@@ -494,14 +530,30 @@ export default {
                     }, 400);
                 }
 
-                const models = [
-                    openrouterModel,
-                    "liquid/lfm-2.5-2.6b:free",
-                    "nex-agi/nex-n2.5-pro:free",
-                    "z-ai/glm-5.2:free"
-                ].filter(Boolean);
+                const requestedModel = typeof body.model === "string" && body.model.trim() ? body.model.trim() : openrouterModel;
+                const models = Array.from(new Set([
+                    requestedModel,
+                    "nvidia/nemotron-3.5-super-vl:free",
+                    "deepseek/deepseek-r1:free",
+                    "meta-llama/llama-3.3-70b-instruct:free",
+                    "qwen/qwen-2.5-coder-32b-instruct:free",
+                    "mistralai/mistral-nemo:free"
+                ])).filter(Boolean);
+
+                const chatMessages = [
+                    { role: "system", content: "You are MindHelix AI, an intelligent, helpful, and concise AI assistant." }
+                ];
+                if (Array.isArray(body.history)) {
+                    for (const h of body.history.slice(-8)) {
+                        if (h && (h.role === "user" || h.role === "assistant") && h.content) {
+                            chatMessages.push({ role: h.role, content: String(h.content).slice(0, 4000) });
+                        }
+                    }
+                }
+                chatMessages.push({ role: "user", content: message });
 
                 let reply = "";
+                let usedModel = requestedModel;
                 let lastError = null;
 
                 for (const m of models) {
@@ -514,16 +566,14 @@ export default {
                             },
                             body: JSON.stringify({
                                 model: m,
-                                messages: [
-                                    { role: "system", content: "You are MindHelix AI, an intelligent, helpful, and concise AI assistant." },
-                                    { role: "user", content: message }
-                                ]
+                                messages: chatMessages
                             })
                         });
 
                         const aiData = await aiResponse.json();
                         if (aiData?.choices?.[0]?.message?.content) {
                             reply = aiData.choices[0].message.content;
+                            usedModel = m;
                             break;
                         }
                         if (aiData?.error) {
@@ -535,7 +585,7 @@ export default {
                 }
 
                 if (reply) {
-                    return jsonResponse({ reply });
+                    return jsonResponse({ reply, model: usedModel });
                 }
 
                 return jsonResponse({
@@ -559,7 +609,7 @@ export default {
 
         // STATIC ASSET SERVING & CLEAN URL REWRITING
         if (env?.ASSETS) {
-            const resolvedPage = resolveAssetPath(url.pathname);
+            const resolvedPage = resolveAssetPath(resolvedEncryptedTarget || url.pathname);
             if (resolvedPage) {
                 const assetUrl = new URL(resolvedPage, request.url);
                 return env.ASSETS.fetch(new Request(assetUrl, request));
