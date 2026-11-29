@@ -512,14 +512,114 @@ body {
 /* RESPONSIVE */
 @media (max-width: 900px) {
     .contact-container {
-        grid-template-columns: 1fr;
+        grid-template-columns: minmax(0, 1fr);
+        gap: 24px;
     }
-    
+
     .nav-links {
         display: none;
     }
-    
+
     .contact-card {
         padding: 28px;
+    }
+
+    .contact-wrapper {
+        padding: 36px 5%;
+    }
+}
+
+.contact-container,
+.contact-card,
+.info-sidebar,
+.info-card,
+.info-content {
+    min-width: 0;
+    max-width: 100%;
+}
+
+.info-link {
+    overflow-wrap: anywhere;
+    word-break: break-word;
+}
+
+@media (max-width: 600px) {
+    .navbar {
+        padding: 12px max(12px, env(safe-area-inset-left)) 12px max(12px, env(safe-area-inset-right));
+        padding-top: max(12px, env(safe-area-inset-top));
+        gap: 8px;
+        flex-wrap: wrap;
+    }
+
+    .brand {
+        gap: 8px;
+    }
+
+    .brand-icon img {
+        width: 30px;
+        height: 30px;
+    }
+
+    .brand-text {
+        font-size: 18px;
+    }
+
+    .nav-actions {
+        gap: 6px;
+        flex-wrap: wrap;
+    }
+
+    .nav-actions .btn {
+        padding: 8px 12px;
+        font-size: 12.5px;
+    }
+
+    .contact-wrapper {
+        padding: 24px 12px 40px;
+    }
+
+    .contact-card {
+        padding: 22px 16px;
+        border-radius: 18px;
+    }
+
+    .card-title {
+        font-size: 26px;
+    }
+
+    .form-input {
+        font-size: 16px;
+    }
+
+    .info-card {
+        padding: 18px;
+    }
+
+    .footer {
+        padding: 20px 5% calc(20px + env(safe-area-inset-bottom));
+    }
+
+    .footer-container {
+        flex-direction: column;
+        text-align: center;
+        gap: 12px;
+    }
+}
+
+@media (max-width: 380px) {
+    .brand-text {
+        font-size: 16px;
+    }
+
+    .nav-actions .btn {
+        padding: 7px 10px;
+        font-size: 12px;
+    }
+}
+
+@media (hover: none), (pointer: coarse) {
+    .btn,
+    .btn-submit {
+        min-height: 44px;
     }
 }

@@ -1,0 +1,104 @@
+{
+  "engine": "edge-tts",
+  "reels": {
+    "01_nuvexa_ai_launch_reel": {
+      "voice": "en-US-AndrewNeural",
+      "cues": [
+        {
+          "scene": 1,
+          "file": "assets/voice/01_nuvexa_ai_launch_reel_s1.mp3",
+          "startSec": 0.08,
+          "speechDurSec": 2.32,
+          "text": "Stop juggling five different A.I. apps."
+        },
+        {
+          "scene": 2,
+          "file": "assets/voice/01_nuvexa_ai_launch_reel_s2.mp3",
+          "startSec": 2.5,
+          "speechDurSec": 2.32,
+          "text": "Nuvexa powers a five-tier auto-failover cascade across top models."
+        },
+        {
+          "scene": 3,
+          "file": "assets/voice/01_nuvexa_ai_launch_reel_s3.mp3",
+          "startSec": 6.2,
+          "speechDurSec": 2.32,
+          "text": "Chat, code, and create visuals synced across desktop and mobile."
+        },
+        {
+          "scene": 4,
+          "file": "assets/voice/01_nuvexa_ai_launch_reel_s4.mp3",
+          "startSec": 9.72,
+          "speechDurSec": 2.32,
+          "text": "Try Nuvexa A.I. today. Link in bio."
+        }
+      ]
+    },
+    "02_nuvexa_live_sandbox_reel": {
+      "voice": "en-US-AvaNeural",
+      "cues": [
+        {
+          "scene": 1,
+          "file": "assets/voice/02_nuvexa_live_sandbox_reel_s1.mp3",
+          "startSec": 0.08,
+          "speechDurSec": 2.32,
+          "text": "Prompt to live app in one click."
+        },
+        {
+          "scene": 2,
+          "file": "assets/voice/02_nuvexa_live_sandbox_reel_s2.mp3",
+          "startSec": 2.5,
+          "speechDurSec": 2.32,
+          "text": "Edit HTML, CSS, and JavaScript with instant preview and console."
+        },
+        {
+          "scene": 3,
+          "file": "assets/voice/02_nuvexa_live_sandbox_reel_s3.mp3",
+          "startSec": 6.2,
+          "speechDurSec": 2.32,
+          "text": "Run Node, Python, and Linux terminals right beside your chat."
+        },
+        {
+          "scene": 4,
+          "file": "assets/voice/02_nuvexa_live_sandbox_reel_s4.mp3",
+          "startSec": 9.72,
+          "speechDurSec": 2.32,
+          "text": "Ship faster with Nuvexa A.I."
+        }
+      ]
+    },
+    "03_nuvexa_waf_security_reel": {
+      "voice": "en-US-ChristopherNeural",
+      "cues": [
+        {
+          "scene": 1,
+          "file": "assets/voice/03_nuvexa_waf_security_reel_s1.mp3",
+          "startSec": 0.08,
+          "speechDurSec": 2.32,
+          "text": "Is your A.I. app truly protected?"
+        },
+        {
+          "scene": 2,
+          "file": "assets/voice/03_nuvexa_waf_security_reel_s2.mp3",
+          "startSec": 2.5,
+          "speechDurSec": 2.32,
+          "text": "Nuvexa's four-layer firewall blocks SQL injection, XSS, and prompt attacks."
+        },
+        {
+          "scene": 3,
+          "file": "assets/voice/03_nuvexa_waf_security_reel_s3.mp3",
+          "startSec": 6.2,
+          "speechDurSec": 2.32,
+          "text": "Tested across fifty thousand threats with one hundred percent recall."
+        },
+        {
+          "scene": 4,
+          "file": "assets/voice/03_nuvexa_waf_security_reel_s4.mp3",
+          "startSec": 9.72,
+          "speechDurSec": 2.32,
+          "text": "Zero-trust A.I. security, with Nuvexa."
+        }
+      ]
+    }
+  }
+}

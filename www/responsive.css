@@ -46,14 +46,14 @@ body {
   padding-right: var(--safe-right);
 }
 
-/* Prevent image and media overflow across all viewports (keep explicit iframe heights intact) */
-img, svg, video, canvas, audio, embed, object {
+/* Prevent image and media overflow across all viewports (keep explicit canvas/svg sizing intact) */
+img, video {
   max-width: 100%;
   height: auto;
   vertical-align: middle;
 }
 
-iframe {
+svg, canvas, audio, embed, object, iframe {
   max-width: 100%;
   vertical-align: middle;
 }
@@ -291,7 +291,7 @@ form#registerForm {
 }
 
 @media (max-width: 640px) {
-  body {
+  body.auth-legacy-page {
     padding: 16px 12px !important;
     display: flex !important;
     flex-direction: column !important;

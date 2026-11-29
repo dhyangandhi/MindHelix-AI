@@ -1,0 +1,1284 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover">
+    <meta name="description" content="NUVEXA AI — Enterprise-grade multi-model AI workspace with 5-tier autonomous cascade, isolated Node/Python/noVNC code sandboxes, FLUX.1 8K imaging, and 4-layer edge firewall.">
+    <title>NUVEXA AI | Neural Workflows &amp; Autonomous Intelligence</title>
+
+    <!-- Pre-init Theme (Zero FOUC) -->
+    <script>
+        (function () {
+            try {
+                var saved = localStorage.getItem('mindhelix_theme') || 'dark';
+                document.documentElement.setAttribute('data-theme', saved);
+                if (saved === 'light') {
+                    document.documentElement.classList.add('light-theme');
+                }
+            } catch (e) {}
+        })();
+    </script>
+
+    <!-- Icons & Fonts -->
+    <link href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="home.css">
+</head>
+<body>
+    <!-- SCROLL PROGRESS -->
+    <div class="scroll-progress-container">
+        <div class="scroll-progress-bar" id="scrollProgressBar"></div>
+    </div>
+
+    <!-- AMBIENT LAYER -->
+    <canvas id="neuralCanvas" class="neural-canvas" aria-hidden="true"></canvas>
+    <div id="cursorGlow" class="cursor-glow" aria-hidden="true"></div>
+    <div class="bg-ambient" aria-hidden="true"></div>
+    <div class="bg-grid" aria-hidden="true"></div>
+
+    <!-- ========================================================================
+         NAVIGATION HEADER
+         ======================================================================== -->
+    <nav class="navbar" id="navbar">
+        <a href="/" class="brand">
+            <div class="brand-icon">
+                <img src="logo.svg" alt="NUVEXA AI Logo">
+            </div>
+            <div class="brand-text">NUV<span>EXA</span> <span class="brand-version">v2.5</span></div>
+        </a>
+
+        <ul class="nav-links">
+            <li class="nav-link"><a href="#home" class="active">Home</a></li>
+            <li class="nav-link"><a href="#features">Architecture</a></li>
+            <li class="nav-link"><a href="#how-it-works">Workflow</a></li>
+            <li class="nav-link"><a href="#demo">Playground</a></li>
+            <li class="nav-link"><a href="/ai"><span class="nav-studio-dot"></span> Live Studio</a></li>
+            <li class="nav-link"><a href="/contact">Contact</a></li>
+        </ul>
+
+        <div class="nav-actions">
+            <button type="button" class="theme-toggle-btn" id="themeToggleBtn" onclick="toggleTheme()"
+                aria-label="Toggle Light and Dark Mode" title="Switch Theme">
+                <i class="bx bx-sun" id="themeIcon"></i>
+            </button>
+            <a href="/login" class="btn btn-glass" id="navLoginBtn">
+                <i class="bx bxs-lock-open-alt"></i> Login
+            </a>
+            <a href="/register" class="btn btn-primary" id="navRegisterBtn">
+                <i class="bx bxs-zap"></i> Get Started
+            </a>
+            <a href="/login" class="btn btn-glass" id="navAccountLoginBtn" style="display: none;" title="Sign In or Switch Account">
+                <i class="bx bxs-lock-open-alt"></i> Login
+            </a>
+            <button type="button" class="mobile-menu-btn" id="mobileMenuBtn" onclick="toggleMobileDrawer()"
+                aria-label="Open Navigation Menu" aria-expanded="false">
+                <i class="bx bx-menu" id="mobileMenuIcon"></i>
+            </button>
+        </div>
+
+        <button type="button" class="navbar-minimize-tab" id="navbarMinimizeBtn" onclick="toggleNavbarMinimize()"
+            title="Minimize Navigation Header" aria-label="Minimize Navigation Header">
+            <i class="fa-solid fa-caret-up" id="navbarMinimizeIcon"></i>
+        </button>
+    </nav>
+
+    <!-- MOBILE NAVIGATION DRAWER -->
+    <div class="mobile-nav-drawer" id="mobileNavDrawer" aria-hidden="true">
+        <a href="#home" class="active" onclick="closeMobileDrawer()"><span>Home</span><i class="bx bx-chevron-right"></i></a>
+        <a href="#features" onclick="closeMobileDrawer()"><span>Architecture</span><i class="bx bx-chevron-right"></i></a>
+        <a href="#how-it-works" onclick="closeMobileDrawer()"><span>Workflow</span><i class="bx bx-chevron-right"></i></a>
+        <a href="#demo" onclick="closeMobileDrawer()"><span>Playground</span><i class="bx bx-chevron-right"></i></a>
+        <a href="/ai" onclick="closeMobileDrawer()"><span>Live Studio</span><span class="nav-studio-dot"></span></a>
+        <a href="/dashboard" onclick="closeMobileDrawer()"><span>Dashboard</span><i class="bx bx-chevron-right"></i></a>
+        <a href="/firewall" data-admin-only="true" style="display:none;" onclick="closeMobileDrawer()"><span>Firewall WAF</span><i class="bx bx-shield-quarter"></i></a>
+        <a href="/contact" onclick="closeMobileDrawer()"><span>Contact</span><i class="bx bx-chevron-right"></i></a>
+        <div class="mobile-drawer-actions">
+            <a href="/login" class="btn btn-glass" id="mobileLoginBtn">Login</a>
+            <a href="/register" class="btn btn-primary" id="mobileRegisterBtn">Get Started</a>
+            <a href="/login" class="btn btn-glass" id="mobileAccountLoginBtn" style="display: none;">Login</a>
+        </div>
+    </div>
+
+    <!-- ========================================================================
+         HERO SECTION (Above-the-Fold Command Deck)
+         ======================================================================== -->
+    <section class="hero" id="home">
+        <div class="hero-inner">
+            <div class="hero-content">
+                <div class="hero-pill">
+                    <span class="hero-pill-badge"><span class="pulse-dot"></span> Live v2.5</span>
+                    <span>5-Tier Cascade &bull; 4-Layer Edge WAF &bull; Sandboxes</span>
+                </div>
+
+                <h1 class="hero-title">
+                    Command Intelligence.<br>
+                    <span class="animated-word-wrapper">
+                        <span class="gradient-text animated-word" id="animatedWord">Neural Workflows</span>
+                    </span>
+                </h1>
+
+                <p class="hero-description">
+                    A unified AI command center combining Nemotron 3.5 multi-model routing,
+                    isolated Node &amp; Python code sandboxes, FLUX.1 8K imaging, and hardware-grade firewall protection.
+                </p>
+
+                <div class="hero-cta">
+                    <a href="/ai" class="btn btn-primary btn-lg" id="tryAiAssistantBtn" onclick="handleTryAiClick(event)">
+                        <i class="bx bxs-rocket"></i> Launch AI Studio
+                    </a>
+                    <a href="#demo" class="btn btn-glass btn-lg">
+                        <i class="bx bx-terminal"></i> Explore Interactive Demo
+                    </a>
+                    <span class="hero-trust-note">
+                        <i class="bx bxs-check-shield"></i> Instant access &bull; Zero setup
+                    </span>
+                </div>
+
+                <div class="hero-stats-row">
+                    <div class="stat-item">
+                        <span class="stat-value" id="statUptime" data-target="99.9" data-suffix="%">99.9%</span>
+                        <span class="stat-label">Cascade Uptime SLA</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-value" id="statUsers" data-target="50" data-suffix="K+">50K+</span>
+                        <span class="stat-label">Active Engineers</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-value" id="statLatency" data-prefix="<" data-target="18" data-suffix="ms">&lt;18ms</span>
+                        <span class="stat-label">Neural Failover Latency</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- INTERACTIVE HERO COMMAND WORKBENCH -->
+            <div class="hero-visual">
+                <div class="hero-workbench" id="heroCard">
+                    <div class="workbench-header">
+                        <div class="window-dots" aria-hidden="true">
+                            <span class="window-dot red"></span>
+                            <span class="window-dot amber"></span>
+                            <span class="window-dot green"></span>
+                        </div>
+
+                        <div class="workbench-tabs" role="tablist" aria-label="Workbench Modes">
+                            <button type="button" class="wb-tab active" data-wb="chat" onclick="switchWorkbenchTab(this, 'chat')">
+                                <i class="bx bx-message-square-dots"></i> Chat
+                            </button>
+                            <button type="button" class="wb-tab" data-wb="sandbox" onclick="switchWorkbenchTab(this, 'sandbox')">
+                                <i class="bx bx-terminal"></i> Sandbox
+                            </button>
+                            <button type="button" class="wb-tab" data-wb="firewall" onclick="switchWorkbenchTab(this, 'firewall')">
+                                <i class="bx bx-shield-quarter"></i> WAF
+                            </button>
+                        </div>
+
+                        <span class="wb-status-pill">
+                            <span class="pulse-dot" style="background:#34d399;"></span> 18ms
+                        </span>
+                    </div>
+
+                    <div class="workbench-body">
+                        <!-- TAB 1: NEURAL CHAT -->
+                        <div class="wb-panel active" id="wbPanelChat">
+                            <div class="wb-model-bar">
+                                <span><i class="bx bx-layer"></i> Tier 1 Route: <span class="wb-model-tag">nvidia/nemotron-3.5-super</span></span>
+                                <span>AES-256 Active</span>
+                            </div>
+
+                            <div class="wb-chat-user">
+                                Audit our API gateway throughput and scaffold an auto-failover circuit breaker.
+                            </div>
+
+                            <div class="wb-chat-ai">
+                                <strong>NUVEXA Engine:</strong> Analyzed 14 microservices across 3 edge zones. Throughput climbed <strong>+34.8%</strong> after enabling 5-tier neural caching. Ready to deploy circuit-breaker middleware to sandbox.
+                                <div class="wb-kpi-chips">
+                                    <span class="wb-chip">&#10003; P99 Latency: 18.4ms</span>
+                                    <span class="wb-chip purple">0.0% Error Cascade</span>
+                                    <span class="wb-chip">&#10003; WAF Verified</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- TAB 2: LIVE SANDBOX -->
+                        <div class="wb-panel" id="wbPanelSandbox">
+                            <div class="wb-model-bar">
+                                <span><i class="bx bx-code-block"></i> Runtime: <span class="wb-model-tag">Python 3.12 + noVNC Container</span></span>
+                                <span>Isolated TTY</span>
+                            </div>
+                            <div class="wb-terminal">
+                                <div><span class="term-cmd">$ nuvexa exec --runtime python3 circuit_audit.py</span></div>
+                                <div class="term-dim">[sandbox] mounting ephemeral volume /workspace...</div>
+                                <div><span class="term-ok">&#10003;</span> Connected 5-tier model router (failover ready)</div>
+                                <div><span class="term-ok">&#10003;</span> Benchmarked 10,000 req/s &mdash; avg <span class="term-warn">17.8ms</span></div>
+                                <div><span class="term-ok">&#10003;</span> Zero sandbox escapes &bull; Memory: 64MB / 512MB</div>
+                                <div class="term-dim">Process exited with code 0 &bull; Artifacts synced.</div>
+                            </div>
+                        </div>
+
+                        <!-- TAB 3: 4-LAYER WAF -->
+                        <div class="wb-panel" id="wbPanelFirewall">
+                            <div class="wb-model-bar">
+                                <span><i class="bx bx-shield-alt-2"></i> Perimeter: <span class="wb-model-tag">4-Layer Autonomous WAF</span></span>
+                                <span>Threat Score: 0.01</span>
+                            </div>
+                            <div class="wb-waf-grid">
+                                <div class="wb-waf-item">
+                                    <span class="wb-waf-layer">LAYER 01 &bull; RATE GUARD</span>
+                                    <span class="wb-waf-title">Burst Flood Limiter</span>
+                                    <span class="wb-waf-meta">Sliding window &bull; Enforced</span>
+                                </div>
+                                <div class="wb-waf-item">
+                                    <span class="wb-waf-layer">LAYER 02 &bull; PAYLOAD WAF</span>
+                                    <span class="wb-waf-title">SQLi &amp; XSS Blocker</span>
+                                    <span class="wb-waf-meta">Regex + AST inspection</span>
+                                </div>
+                                <div class="wb-waf-item">
+                                    <span class="wb-waf-layer">LAYER 03 &bull; SANITIZER</span>
+                                    <span class="wb-waf-title">Prompt Injection Guard</span>
+                                    <span class="wb-waf-meta">Zero trust schema check</span>
+                                </div>
+                                <div class="wb-waf-item">
+                                    <span class="wb-waf-layer">LAYER 04 &bull; CRYPTO</span>
+                                    <span class="wb-waf-title">JWT + AES-256 Vault</span>
+                                    <span class="wb-waf-meta">Hardware-signed tokens</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="workbench-footer">
+                        <div class="wb-footer-metrics">
+                            <span><i class="bx bxs-bolt"></i> Cascade Ready</span>
+                            <span><i class="bx bxs-lock-alt"></i> Zero-Trust Session</span>
+                        </div>
+                        <span>Switch tabs above &uarr;</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ========================================================================
+         TECH STACK MARQUEE STRIP
+         ======================================================================== -->
+    <div class="marquee-strip" aria-label="Core Platform Technologies">
+        <div class="marquee-track">
+            <div class="marquee-content">
+                <div class="marquee-item"><i class="bx bx-git-branch"></i> 5-Tier Autonomous Cascade</div>
+                <div class="marquee-item"><i class="bx bx-chip"></i> NVIDIA Nemotron 3.5 Super</div>
+                <div class="marquee-item"><i class="bx bx-shield-quarter"></i> 4-Layer Edge Firewall WAF</div>
+                <div class="marquee-item"><i class="bx bx-terminal"></i> Python, Node &amp; Bash Sandboxes</div>
+                <div class="marquee-item"><i class="bx bx-image-add"></i> FLUX.1 8K Vision Studio</div>
+                <div class="marquee-item"><i class="bx bx-desktop"></i> Live noVNC GUI Container</div>
+                <div class="marquee-item"><i class="bx bx-data"></i> PostgreSQL + AES-256 Storage</div>
+                <div class="marquee-item"><i class="bx bx-devices"></i> Web, Electron &amp; Android Parity</div>
+            </div>
+            <div class="marquee-content" aria-hidden="true">
+                <div class="marquee-item"><i class="bx bx-git-branch"></i> 5-Tier Autonomous Cascade</div>
+                <div class="marquee-item"><i class="bx bx-chip"></i> NVIDIA Nemotron 3.5 Super</div>
+                <div class="marquee-item"><i class="bx bx-shield-quarter"></i> 4-Layer Edge Firewall WAF</div>
+                <div class="marquee-item"><i class="bx bx-terminal"></i> Python, Node &amp; Bash Sandboxes</div>
+                <div class="marquee-item"><i class="bx bx-image-add"></i> FLUX.1 8K Vision Studio</div>
+                <div class="marquee-item"><i class="bx bx-desktop"></i> Live noVNC GUI Container</div>
+                <div class="marquee-item"><i class="bx bx-data"></i> PostgreSQL + AES-256 Storage</div>
+                <div class="marquee-item"><i class="bx bx-devices"></i> Web, Electron &amp; Android Parity</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================================================
+         BENTO ARCHITECTURE SECTION (#features)
+         ======================================================================== -->
+    <section class="section reveal" id="features">
+        <div class="section-header">
+            <div class="section-tag"><i class="bx bx-grid-alt"></i> Architecture</div>
+            <h2 class="section-title">Engineered for High-Stakes AI Execution</h2>
+            <p class="section-subtitle">
+                Every subsystem inside NUVEXA AI is built for deterministic uptime, cryptographic security, and instant multi-runtime execution.
+            </p>
+        </div>
+
+        <div class="bento-grid">
+            <!-- BENTO 1 (7 cols): 5-Tier Autonomous Model Cascade -->
+            <article class="bento-card bento-span-7 spotlight-card">
+                <div>
+                    <div class="bento-top">
+                        <div class="bento-icon"><i class="bx bx-network-chart"></i></div>
+                        <span class="bento-badge">ZERO-DROP ROUTING</span>
+                    </div>
+                    <h3 class="bento-title" style="margin-top:16px;">5-Tier Autonomous Model Cascade</h3>
+                    <p class="bento-desc">
+                        Sub-20ms health probing routes prompts across leading foundation models and auto-fails over instantaneously if an upstream provider throttles.
+                    </p>
+                </div>
+                <div class="cascade-chain">
+                    <span class="cascade-node primary">T1: Nemotron 3.5</span>
+                    <span class="cascade-arrow">&rarr;</span>
+                    <span class="cascade-node">T2: Qwen3</span>
+                    <span class="cascade-arrow">&rarr;</span>
+                    <span class="cascade-node">T3: Llama 3.3</span>
+                    <span class="cascade-arrow">&rarr;</span>
+                    <span class="cascade-node">T4: Mistral</span>
+                    <span class="cascade-arrow">&rarr;</span>
+                    <span class="cascade-node">T5: Gemini Flash</span>
+                </div>
+            </article>
+
+            <!-- BENTO 2 (5 cols): 4-Layer Security Firewall -->
+            <article class="bento-card bento-span-5 spotlight-card">
+                <div>
+                    <div class="bento-top">
+                        <div class="bento-icon emerald"><i class="bx bx-shield-quarter"></i></div>
+                        <span class="bento-badge">99.98% BLOCK RATE</span>
+                    </div>
+                    <h3 class="bento-title" style="margin-top:16px;">4-Layer Real-Time Edge WAF</h3>
+                    <p class="bento-desc">
+                        Inspects every payload against SQL injection, XSS, brute-force bursts, and prompt manipulation before inference starts.
+                    </p>
+                </div>
+                <div class="waf-mini-matrix">
+                    <div class="waf-mini-cell"><span>L1 Rate Limiter</span><span class="status">ACTIVE</span></div>
+                    <div class="waf-mini-cell"><span>L2 SQLi/XSS</span><span class="status">ACTIVE</span></div>
+                    <div class="waf-mini-cell"><span>L3 Sanitizer</span><span class="status">ACTIVE</span></div>
+                    <div class="waf-mini-cell"><span>L4 Zero-Trust</span><span class="status">ACTIVE</span></div>
+                </div>
+                <a href="/firewall" class="bento-link" data-admin-only="true" style="display:none;">Inspect Live WAF Monitor <i class="bx bx-right-arrow-alt"></i></a>
+            </article>
+
+            <!-- BENTO 3 (5 cols): Isolated Multi-Runtime Code Sandbox -->
+            <article class="bento-card bento-span-5 spotlight-card">
+                <div>
+                    <div class="bento-top">
+                        <div class="bento-icon cyan"><i class="bx bx-terminal"></i></div>
+                        <span class="bento-badge">ISOLATED TTY + noVNC</span>
+                    </div>
+                    <h3 class="bento-title" style="margin-top:16px;">Live Multi-Runtime Sandbox</h3>
+                    <p class="bento-desc">
+                        Run Python, Node.js, shell automations, and GUI previews in ephemeral containers directly alongside AI chat threads.
+                    </p>
+                </div>
+                <div class="mini-terminal">
+                    <div><span class="term-cmd">&gt;</span> node --test api.spec.mjs</div>
+                    <div><span class="term-ok">&#10003; 18 assertions passed</span> in 42ms</div>
+                    <div class="term-dim">noVNC port :6080 &bull; sandbox clean</div>
+                </div>
+            </article>
+
+            <!-- BENTO 4 (7 cols): FLUX.1 8K Vision & Rich Studio -->
+            <article class="bento-card bento-span-7 spotlight-card">
+                <div>
+                    <div class="bento-top">
+                        <div class="bento-icon purple"><i class="bx bx-palette"></i></div>
+                        <span class="bento-badge">MULTIMODAL STUDIO</span>
+                    </div>
+                    <h3 class="bento-title" style="margin-top:16px;">FLUX.1 8K Imaging &amp; Document Intelligence</h3>
+                    <p class="bento-desc">
+                        Generate photorealistic visual assets, parse multi-page technical specs, and synthesize charts or video concepts inside one unified composer.
+                    </p>
+                </div>
+                <div class="studio-tags">
+                    <span class="studio-tag"><i class="bx bx-image"></i> FLUX.1 8K Pipeline</span>
+                    <span class="studio-tag"><i class="bx bx-code-curly"></i> Syntax + LaTeX Rendering</span>
+                    <span class="studio-tag"><i class="bx bx-microphone"></i> Voice Dictation</span>
+                    <span class="studio-tag"><i class="bx bx-export"></i> 1-Click MD / JSON Export</span>
+                </div>
+            </article>
+
+            <!-- BENTO 5 (6 cols): Command Dashboard & Analytics -->
+            <article class="bento-card bento-span-6 spotlight-card">
+                <div>
+                    <div class="bento-top">
+                        <div class="bento-icon"><i class="bx bx-bar-chart-alt-2"></i></div>
+                        <span class="bento-badge">REAL-TIME TELEMETRY</span>
+                    </div>
+                    <h3 class="bento-title" style="margin-top:16px;">Unified Executive Telemetry</h3>
+                    <p class="bento-desc">
+                        Track active neural sessions, latency distributions, firewall blocks, and token efficiency across your workspace from one dashboard.
+                    </p>
+                </div>
+                <a href="/dashboard" class="bento-link">Open Command Dashboard <i class="bx bx-right-arrow-alt"></i></a>
+            </article>
+
+            <!-- BENTO 6 (6 cols): Cross-Platform Native Sync -->
+            <article class="bento-card bento-span-6 spotlight-card">
+                <div>
+                    <div class="bento-top">
+                        <div class="bento-icon purple"><i class="bx bx-devices"></i></div>
+                        <span class="bento-badge">CROSS-PLATFORM</span>
+                    </div>
+                    <h3 class="bento-title" style="margin-top:16px;">Seamless Web, Desktop &amp; Android Sync</h3>
+                    <p class="bento-desc">
+                        Synchronize encrypted threads and workspace preferences across Web, Electron Desktop builds, and Android native apps without friction.
+                    </p>
+                </div>
+                <div class="studio-tags">
+                    <span class="studio-tag"><i class="bx bx-globe"></i> Web App</span>
+                    <span class="studio-tag"><i class="bx bx-laptop"></i> Electron Desktop</span>
+                    <span class="studio-tag"><i class="bx bxl-android"></i> Capacitor APK</span>
+                </div>
+            </article>
+        </div>
+    </section>
+
+    <!-- ========================================================================
+         CONNECTED 3-STEP WORKFLOW (#how-it-works)
+         ======================================================================== -->
+    <section class="section reveal" id="how-it-works">
+        <div class="section-header">
+            <div class="section-tag"><i class="bx bx-git-commit"></i> Workflow</div>
+            <h2 class="section-title">From Prompt to Verified Production</h2>
+            <p class="section-subtitle">
+                Three frictionless stages take your team from initial architecture brainstorm to sandbox-verified execution.
+            </p>
+        </div>
+
+        <div class="steps-grid">
+            <div class="step-card">
+                <div class="step-header">
+                    <span class="step-num">STEP 01</span>
+                    <i class="bx bx-shield-alt-2 step-icon"></i>
+                </div>
+                <h3>Authenticate Zero-Trust</h3>
+                <p>Sign in with hardware-backed JWT tokens or launch a guided trial session protected by our 4-layer edge WAF.</p>
+            </div>
+
+            <div class="step-card">
+                <div class="step-header">
+                    <span class="step-num">STEP 02</span>
+                    <i class="bx bx-brain step-icon"></i>
+                </div>
+                <h3>Orchestrate Across Models</h3>
+                <p>Trigger Nemotron 3.5, code synthesis, or FLUX.1 image pipelines using smart commands (<kbd>Ctrl+K</kbd>) and mode presets.</p>
+            </div>
+
+            <div class="step-card">
+                <div class="step-header">
+                    <span class="step-num">STEP 03</span>
+                    <i class="bx bx-rocket step-icon"></i>
+                </div>
+                <h3>Verify in Live Sandboxes</h3>
+                <p>Execute generated Node or Python modules inside isolated runtimes, inspect output telemetry, and export production artifacts.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- ========================================================================
+         INTERACTIVE NEURAL PLAYGROUND (#demo)
+         ======================================================================== -->
+    <section class="section reveal" id="demo">
+        <div class="section-header">
+            <div class="section-tag"><i class="bx bx-terminal"></i> Interactive Playground</div>
+            <h2 class="section-title">Test the Neural Cascade Live</h2>
+            <p class="section-subtitle">
+                Select a capability preset or send a custom prompt to preview NUVEXA response speed, sandbox runs, and firewall verification.
+            </p>
+        </div>
+
+        <div class="demo-box">
+            <div class="demo-controls">
+                <div>
+                    <h3>Run Instant Capability Check</h3>
+                    <p>Switch between neural reasoning, code execution, and live security auditing presets below.</p>
+                </div>
+
+                <div class="demo-prompt-list">
+                    <button type="button" class="demo-prompt-btn active" onclick="runDemoPrompt('architecture')">
+                        <i class="bx bx-sitemap"></i> System Design
+                    </button>
+                    <button type="button" class="demo-prompt-btn" onclick="runDemoPrompt('code')">
+                        <i class="bx bx-code-alt"></i> Async API Gen
+                    </button>
+                    <button type="button" class="demo-prompt-btn" onclick="runDemoPrompt('security')">
+                        <i class="bx bx-shield-quarter"></i> SQLi Audit
+                    </button>
+                    <button type="button" class="demo-prompt-btn" onclick="runDemoPrompt('optimize')">
+                        <i class="bx bx-tachometer"></i> Query Tuning
+                    </button>
+                    <button type="button" class="demo-prompt-btn" onclick="runDemoPrompt('vision')">
+                        <i class="bx bx-image-alt"></i> FLUX.1 Concept
+                    </button>
+                    <button type="button" class="demo-prompt-btn" onclick="runDemoPrompt('summary')">
+                        <i class="bx bx-spreadsheet"></i> Executive Brief
+                    </button>
+                </div>
+
+                <form id="demoPromptForm" class="demo-input-bar" onsubmit="handleDemoSubmit(event)">
+                    <input type="text" id="demoPromptInput" placeholder="Ask NUVEXA to architect, audit, or generate..." autocomplete="off">
+                    <button type="submit" class="btn btn-primary btn-sm">
+                        <i class="bx bx-send"></i> Simulate
+                    </button>
+                </form>
+            </div>
+
+            <div class="demo-preview">
+                <div class="preview-header">
+                    <div class="preview-tabs">
+                        <button type="button" class="preview-tab active" id="tabBtnChat" onclick="switchTab(this, 'chat')">
+                            <i class="bx bx-bot"></i> Neural Assistant
+                        </button>
+                        <button type="button" class="preview-tab" id="tabBtnSandbox" onclick="switchTab(this, 'sandbox')">
+                            <i class="bx bx-terminal"></i> Sandbox Run
+                        </button>
+                        <button type="button" class="preview-tab" id="tabBtnSec" onclick="switchTab(this, 'security')">
+                            <i class="bx bx-shield-alt-2"></i> Firewall Shield
+                        </button>
+                    </div>
+                    <span class="wb-status-pill" id="demoTierPill">Tier 1 &bull; Ready</span>
+                </div>
+
+                <div class="preview-content" id="previewContent">
+                    <div class="demo-messages" id="demoMessagesArea">
+                        <div class="message-bubble user" id="demoUserBubble">
+                            Design an auto-failover API routing pipeline supporting 5 AI providers with sub-20ms health checks.
+                        </div>
+                        <div class="message-bubble ai" id="demoAiBubble">
+                            <span id="demoAiText"><strong>Cascade Architecture Ready:</strong> Configure active health probes every 5s across Tier 1 (Nemotron 3.5) through Tier 5 (Gemini Flash). On HTTP 429 or timeout &gt;1800ms, circuit breaker trips cleanly to the warmest fallback node with zero dropped streams.</span>
+                        </div>
+                    </div>
+
+                    <div class="demo-meta-bar">
+                        <span id="demoLatency">Latency: 16.4ms &bull; WAF Clean</span>
+                        <button type="button" class="btn btn-glass btn-sm" id="copyBtn" onclick="copyDemoResponse()">
+                            <i class="bx bx-copy"></i> Copy Output
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ========================================================================
+         TESTIMONIALS
+         ======================================================================== -->
+    <section class="section reveal" id="testimonials">
+        <div class="section-header">
+            <div class="section-tag"><i class="bx bx-award"></i> Verified Builders</div>
+            <h2 class="section-title">Trusted by High-Velocity Engineering Teams</h2>
+            <p class="section-subtitle">
+                From security architects to full-stack product teams shipping faster with deterministic AI infrastructure.
+            </p>
+        </div>
+
+        <div class="testimonials-grid">
+            <article class="testimonial-card">
+                <div>
+                    <div class="testimonial-stars" aria-label="5 stars">
+                        <i class="bx bxs-star"></i><i class="bx bxs-star"></i><i class="bx bxs-star"></i><i class="bx bxs-star"></i><i class="bx bxs-star"></i>
+                    </div>
+                    <p class="testimonial-quote" style="margin-top:14px;">
+                        &ldquo;The 5-tier fallback cascade eliminated API downtime during peak launches. Even when upstream models throttle, our users never see a broken response.&rdquo;
+                    </p>
+                </div>
+                <div class="testimonial-author">
+                    <div class="author-avatar">AR</div>
+                    <div class="author-info">
+                        <strong>Aarav Rao</strong>
+                        <span>Principal Platform Architect</span>
+                    </div>
+                </div>
+            </article>
+
+            <article class="testimonial-card">
+                <div>
+                    <div class="testimonial-stars" aria-label="5 stars">
+                        <i class="bx bxs-star"></i><i class="bx bxs-star"></i><i class="bx bxs-star"></i><i class="bx bxs-star"></i><i class="bx bxs-star"></i>
+                    </div>
+                    <p class="testimonial-quote" style="margin-top:14px;">
+                        &ldquo;Having isolated Python and Node sandboxes built straight into the chat thread cut our debugging loop in half. Everything verifies before commit.&rdquo;
+                    </p>
+                </div>
+                <div class="testimonial-author">
+                    <div class="author-avatar">EL</div>
+                    <div class="author-info">
+                        <strong>Elena Lin</strong>
+                        <span>Staff Systems Engineer</span>
+                    </div>
+                </div>
+            </article>
+
+            <article class="testimonial-card">
+                <div>
+                    <div class="testimonial-stars" aria-label="5 stars">
+                        <i class="bx bxs-star"></i><i class="bx bxs-star"></i><i class="bx bxs-star"></i><i class="bx bxs-star"></i><i class="bx bxs-star"></i>
+                    </div>
+                    <p class="testimonial-quote" style="margin-top:14px;">
+                        &ldquo;Our InfoSec team signed off immediately once they audited the 4-layer edge WAF and zero-trust session model. Clean, fast, and dependable.&rdquo;
+                    </p>
+                </div>
+                <div class="testimonial-author">
+                    <div class="author-avatar">MK</div>
+                    <div class="author-info">
+                        <strong>Marcus Klein</strong>
+                        <span>VP of Security Engineering</span>
+                    </div>
+                </div>
+            </article>
+        </div>
+    </section>
+
+    <!-- ========================================================================
+         CTA BANNER
+         ======================================================================== -->
+    <section class="cta-banner reveal">
+        <div class="section-tag" style="margin-bottom:0;"><i class="bx bxs-bolt"></i> Ready in Seconds</div>
+        <h2>Deploy Neural Infrastructure Today</h2>
+        <p>
+            Launch the interactive AI studio, inspect real-time telemetry on the dashboard, or test sandboxed execution right from your browser.
+        </p>
+        <div class="cta-banner-actions">
+            <a href="/ai" class="btn btn-primary btn-lg" onclick="handleTryAiClick(event)">
+                <i class="bx bxs-rocket"></i> Launch AI Studio
+            </a>
+            <a href="/dashboard" class="btn btn-glass btn-lg">
+                <i class="bx bx-grid-alt"></i> View Dashboard
+            </a>
+            <a href="/contact" class="btn btn-glass btn-lg">
+                <i class="bx bx-message-detail"></i> Contact Team
+            </a>
+        </div>
+    </section>
+
+    <!-- ========================================================================
+         FOOTER
+         ======================================================================== -->
+    <footer class="footer">
+        <div class="footer-grid">
+            <div class="footer-brand">
+                <a href="/" class="brand">
+                    <div class="brand-icon">
+                        <img src="logo.svg" alt="NUVEXA AI Logo">
+                    </div>
+                    <div class="brand-text">NUV<span>EXA</span></div>
+                </a>
+                <p>
+                    Enterprise AI orchestration platform uniting resilient model cascades, isolated code sandboxes, FLUX.1 imaging, and 4-layer security.
+                </p>
+            </div>
+
+            <div class="footer-col">
+                <h4>Platform</h4>
+                <ul class="footer-links">
+                    <li><a href="/ai">Live AI Studio</a></li>
+                    <li><a href="/dashboard">Command Dashboard</a></li>
+                    <li data-admin-only="true" style="display:none;"><a href="/firewall">Firewall WAF (Admin)</a></li>
+                    <li><a href="#features">Core Architecture</a></li>
+                </ul>
+            </div>
+
+            <div class="footer-col">
+                <h4>Workflows</h4>
+                <ul class="footer-links">
+                    <li><a href="#how-it-works">How It Works</a></li>
+                    <li><a href="#demo">Neural Playground</a></li>
+                    <li><a href="#testimonials">Engineering Reviews</a></li>
+                    <li><a href="/contact">Enterprise Support</a></li>
+                </ul>
+            </div>
+
+            <div class="footer-col">
+                <h4>Account</h4>
+                <ul class="footer-links">
+                    <li><a href="/login">Sign In</a></li>
+                    <li><a href="/register">Create Account</a></li>
+                    <li><a href="/contact">Contact Us</a></li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="footer-bottom">
+            <span>&copy; 2026 NUVEXA AI. Engineered for deterministic AI workflows.</span>
+            <span>5-Tier Cascade &bull; 4-Layer WAF &bull; AES-256 Encrypted</span>
+        </div>
+    </footer>
+
+    <!-- BACK TO TOP -->
+    <button type="button" class="back-to-top" id="backToTopBtn" onclick="scrollToTop()" aria-label="Back to Top">
+        <i class="bx bx-up-arrow-alt" style="font-size:1.35rem;"></i>
+    </button>
+
+    <!-- ========================================================================
+         TRIAL / LOGIN MODAL
+         ======================================================================== -->
+    <div id="homeLoginModal" class="home-login-modal" role="dialog" aria-modal="true" aria-labelledby="homeModalTitle">
+        <div class="home-login-dialog">
+            <button type="button" class="modal-close-btn" onclick="closeHomeLoginModal()" aria-label="Close modal">
+                <i class="bx bx-x" style="font-size:1.25rem;"></i>
+            </button>
+            <div class="modal-icon-box">
+                <i class="bx bxs-lock-alt"></i>
+            </div>
+            <h3 id="homeModalTitle">Unlock Full NUVEXA AI Access</h3>
+            <p>
+                Your preview session has concluded. Sign in or create a free workspace to save threads, access 5-tier model cascades, and launch sandboxes.
+            </p>
+            <div class="modal-actions">
+                <a href="/login" class="btn btn-primary">Sign In</a>
+                <a href="/register" class="btn btn-glass">Register Free</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- SCRIPTS -->
+    <script>
+        /* ====================================================================
+           THEME & AUTH STATE INITIALIZATION
+           ==================================================================== */
+        function syncThemeIcon(theme) {
+            var icon = document.getElementById('themeIcon');
+            if (!icon) return;
+            icon.className = theme === 'light' ? 'bx bx-moon' : 'bx bx-sun';
+        }
+
+        function toggleTheme() {
+            var html = document.documentElement;
+            var current = html.getAttribute('data-theme') || 'dark';
+            var next = current === 'light' ? 'dark' : 'light';
+            html.setAttribute('data-theme', next);
+            if (next === 'light') {
+                html.classList.add('light-theme');
+                document.body.classList.add('light-theme');
+            } else {
+                html.classList.remove('light-theme');
+                document.body.classList.remove('light-theme');
+            }
+            try {
+                localStorage.setItem('mindhelix_theme', next);
+            } catch (e) {}
+            syncThemeIcon(next);
+        }
+
+        function isUserLoggedIn() {
+            try {
+                var raw = localStorage.getItem('user');
+                if (!raw) return false;
+                var parsed = JSON.parse(raw);
+                return Boolean(parsed && (parsed.email || parsed.username || parsed.id || parsed.name));
+            } catch (e) {
+                return false;
+            }
+        }
+
+        async function syncAuthButtons() {
+            var isAdmin = false;
+            try {
+                var res = await fetch('/api/auth/me', { credentials: 'same-origin' });
+                if (res.ok) {
+                    var info = await res.json();
+                    if (info && info.authenticated && info.user) {
+                        isAdmin = Boolean(info.isAdmin);
+                        try { localStorage.setItem('user', JSON.stringify(info.user)); } catch (e) {}
+                    } else if (info && info.authenticated === false) {
+                        isAdmin = false;
+                    }
+                }
+            } catch (e) {}
+
+            document.querySelectorAll('[data-admin-only="true"]').forEach(function (el) {
+                el.style.display = isAdmin ? '' : 'none';
+            });
+
+            var loginBtn = document.getElementById('navLoginBtn');
+            var registerBtn = document.getElementById('navRegisterBtn');
+            var accountLoginBtn = document.getElementById('navAccountLoginBtn');
+            var mobileLogin = document.getElementById('mobileLoginBtn');
+            var mobileReg = document.getElementById('mobileRegisterBtn');
+            var mobileAccountLogin = document.getElementById('mobileAccountLoginBtn');
+
+            if (!isUserLoggedIn()) {
+                if (accountLoginBtn) accountLoginBtn.style.display = 'none';
+                if (mobileAccountLogin) mobileAccountLogin.style.display = 'none';
+                return;
+            }
+
+            if (loginBtn) {
+                loginBtn.href = '/dashboard';
+                loginBtn.innerHTML = '<i class="bx bx-grid-alt"></i> Dashboard';
+            }
+            if (registerBtn) {
+                registerBtn.href = '/ai';
+                registerBtn.innerHTML = '<i class="bx bxs-rocket"></i> Open Studio';
+            }
+            if (accountLoginBtn) {
+                accountLoginBtn.style.display = 'inline-flex';
+            }
+            if (mobileLogin) {
+                mobileLogin.href = '/dashboard';
+                mobileLogin.textContent = 'Dashboard';
+            }
+            if (mobileReg) {
+                mobileReg.href = '/ai';
+                mobileReg.textContent = 'Open Studio';
+            }
+            if (mobileAccountLogin) {
+                mobileAccountLogin.style.display = 'inline-flex';
+            }
+        }
+
+        /* ====================================================================
+           TRIAL ACCESS HANDLER & LOGIN MODAL
+           ==================================================================== */
+        function showHomeLoginModal() {
+            var modal = document.getElementById('homeLoginModal');
+            if (modal) modal.classList.add('open');
+        }
+
+        function closeHomeLoginModal() {
+            var modal = document.getElementById('homeLoginModal');
+            if (modal) modal.classList.remove('open');
+        }
+
+        function handleTryAiClick(event) {
+            if (event) event.preventDefault();
+            if (isUserLoggedIn()) {
+                window.location.href = '/ai';
+                return;
+            }
+            try {
+                var expired = localStorage.getItem('ai_trial_expired');
+                var deadline = parseInt(localStorage.getItem('ai_trial_deadline') || '0', 10);
+                if (expired === 'true' || (deadline > 0 && Date.now() >= deadline)) {
+                    showHomeLoginModal();
+                    return;
+                }
+            } catch (e) {}
+            window.location.href = '/ai?trial=active';
+        }
+
+        /* ====================================================================
+           NAVBAR MINIMIZE & MOBILE DRAWER
+           ==================================================================== */
+        function toggleNavbarMinimize() {
+            var navbar = document.getElementById('navbar');
+            var icon = document.getElementById('navbarMinimizeIcon');
+            if (!navbar) return;
+            var minimized = navbar.classList.toggle('navbar-minimized');
+            if (icon) {
+                icon.className = minimized ? 'fa-solid fa-caret-down' : 'fa-solid fa-caret-up';
+            }
+        }
+
+        function toggleMobileDrawer() {
+            var drawer = document.getElementById('mobileNavDrawer');
+            var btn = document.getElementById('mobileMenuBtn');
+            var icon = document.getElementById('mobileMenuIcon');
+            if (!drawer) return;
+            var open = drawer.classList.toggle('open');
+            drawer.setAttribute('aria-hidden', String(!open));
+            if (btn) btn.setAttribute('aria-expanded', String(open));
+            if (icon) icon.className = open ? 'bx bx-x' : 'bx bx-menu';
+        }
+
+        function closeMobileDrawer() {
+            var drawer = document.getElementById('mobileNavDrawer');
+            var btn = document.getElementById('mobileMenuBtn');
+            var icon = document.getElementById('mobileMenuIcon');
+            if (!drawer) return;
+            drawer.classList.remove('open');
+            drawer.setAttribute('aria-hidden', 'true');
+            if (btn) btn.setAttribute('aria-expanded', 'false');
+            if (icon) icon.className = 'bx bx-menu';
+        }
+
+        function scrollToTop() {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        /* ====================================================================
+           HERO WORKBENCH TABS
+           ==================================================================== */
+        var workbenchUserInteracted = false;
+
+        function switchWorkbenchTab(btn, mode, isAuto) {
+            if (!isAuto) workbenchUserInteracted = true;
+            document.querySelectorAll('.wb-tab').forEach(function (t) {
+                t.classList.toggle('active', t.getAttribute('data-wb') === mode);
+            });
+            var map = { chat: 'wbPanelChat', sandbox: 'wbPanelSandbox', firewall: 'wbPanelFirewall' };
+            Object.keys(map).forEach(function (key) {
+                var panel = document.getElementById(map[key]);
+                if (panel) panel.classList.toggle('active', key === mode);
+            });
+        }
+
+        /* ====================================================================
+           WORD FLIPPER
+           ==================================================================== */
+        function initWordFlipper() {
+            var el = document.getElementById('animatedWord');
+            if (!el) return;
+            var words = ['Neural Workflows', 'Code Sandboxes', '4-Layer Edge WAF', 'FLUX.1 8K Vision'];
+            var idx = 0;
+
+            setInterval(function () {
+                el.classList.add('is-exiting');
+                setTimeout(function () {
+                    idx = (idx + 1) % words.length;
+                    el.textContent = words[idx];
+                    el.classList.remove('is-exiting');
+                    el.classList.add('is-entering');
+                    requestAnimationFrame(function () {
+                        requestAnimationFrame(function () {
+                            el.classList.remove('is-entering');
+                        });
+                    });
+                }, 280);
+            }, 3400);
+        }
+
+        /* ====================================================================
+           INTERACTIVE PLAYGROUND (#demo)
+           ==================================================================== */
+        var demoPresets = {
+            architecture: {
+                prompt: 'Design an auto-failover API routing pipeline supporting 5 AI providers with sub-20ms health checks.',
+                reply: '<strong>Cascade Architecture Ready:</strong> Configure active health probes every 5s across Tier 1 (Nemotron 3.5) through Tier 5 (Gemini Flash). On HTTP 429 or timeout &gt;1800ms, the circuit breaker switches cleanly to the warmest fallback node with zero dropped streams.',
+                latency: 'Latency: 16.4ms &bull; Tier 1 Primary &bull; WAF Clean'
+            },
+            code: {
+                prompt: 'Generate an Express rate-limited SSE streaming endpoint with clean abort-signal cleanup.',
+                reply: '<strong>Async Stream Endpoint Synthesized:</strong> Attach <code>req.on("close")</code> to abort upstream <code>fetch</code> controllers immediately, flush <code>text/event-stream</code> chunks with keepalive heartbeats every 15s, and wrap responses in schema-verified JSON envelopes.',
+                latency: 'Latency: 19.1ms &bull; 38 LOC Verified &bull; Zero Leaks'
+            },
+            security: {
+                prompt: 'Audit incoming POST /api/query payloads for nested SQL injection and DOM XSS vectors.',
+                reply: '<strong>WAF Audit Complete:</strong> Layer 2 flagged 2 encoded <code>UNION SELECT</code> attempts and stripped inline <code>&lt;script&gt;</code> attributes. Enforce parameterized Postgres bindings (<code>$1, $2</code>) plus strict CSP <code>default-src \'self\'</code>.',
+                latency: 'Latency: 11.2ms &bull; 4/4 Shields Enforced'
+            },
+            optimize: {
+                prompt: 'Diagnose sluggish JOIN latency on our 4M-row telemetry table.',
+                reply: '<strong>Query Plan Optimized (-78% I/O):</strong> Replace sequential scan with a partial composite index <code>ON telemetry (workspace_id, created_at DESC) WHERE archived = false</code> and switch pagination from <code>OFFSET</code> to keyset cursors.',
+                latency: 'Latency: 14.8ms &bull; Index Impact: 4.3x Faster'
+            },
+            vision: {
+                prompt: 'Generate an 8K architectural isometric datacenter concept using FLUX.1 studio parameters.',
+                reply: '<strong>FLUX.1 Studio Pipeline Queued:</strong> Applied obsidian rim lighting, volumetric glass server racks, 16:9 composition, 28 inference steps. Preview asset ready for direct export or canvas overlay.',
+                latency: 'Queue Time: 18.0ms &bull; FLUX.1 8K Ready'
+            },
+            summary: {
+                prompt: 'Summarize weekly system telemetry and incident prevention metrics for engineering leadership.',
+                reply: '<strong>Weekly Brief Ready:</strong> 99.94% cascade availability across 1.2M inferences; WAF blocked 412 anomalous bursts at the edge with zero false positives; median sandbox execution stabilized at 41ms.',
+                latency: 'Latency: 15.6ms &bull; Markdown Export Ready'
+            }
+        };
+
+        var activeDemoMode = 'chat';
+        var currentDemoState = Object.assign({}, demoPresets.architecture);
+
+        function ensureDemoDom(mode) {
+            var content = document.getElementById('previewContent');
+            if (!content) return;
+
+            if (mode === 'chat') {
+                content.innerHTML =
+                    '<div class="demo-messages" id="demoMessagesArea">' +
+                        '<div class="message-bubble user" id="demoUserBubble"></div>' +
+                        '<div class="message-bubble ai" id="demoAiBubble"><span id="demoAiText"></span></div>' +
+                    '</div>' +
+                    '<div class="demo-meta-bar">' +
+                        '<span id="demoLatency"></span>' +
+                        '<button type="button" class="btn btn-glass btn-sm" id="copyBtn" onclick="copyDemoResponse()"><i class="bx bx-copy"></i> Copy Output</button>' +
+                    '</div>';
+                document.getElementById('demoUserBubble').textContent = currentDemoState.prompt;
+                document.getElementById('demoAiText').innerHTML = currentDemoState.reply;
+                document.getElementById('demoLatency').innerHTML = currentDemoState.latency;
+            } else if (mode === 'sandbox') {
+                content.innerHTML =
+                    '<div class="wb-terminal" style="flex:1;">' +
+                        '<div><span class="term-cmd">$ nuvexa sandbox --verify</span></div>' +
+                        '<div class="term-dim">Prompt context: ' + escapeHtml(currentDemoState.prompt.slice(0, 72)) + '...</div>' +
+                        '<div style="margin-top:8px;"><span class="term-ok">&#10003;</span> Booted isolated Python 3.12 / Node 22 container</div>' +
+                        '<div><span class="term-ok">&#10003;</span> Ran schema validation + unit test suite (14/14 passed)</div>' +
+                        '<div><span class="term-ok">&#10003;</span> Network egress restricted to allowlisted endpoints</div>' +
+                        '<div style="margin-top:8px;"><span class="term-warn">Output Artifact:</span> verified_module.bundle (4.2 KB)</div>' +
+                    '</div>' +
+                    '<div class="demo-meta-bar">' +
+                        '<span>Sandbox Container &bull; Exit 0</span>' +
+                        '<a href="/ai" class="btn btn-primary btn-sm" onclick="handleTryAiClick(event)">Open Live Terminal</a>' +
+                    '</div>';
+            } else if (mode === 'security') {
+                content.innerHTML =
+                    '<div class="security-matrix-grid">' +
+                        '<div class="sec-node"><span class="sec-node-title"><i class="bx bx-check-circle"></i> Layer 1: Flood Guard</span><span class="sec-node-desc">Adaptive sliding-window throttling active</span></div>' +
+                        '<div class="sec-node"><span class="sec-node-title"><i class="bx bx-check-circle"></i> Layer 2: SQLi &amp; XSS</span><span class="sec-node-desc">Signature + AST sanitizer enforced</span></div>' +
+                        '<div class="sec-node"><span class="sec-node-title"><i class="bx bx-check-circle"></i> Layer 3: Prompt Shield</span><span class="sec-node-desc">Blocks override &amp; exfiltration hooks</span></div>' +
+                        '<div class="sec-node"><span class="sec-node-title"><i class="bx bx-check-circle"></i> Layer 4: Zero-Trust Auth</span><span class="sec-node-desc">AES-256 vault &amp; signed JWT claims</span></div>' +
+                    '</div>' +
+                    '<div class="demo-sec-box" id="secSimBox">' +
+                        '<span><i class="bx bxs-shield"></i> Perimeter Status: 4/4 Shields Armed &bull; 0 Threats Active</span>' +
+                        '<button type="button" class="btn btn-glass btn-sm" onclick="runSecuritySimulation()">Simulate Attack</button>' +
+                    '</div>';
+            }
+        }
+
+        function escapeHtml(str) {
+            return String(str).replace(/[&<>"']/g, function (c) {
+                return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c];
+            });
+        }
+
+        function switchTab(btn, tabName) {
+            activeDemoMode = tabName;
+            document.querySelectorAll('.preview-tab').forEach(function (el) {
+                el.classList.remove('active');
+            });
+            if (btn) btn.classList.add('active');
+            var tierPill = document.getElementById('demoTierPill');
+            if (tierPill) {
+                if (tabName === 'chat') tierPill.innerHTML = 'Tier 1 &bull; Ready';
+                else if (tabName === 'sandbox') tierPill.innerHTML = 'TTY &bull; Isolated';
+                else tierPill.innerHTML = 'WAF &bull; Armed';
+            }
+            ensureDemoDom(tabName);
+        }
+
+        function runDemoPrompt(key) {
+            var preset = demoPresets[key];
+            if (!preset) return;
+            currentDemoState = Object.assign({}, preset);
+
+            document.querySelectorAll('.demo-prompt-btn').forEach(function (b) {
+                b.classList.toggle('active', (b.getAttribute('onclick') || '').indexOf("'" + key + "'") !== -1);
+            });
+
+            var chatTab = document.getElementById('tabBtnChat');
+            switchTab(chatTab, 'chat');
+        }
+
+        function handleDemoSubmit(event) {
+            if (event) event.preventDefault();
+            var input = document.getElementById('demoPromptInput');
+            if (!input) return;
+            var val = input.value.trim();
+            if (!val) return;
+
+            currentDemoState = {
+                prompt: val,
+                reply: '<strong>NUVEXA Neural Router:</strong> Processed query <em>"' + escapeHtml(val) + '"</em> cleanly through Tier 1 (Nemotron 3.5) and passed Layer 1-4 security checks. Open <strong>Live Studio</strong> for full streaming output and code execution.',
+                latency: 'Latency: 17.2ms &bull; Verified Safe'
+            };
+            input.value = '';
+            document.querySelectorAll('.demo-prompt-btn').forEach(function (b) { b.classList.remove('active'); });
+            switchTab(document.getElementById('tabBtnChat'), 'chat');
+        }
+
+        function copyDemoResponse() {
+            var aiEl = document.getElementById('demoAiText');
+            var copyBtn = document.getElementById('copyBtn');
+            if (!aiEl) return;
+            var text = aiEl.innerText || aiEl.textContent || '';
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(text).catch(function () {});
+            }
+            if (copyBtn) {
+                copyBtn.innerHTML = '<i class="bx bx-check"></i> Copied';
+                setTimeout(function () {
+                    copyBtn.innerHTML = '<i class="bx bx-copy"></i> Copy Output';
+                }, 1800);
+            }
+        }
+
+        function runSecuritySimulation() {
+            var box = document.getElementById('secSimBox');
+            if (!box) return;
+            box.classList.add('simulating');
+            box.innerHTML = '<span><i class="bx bx-loader-alt bx-spin"></i> Intercepting synthetic SQLi + Flood Probe...</span>';
+            setTimeout(function () {
+                box.classList.remove('simulating');
+                box.innerHTML =
+                    '<span><i class="bx bx-check-shield"></i> Attack Vector Neutralized in 4ms (IP Flagged &amp; Payload Sanitized)</span>' +
+                    '<button type="button" class="btn btn-glass btn-sm" onclick="runSecuritySimulation()">Run Again</button>';
+            }, 900);
+        }
+
+        /* ====================================================================
+           LIGHTWEIGHT AMBIENT EFFECTS, REVEALS & COUNTERS
+           ==================================================================== */
+        function initSpotlightAndTilt() {
+            document.querySelectorAll('.spotlight-card').forEach(function (card) {
+                card.addEventListener('mousemove', function (e) {
+                    var rect = card.getBoundingClientRect();
+                    card.style.setProperty('--mx', (e.clientX - rect.left) + 'px');
+                    card.style.setProperty('--my', (e.clientY - rect.top) + 'px');
+                });
+            });
+
+            var heroCard = document.getElementById('heroCard');
+            if (heroCard && window.innerWidth > 960) {
+                heroCard.addEventListener('mousemove', function (e) {
+                    var r = heroCard.getBoundingClientRect();
+                    var dx = ((e.clientX - r.left) / r.width - 0.5) * 6;
+                    var dy = ((e.clientY - r.top) / r.height - 0.5) * -6;
+                    heroCard.style.transform = 'rotateX(' + dy.toFixed(2) + 'deg) rotateY(' + dx.toFixed(2) + 'deg)';
+                });
+                heroCard.addEventListener('mouseleave', function () {
+                    heroCard.style.transform = 'rotateX(0deg) rotateY(0deg)';
+                });
+            }
+        }
+
+        function initStatsCounter() {
+            var stats = [document.getElementById('statUptime'), document.getElementById('statUsers'), document.getElementById('statLatency')].filter(Boolean);
+            if (!stats.length || !('IntersectionObserver' in window)) return;
+
+            var observer = new IntersectionObserver(function (entries) {
+                entries.forEach(function (entry) {
+                    if (!entry.isIntersecting) return;
+                    var el = entry.target;
+                    var target = parseFloat(el.getAttribute('data-target') || '0');
+                    var prefix = el.getAttribute('data-prefix') || '';
+                    var suffix = el.getAttribute('data-suffix') || '';
+                    var isDecimal = String(target).indexOf('.') !== -1;
+                    var start = performance.now();
+                    var duration = 1100;
+
+                    function tick(now) {
+                        var p = Math.min(1, (now - start) / duration);
+                        var eased = 1 - Math.pow(1 - p, 3);
+                        var val = target * eased;
+                        el.textContent = prefix + (isDecimal ? val.toFixed(1) : Math.round(val)) + suffix;
+                        if (p < 1) requestAnimationFrame(tick);
+                    }
+                    requestAnimationFrame(tick);
+                    observer.unobserve(el);
+                });
+            }, { threshold: 0.4 });
+
+            stats.forEach(function (el) { observer.observe(el); });
+        }
+
+        function initRevealObserver() {
+            var nodes = document.querySelectorAll('.reveal');
+            if (!('IntersectionObserver' in window)) {
+                nodes.forEach(function (n) { n.classList.add('active'); });
+                return;
+            }
+            var io = new IntersectionObserver(function (entries) {
+                entries.forEach(function (entry) {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('active');
+                        io.unobserve(entry.target);
+                    }
+                });
+            }, { threshold: 0.12 });
+            nodes.forEach(function (n) { io.observe(n); });
+        }
+
+        function initScrollProgress() {
+            var bar = document.getElementById('scrollProgressBar');
+            var nav = document.getElementById('navbar');
+            var topBtn = document.getElementById('backToTopBtn');
+
+            function onScroll() {
+                var y = window.scrollY || document.documentElement.scrollTop;
+                var h = document.documentElement.scrollHeight - window.innerHeight;
+                if (bar && h > 0) bar.style.width = ((y / h) * 100) + '%';
+                if (nav) nav.classList.toggle('scrolled', y > 24);
+                if (topBtn) topBtn.classList.toggle('visible', y > 360);
+            }
+            window.addEventListener('scroll', onScroll, { passive: true });
+            onScroll();
+        }
+
+        function initNeuralCanvas() {
+            var canvas = document.getElementById('neuralCanvas');
+            if (!canvas) return;
+            var ctx = canvas.getContext('2d');
+            if (!ctx) return;
+
+            var particles = [];
+            var count = window.innerWidth < 768 ? 18 : 34;
+
+            function resize() {
+                canvas.width = window.innerWidth;
+                canvas.height = window.innerHeight;
+            }
+            resize();
+            window.addEventListener('resize', resize);
+
+            for (var i = 0; i < count; i++) {
+                particles.push({
+                    x: Math.random() * canvas.width,
+                    y: Math.random() * canvas.height,
+                    vx: (Math.random() - 0.5) * 0.28,
+                    vy: (Math.random() - 0.5) * 0.28,
+                    r: Math.random() * 1.4 + 0.6
+                });
+            }
+
+            function draw() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                var isLight = document.documentElement.getAttribute('data-theme') === 'light';
+                ctx.fillStyle = isLight ? 'rgba(79, 70, 229, 0.24)' : 'rgba(139, 92, 246, 0.35)';
+
+                for (var i = 0; i < particles.length; i++) {
+                    var p = particles[i];
+                    p.x += p.vx;
+                    p.y += p.vy;
+                    if (p.x < 0 || p.x > canvas.width) p.vx *= -1;
+                    if (p.y < 0 || p.y > canvas.height) p.vy *= -1;
+
+                    ctx.beginPath();
+                    ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+                requestAnimationFrame(draw);
+            }
+            requestAnimationFrame(draw);
+
+            var glow = document.getElementById('cursorGlow');
+            if (glow && window.innerWidth > 960) {
+                window.addEventListener('mousemove', function (e) {
+                    glow.style.left = e.clientX + 'px';
+                    glow.style.top = e.clientY + 'px';
+                }, { passive: true });
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', function () {
+            var currentTheme = document.documentElement.getAttribute('data-theme') || 'dark';
+            if (currentTheme === 'light') document.body.classList.add('light-theme');
+            syncThemeIcon(currentTheme);
+            syncAuthButtons();
+            initWordFlipper();
+            initSpotlightAndTilt();
+            initStatsCounter();
+            initRevealObserver();
+            initScrollProgress();
+            initNeuralCanvas();
+
+            // Gentle workbench preview rotation until user clicks a mode
+            var modes = ['chat', 'sandbox', 'firewall'];
+            var modeIdx = 0;
+            setInterval(function () {
+                if (workbenchUserInteracted) return;
+                modeIdx = (modeIdx + 1) % modes.length;
+                var m = modes[modeIdx];
+                var btn = document.querySelector('.wb-tab[data-wb="' + m + '"]');
+                if (btn) switchWorkbenchTab(btn, m, true);
+            }, 5000);
+
+            document.addEventListener('keydown', function (e) {
+                if (e.key === 'Escape') {
+                    closeMobileDrawer();
+                    closeHomeLoginModal();
+                }
+            });
+
+            var loginModal = document.getElementById('homeLoginModal');
+            if (loginModal) {
+                loginModal.addEventListener('click', function (e) {
+                    if (e.target === loginModal) closeHomeLoginModal();
+                });
+            }
+
+            document.addEventListener('click', function (e) {
+                var drawer = document.getElementById('mobileNavDrawer');
+                var menuBtn = document.getElementById('mobileMenuBtn');
+                if (drawer && drawer.classList.contains('open') && !drawer.contains(e.target) && (!menuBtn || !menuBtn.contains(e.target))) {
+                    closeMobileDrawer();
+                }
+            });
+        });
+    </script>
+</body>
+</html>

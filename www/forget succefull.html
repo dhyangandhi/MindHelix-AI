@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover">
     <title>Pop-up Example</title>
     <!-- Load Tailwind CSS for general utility classes, though custom CSS is also used -->
     <script src="https://cdn.tailwindcss.com"></script>
@@ -19,7 +19,9 @@
         /* Container styles */
         .container {
             width: 100%;
-            height: 100vh;
+            min-height: 100vh;
+            min-height: 100dvh;
+            padding: max(16px, env(safe-area-inset-top)) 16px max(16px, env(safe-area-inset-bottom));
             background: #3c5077;
             display: flex;
             align-items: center;

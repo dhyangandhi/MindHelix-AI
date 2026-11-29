@@ -3,7 +3,7 @@
 
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover">
     <title>Shadcn UI Component Suite — NUVEXA AI</title>
 
     <!-- Google Fonts & FontAwesome -->
@@ -28,11 +28,13 @@
             background: rgba(15, 23, 42, 0.85);
             backdrop-filter: blur(16px);
             border-bottom: 1px solid var(--border);
-            padding: 20px 40px;
+            padding: max(14px, env(safe-area-inset-top)) clamp(14px, 4vw, 40px) 14px;
             position: sticky;
             top: 0;
             z-index: 100;
             display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
             justify-content: space-between;
             align-items: center;
         }
@@ -41,10 +43,11 @@
             display: flex;
             align-items: center;
             gap: 14px;
+            min-width: 0;
         }
 
         .showcase-title h1 {
-            font-size: 1.35rem;
+            font-size: clamp(1.05rem, 2.5vw, 1.35rem);
             font-weight: 800;
             letter-spacing: -0.03em;
             margin: 0;
@@ -53,10 +56,10 @@
         .showcase-container {
             max-width: 1200px;
             margin: 0 auto;
-            padding: 40px 24px;
+            padding: 28px clamp(12px, 3vw, 24px) max(40px, env(safe-area-inset-bottom));
             display: flex;
             flex-direction: column;
-            gap: 48px;
+            gap: 40px;
         }
 
         .section-header {
@@ -79,18 +82,20 @@
 
         .component-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
-            gap: 24px;
+            grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+            gap: 20px;
         }
 
         .component-box {
             background: var(--card);
             border: 1px solid var(--border);
             border-radius: var(--radius-lg);
-            padding: 24px;
+            padding: clamp(16px, 3vw, 24px);
             display: flex;
             flex-direction: column;
             gap: 16px;
+            min-width: 0;
+            max-width: 100%;
         }
 
         .component-label {

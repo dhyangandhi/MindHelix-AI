@@ -373,14 +373,14 @@
         /* Telemetry & Attack Simulator Split */
         .content-split {
             display: grid;
-            grid-template-columns: 1.15fr 0.85fr;
+            grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
             gap: 24px;
             margin-bottom: 36px;
         }
 
         @media (max-width: 1024px) {
             .content-split {
-                grid-template-columns: 1fr;
+                grid-template-columns: minmax(0, 1fr);
             }
         }
 
@@ -390,12 +390,16 @@
             border-radius: 16px;
             padding: 24px;
             backdrop-filter: blur(12px);
+            min-width: 0;
+            max-width: 100%;
         }
 
         .panel-header {
             display: flex;
             justify-content: space-between;
             align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
             margin-bottom: 20px;
         }
 
@@ -406,11 +410,15 @@
             display: flex;
             align-items: center;
             gap: 10px;
+            min-width: 0;
         }
 
         /* Event Table */
         .table-container {
+            width: 100%;
+            max-width: 100%;
             overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
             max-height: 420px;
             scrollbar-width: thin;
         }
@@ -547,27 +555,22 @@
         /* Cross-Device Responsiveness */
         @media (max-width: 900px) {
             header {
-                padding: 12px 18px;
+                padding: 12px 16px;
                 padding-top: max(12px, env(safe-area-inset-top));
             }
 
             .nav-container {
                 flex-direction: column;
                 align-items: flex-start;
-                gap: 12px;
+                gap: 10px;
             }
 
             .nav-links {
                 width: 100%;
-                gap: 12px;
-                overflow-x: auto;
-                -webkit-overflow-scrolling: touch;
-                scrollbar-width: none;
+                gap: 8px 14px;
+                flex-wrap: wrap;
+                overflow: visible;
                 padding-bottom: 2px;
-            }
-
-            .nav-links::-webkit-scrollbar {
-                display: none;
             }
 
             .nav-link,
@@ -576,8 +579,12 @@
                 flex-shrink: 0;
             }
 
+            .nav-link {
+                font-size: 0.85rem;
+            }
+
             main {
-                padding: 20px 16px;
+                padding: 20px 14px;
             }
         }
 

@@ -90,9 +90,16 @@ code, pre, .font-mono {
     max-width: 1800px;
     margin: 0 auto;
     gap: 1.5rem;
-    grid-template-columns: var(--sidebar-width) auto var(--right-section-width);
+    grid-template-columns: var(--sidebar-width) minmax(0, 1fr) var(--right-section-width);
     padding: 1rem 0;
     min-height: 100vh;
+}
+
+main,
+.right-section,
+.bento-card,
+.cluster-nodes-section {
+    min-width: 0;
 }
 
 /* =========================================================
@@ -460,12 +467,11 @@ main {
 /* 1. Reasoning Hub Card (Col Span 7) */
 .model-selector-bar {
     display: flex;
+    flex-wrap: wrap;
     gap: 0.5rem;
-    overflow-x: auto;
     padding-bottom: 0.6rem;
-    scrollbar-width: none;
+    max-width: 100%;
 }
-.model-selector-bar::-webkit-scrollbar { display: none; }
 
 .model-pill {
     padding: 0.4rem 0.8rem;
@@ -833,7 +839,7 @@ main {
    ========================================================= */
 @media screen and (max-width: 1400px) {
     .container {
-        grid-template-columns: var(--sidebar-width) auto;
+        grid-template-columns: var(--sidebar-width) minmax(0, 1fr);
     }
     .right-section {
         grid-column: 2;
@@ -842,14 +848,32 @@ main {
 
 @media screen and (max-width: 1024px) {
     .container {
-        grid-template-columns: 1fr;
-        width: 95%;
+        display: flex;
+        flex-direction: column;
+        width: 100%;
+        padding: calc(5.25rem + env(safe-area-inset-top)) max(1rem, env(safe-area-inset-right)) calc(1.75rem + env(safe-area-inset-bottom)) max(1rem, env(safe-area-inset-left));
+        gap: 1.25rem;
+    }
+    .right-section {
+        grid-column: auto;
+        width: 100%;
+    }
+    .right-section .right-nav {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        width: 100%;
+        border-radius: 0 0 14px 14px;
+        padding: max(0.7rem, env(safe-area-inset-top)) max(1rem, env(safe-area-inset-right)) 0.7rem max(1rem, env(safe-area-inset-left));
+        z-index: 900;
     }
     aside {
         position: fixed;
         left: -100%;
         top: 0;
         height: 100vh;
+        height: 100dvh;
         width: 270px;
         transition: left 0.3s ease;
         z-index: 1000;
@@ -863,14 +887,14 @@ main {
     .menu-toggle-btn {
         display: block;
     }
-    .col-span-8, .col-span-7, .col-span-6, .col-span-5, .col-span-4 {
-        grid-column: span 12;
+    .col-span-12, .col-span-8, .col-span-7, .col-span-6, .col-span-5, .col-span-4, .col-span-3 {
+        grid-column: 1 / -1;
     }
 }
 
 @media screen and (max-width: 768px) {
     .container {
-        padding: 0.5rem calc(0.5rem + env(safe-area-inset-right)) calc(1.25rem + env(safe-area-inset-bottom)) calc(0.5rem + env(safe-area-inset-left));
+        padding: calc(5rem + env(safe-area-inset-top)) calc(0.75rem + env(safe-area-inset-right)) calc(1.5rem + env(safe-area-inset-bottom)) calc(0.75rem + env(safe-area-inset-left));
         gap: 1rem;
     }
     .main-header .title-group h1 {
@@ -882,7 +906,7 @@ main {
         flex-wrap: wrap;
     }
     .bento-grid {
-        grid-template-columns: 1fr;
+        grid-template-columns: minmax(0, 1fr);
     }
     .col-span-12, .col-span-8, .col-span-7, .col-span-6, .col-span-5, .col-span-4, .col-span-3 {
         grid-column: span 1;

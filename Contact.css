@@ -529,11 +529,35 @@ body {
     }
 }
 
+.contact-container,
+.contact-card,
+.info-sidebar,
+.info-card,
+.info-content {
+    min-width: 0;
+    max-width: 100%;
+}
+
+.info-link {
+    overflow-wrap: anywhere;
+    word-break: break-word;
+}
+
 @media (max-width: 600px) {
     .navbar {
-        padding: 14px 4%;
-        padding-top: max(14px, env(safe-area-inset-top));
-        gap: 10px;
+        padding: 12px max(12px, env(safe-area-inset-left)) 12px max(12px, env(safe-area-inset-right));
+        padding-top: max(12px, env(safe-area-inset-top));
+        gap: 8px;
+        flex-wrap: wrap;
+    }
+
+    .brand {
+        gap: 8px;
+    }
+
+    .brand-icon img {
+        width: 30px;
+        height: 30px;
     }
 
     .brand-text {
@@ -541,20 +565,21 @@ body {
     }
 
     .nav-actions {
-        gap: 8px;
+        gap: 6px;
+        flex-wrap: wrap;
     }
 
     .nav-actions .btn {
         padding: 8px 12px;
-        font-size: 13px;
+        font-size: 12.5px;
     }
 
     .contact-wrapper {
-        padding: 24px 14px 40px;
+        padding: 24px 12px 40px;
     }
 
     .contact-card {
-        padding: 22px 18px;
+        padding: 22px 16px;
         border-radius: 18px;
     }
 
@@ -578,6 +603,17 @@ body {
         flex-direction: column;
         text-align: center;
         gap: 12px;
+    }
+}
+
+@media (max-width: 380px) {
+    .brand-text {
+        font-size: 16px;
+    }
+
+    .nav-actions .btn {
+        padding: 7px 10px;
+        font-size: 12px;
     }
 }
 

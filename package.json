@@ -70,7 +70,8 @@
     "electron": "electron main.js",
     "test": "node bin/firewall.js --test",
     "dataset:build": "node datasets/build_datasets.js",
-    "dataset:eval": "node datasets/evaluate_firewall.js"
+    "dataset:eval": "node datasets/evaluate_firewall.js",
+    "marketing:reels": "node marketing/render_reels.js"
   },
   "type": "commonjs",
   "dependencies": {

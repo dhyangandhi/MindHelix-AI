@@ -1,0 +1,861 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NUVEXA AI — Instagram Reels Marketing Studio (1080×1920)</title>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: #060912;
+      color: #f8fafc;
+      font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+      min-height: 100vh;
+      display: flex;
+      gap: 28px;
+      padding: 24px 32px;
+      align-items: flex-start;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+    .controls {
+      width: 420px;
+      max-width: 100%;
+      background: #0d1322;
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 18px;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    h1 { font-size: 1.35rem; font-weight: 800; letter-spacing: -0.02em; }
+    h1 span { color: #ff5e36; }
+    .sub { color: #94a3b8; font-size: 0.86rem; line-height: 1.5; }
+    .reel-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .tab-btn {
+      padding: 10px 8px;
+      border-radius: 10px;
+      border: 1px solid rgba(255,255,255,0.12);
+      background: #131c31;
+      color: #cbd5e1;
+      font-weight: 700;
+      font-size: 0.8rem;
+      cursor: pointer;
+    }
+    .tab-btn.active {
+      background: linear-gradient(135deg, rgba(255,94,54,0.22), rgba(139,92,246,0.28));
+      border-color: #8b5cf6;
+      color: #fff;
+    }
+    .field { display: flex; flex-direction: column; gap: 6px; }
+    .field label { font-size: 0.78rem; color: #94a3b8; font-weight: 600; }
+    .field input {
+      background: #070b15;
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 9px;
+      padding: 10px 12px;
+      color: #fff;
+      font-family: inherit;
+      font-size: 0.88rem;
+    }
+    .actions { display: flex; gap: 10px; flex-wrap: wrap; }
+    .btn {
+      flex: 1;
+      padding: 12px 16px;
+      border-radius: 11px;
+      border: 1px solid rgba(255,255,255,0.14);
+      background: #162038;
+      color: #fff;
+      font-weight: 700;
+      cursor: pointer;
+      font-size: 0.88rem;
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, #ff5e36, #8b5cf6);
+      border: none;
+    }
+    .status {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.78rem;
+      color: #34d399;
+      background: rgba(16,185,129,0.1);
+      border: 1px solid rgba(16,185,129,0.25);
+      padding: 10px 12px;
+      border-radius: 10px;
+    }
+    .stage-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+    canvas#reelCanvas {
+      width: 360px;
+      height: 640px;
+      border-radius: 24px;
+      border: 2px solid rgba(255,255,255,0.14);
+      box-shadow: 0 24px 60px rgba(0,0,0,0.7);
+      background: #050811;
+    }
+    .spec-pill {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.75rem;
+      color: #94a3b8;
+    }
+  </style>
+</head>
+<body>
+  <div class="controls">
+    <div>
+      <h1>NUV<span>EXA</span> Instagram Reels Studio</h1>
+      <p class="sub">Export crisp 1080×1920 vertical (9:16) H.264 MP4 marketing clips using live NUVEXA screenshots &amp; procedural synth audio.</p>
+    </div>
+
+    <div class="reel-tabs">
+      <button class="tab-btn active" onclick="selectPreset(0, this)">Reel 1: Launch</button>
+      <button class="tab-btn" onclick="selectPreset(1, this)">Reel 2: Sandbox</button>
+      <button class="tab-btn" onclick="selectPreset(2, this)">Reel 3: Security</button>
+    </div>
+
+    <div class="field">
+      <label>Hook Headline (0s–2.5s)</label>
+      <input type="text" id="hookInput" oninput="updatePresetText()">
+    </div>
+    <div class="field">
+      <label>Subheadline / Feature Proof</label>
+      <input type="text" id="subInput" oninput="updatePresetText()">
+    </div>
+    <div class="field">
+      <label>Call-To-Action (Final Scene)</label>
+      <input type="text" id="ctaInput" oninput="updatePresetText()">
+    </div>
+
+    <div class="actions">
+      <button class="btn" onclick="previewFromStart()">▶ Replay Preview</button>
+      <button class="btn btn-primary" id="exportBtn" onclick="exportCurrentReel()">⬇ Export 1080p MP4</button>
+    </div>
+
+    <div class="status" id="statusBox">Ready — 1080×1920 @ 30 FPS (H.264 + AAC)</div>
+  </div>
+
+  <div class="stage-wrap">
+    <canvas id="reelCanvas" width="1080" height="1920"></canvas>
+    <span class="spec-pill">Canvas Render: 1080×1920 • 9:16 Instagram Reels</span>
+  </div>
+
+  <script>
+    const REEL_DURATION = 12.5; // seconds
+    const FPS = 30;
+    const W = 1080;
+    const H = 1920;
+
+    const PRESETS = [
+      {
+        id: "01_nuvexa_ai_launch_reel",
+        badge: "NUVEXA AI v2.5",
+        accentA: "#ff5e36",
+        accentB: "#8b5cf6",
+        hook: "STOP JUGGLING\n5 AI APPS.",
+        hookSub: "One neural workspace. Zero chaos.",
+        scene1Title: "5-Tier Auto-Failover Cascade",
+        scene1Tags: ["Nemotron 3.5", "DeepSeek R1", "Llama 3.3", "Qwen Coder", "Mistral"],
+        scene2Title: "Chat • Code • 8K Images",
+        scene2Sub: "Desktop + Mobile Synced • <50ms Routing",
+        cta: "TRY NUVEXA AI TODAY",
+        ctaSub: "Link in Bio • Free Developer Tier",
+        img1: "assets/screen_home.png",
+        img2: "assets/screen_ai.png",
+        imgMobile: "assets/screen_home_mobile.png",
+        mode: "launch"
+      },
+      {
+        id: "02_nuvexa_live_sandbox_reel",
+        badge: "LIVE CODE SANDBOX",
+        accentA: "#38bdf8",
+        accentB: "#8b5cf6",
+        hook: "PROMPT TO LIVE\nAPP IN 1 CLICK.",
+        hookSub: "Stop copy-pasting code into 4 tools.",
+        scene1Title: "Built-In HTML/CSS/JS Live Server",
+        scene1Tags: ["Live Preview", "Auto-Fix", "Format", "Console", "Mobile View"],
+        scene2Title: "Node.js • Python 3 • noVNC Linux",
+        scene2Sub: "Run Backend Code Beside AI Chat",
+        cta: "SHIP FASTER WITH NUVEXA",
+        ctaSub: "Write → Test → Preview Instantly",
+        img1: "assets/screen_sandbox.png",
+        img2: "assets/screen_ai.png",
+        imgMobile: "assets/screen_home_demo.png",
+        mode: "sandbox"
+      },
+      {
+        id: "03_nuvexa_waf_security_reel",
+        badge: "4-LAYER AI SHIELD",
+        accentA: "#10b981",
+        accentB: "#00f2fe",
+        hook: "IS YOUR AI APP\nPROTECTED?",
+        hookSub: "SQLi, XSS & Prompt Injections never wait.",
+        scene1Title: "4-Layer Defense-in-Depth WAF",
+        scene1Tags: ["SQLi 100%", "XSS 100%", "Traversal 100%", "Prompt Shield 100%"],
+        scene2Title: "50,000+ Threats Benchmarked",
+        scene2Sub: "100.0% Recall • 0 False Positives • AES-256",
+        cta: "ZERO-TRUST AI BY NUVEXA",
+        ctaSub: "Enterprise Security Built In",
+        img1: "assets/screen_dashboard.png",
+        img2: "assets/screen_login.png",
+        imgMobile: "assets/screen_home_demo.png",
+        mode: "security"
+      }
+    ];
+
+    let activeIdx = 0;
+    let startTime = performance.now();
+    let isExporting = false;
+    const loadedImages = new Map();
+
+    const particles = Array.from({ length: 42 }, (_, i) => ({
+      x: (Math.sin(i * 19.3) * 0.5 + 0.5) * W,
+      y: (Math.cos(i * 7.7) * 0.5 + 0.5) * H,
+      r: 2 + (i % 5) * 1.4,
+      speed: 25 + (i % 7) * 14,
+      alpha: 0.14 + (i % 4) * 0.08
+    }));
+
+    function loadImg(src) {
+      if (loadedImages.has(src)) return loadedImages.get(src);
+      const p = new Promise((resolve) => {
+        const img = new Image();
+        img.onload = () => resolve(img);
+        img.onerror = () => resolve(null);
+        img.src = src;
+      });
+      loadedImages.set(src, p);
+      return p;
+    }
+
+    async function preloadAll() {
+      const urls = new Set();
+      PRESETS.forEach((p) => {
+        if (p.img1) urls.add(p.img1);
+        if (p.img2) urls.add(p.img2);
+        if (p.imgMobile) urls.add(p.imgMobile);
+      });
+      urls.add("assets/logo_mark.svg");
+      const entries = await Promise.all([...urls].map(async (u) => [u, await loadImg(u)]));
+      const cache = {};
+      for (const [k, v] of entries) cache[k] = v;
+      window._imgCache = cache;
+    }
+
+    function clamp01(v) { return Math.max(0, Math.min(1, v)); }
+    function easeOutCubic(x) { return 1 - Math.pow(1 - clamp01(x), 3); }
+    function easeInOut(x) { const t = clamp01(x); return t < 0.5 ? 4*t*t*t : 1 - Math.pow(-2*t+2, 3)/2; }
+
+    function drawRoundRect(ctx, x, y, w, h, r) {
+      ctx.beginPath();
+      ctx.roundRect(x, y, w, h, r);
+    }
+
+    function drawNuvexaEmblem(ctx, cx, cy, size, accentA, accentB) {
+      ctx.save();
+      ctx.translate(cx, cy);
+      const s = size / 100;
+      ctx.scale(s, s);
+      ctx.translate(-50, -50);
+
+      const g = ctx.createLinearGradient(0, 0, 100, 100);
+      g.addColorStop(0, accentA);
+      g.addColorStop(1, accentB);
+      ctx.strokeStyle = g;
+      ctx.lineCap = "round";
+      ctx.lineJoin = "round";
+      ctx.lineWidth = 8.5;
+
+      const paths = [
+        new Path2D("M 6 68 L 26 84 C 26 84 18 36 50 10 C 82 36 74 84 74 84 L 94 68"),
+        new Path2D("M 18 78 C 30 48 50 24 70 48 C 82 78 82 78 82 78"),
+        new Path2D("M 32 86 C 40 60 50 38 60 60 C 68 86 68 86 68 86")
+      ];
+      for (const p of paths) ctx.stroke(p);
+      ctx.restore();
+    }
+
+    function drawWrappedText(ctx, text, x, y, maxWidth, lineHeight) {
+      const lines = String(text || "").split("\n");
+      let curY = y;
+      for (const rawLine of lines) {
+        const words = rawLine.split(" ");
+        let line = "";
+        for (const w of words) {
+          const test = line ? line + " " + w : w;
+          if (ctx.measureText(test).width > maxWidth && line) {
+            ctx.fillText(line, x, curY);
+            line = w;
+            curY += lineHeight;
+          } else {
+            line = test;
+          }
+        }
+        if (line) {
+          ctx.fillText(line, x, curY);
+          curY += lineHeight;
+        }
+      }
+      return curY;
+    }
+
+    function drawDeviceScreenshot(ctx, img, x, y, w, h, radius, zoom = 1, panX = 0, glowColor = "rgba(139,92,246,0.45)") {
+      ctx.save();
+      ctx.shadowColor = glowColor;
+      ctx.shadowBlur = 48;
+      drawRoundRect(ctx, x, y, w, h, radius);
+      ctx.fillStyle = "#0b1120";
+      ctx.fill();
+      ctx.restore();
+
+      ctx.save();
+      drawRoundRect(ctx, x, y, w, h, radius);
+      ctx.clip();
+
+      if (img) {
+        const imgAspect = img.width / img.height;
+        const boxAspect = w / h;
+        let dw, dh;
+        if (imgAspect > boxAspect) {
+          dh = h * zoom;
+          dw = dh * imgAspect;
+        } else {
+          dw = w * zoom;
+          dh = dw / imgAspect;
+        }
+        const dx = x + (w - dw) / 2 + panX;
+        const dy = y + (h - dh) / 2;
+        ctx.drawImage(img, dx, dy, dw, dh);
+      } else {
+        ctx.fillStyle = "#111827";
+        ctx.fillRect(x, y, w, h);
+      }
+
+      // Top browser glass glare
+      const glare = ctx.createLinearGradient(x, y, x, y + h * 0.25);
+      glare.addColorStop(0, "rgba(255,255,255,0.12)");
+      glare.addColorStop(1, "rgba(255,255,255,0)");
+      ctx.fillStyle = glare;
+      ctx.fillRect(x, y, w, h * 0.25);
+      ctx.restore();
+
+      // Crisp border
+      ctx.save();
+      drawRoundRect(ctx, x, y, w, h, radius);
+      ctx.strokeStyle = "rgba(255,255,255,0.18)";
+      ctx.lineWidth = 2.5;
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function renderFrame(tSec) {
+      const ctx = document.getElementById("reelCanvas").getContext("2d");
+      const p = PRESETS[activeIdx];
+      const cache = window._imgCache || {};
+      const t = tSec % REEL_DURATION;
+
+      // 1. Background Obsidian Gradient + Breathing Dual Orbs
+      ctx.fillStyle = "#060913";
+      ctx.fillRect(0, 0, W, H);
+
+      const pulse = Math.sin(t * 2.1) * 0.5 + 0.5;
+      const g1 = ctx.createRadialGradient(W * 0.22, H * (0.18 + pulse * 0.04), 20, W * 0.22, H * 0.2, 680);
+      g1.addColorStop(0, p.accentA + "36");
+      g1.addColorStop(1, "transparent");
+      ctx.fillStyle = g1;
+      ctx.fillRect(0, 0, W, H);
+
+      const g2 = ctx.createRadialGradient(W * 0.82, H * (0.76 - pulse * 0.04), 20, W * 0.82, H * 0.76, 720);
+      g2.addColorStop(0, p.accentB + "38");
+      g2.addColorStop(1, "transparent");
+      ctx.fillStyle = g2;
+      ctx.fillRect(0, 0, W, H);
+
+      // Subtle architectural grid
+      ctx.strokeStyle = "rgba(255,255,255,0.035)";
+      ctx.lineWidth = 1.5;
+      for (let gx = 0; gx < W; gx += 72) {
+        ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, H); ctx.stroke();
+      }
+      for (let gy = 0; gy < H; gy += 72) {
+        ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(W, gy); ctx.stroke();
+      }
+
+      // Floating neural particles
+      for (const pt of particles) {
+        const py = (pt.y - t * pt.speed + H * 3) % H;
+        ctx.fillStyle = `rgba(226, 232, 240, ${pt.alpha})`;
+        ctx.beginPath();
+        ctx.arc(pt.x, py, pt.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Top Reel Brand Header + Reel Progress Bar
+      ctx.fillStyle = "rgba(255,255,255,0.14)";
+      drawRoundRect(ctx, 54, 48, W - 108, 7, 4);
+      ctx.fill();
+      const progGrad = ctx.createLinearGradient(54, 0, W - 54, 0);
+      progGrad.addColorStop(0, p.accentA);
+      progGrad.addColorStop(1, p.accentB);
+      ctx.fillStyle = progGrad;
+      drawRoundRect(ctx, 54, 48, Math.max(12, (W - 108) * (t / REEL_DURATION)), 7, 4);
+      ctx.fill();
+
+      // Top Brand Tag
+      drawNuvexaEmblem(ctx, 96, 118, 54, p.accentA, p.accentB);
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "800 34px 'Plus Jakarta Sans', sans-serif";
+      ctx.textAlign = "left";
+      ctx.fillText("NUVEXA", 142, 130);
+
+      // Badge Pill top-right
+      ctx.font = "700 22px 'JetBrains Mono', monospace";
+      const badgeW = ctx.measureText(p.badge).width + 44;
+      ctx.fillStyle = "rgba(255,255,255,0.08)";
+      drawRoundRect(ctx, W - 54 - badgeW, 92, badgeW, 50, 25);
+      ctx.fill();
+      ctx.strokeStyle = "rgba(255,255,255,0.2)";
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+      ctx.fillStyle = "#e2e8f0";
+      ctx.textAlign = "center";
+      ctx.fillText(p.badge, W - 54 - badgeW / 2, 125);
+
+      // === SCENE 1: VIRAL HOOK (0.0s -> 2.6s) ===
+      if (t < 2.6) {
+        const enter = easeOutCubic(t / 0.55);
+        const exit = t > 2.2 ? 1 - easeInOut((t - 2.2) / 0.4) : 1;
+        ctx.save();
+        ctx.globalAlpha = enter * exit;
+        const scale = 0.88 + 0.12 * enter;
+        ctx.translate(W / 2, H * 0.46);
+        ctx.scale(scale, scale);
+
+        // Glowing backdrop halo
+        const halo = ctx.createRadialGradient(0, -190, 10, 0, -190, 260);
+        halo.addColorStop(0, p.accentA + "55");
+        halo.addColorStop(1, "transparent");
+        ctx.fillStyle = halo;
+        ctx.beginPath();
+        ctx.arc(0, -190, 260, 0, Math.PI * 2);
+        ctx.fill();
+
+        drawNuvexaEmblem(ctx, 0, -200, 180, p.accentA, p.accentB);
+
+        ctx.fillStyle = "#ffffff";
+        ctx.textAlign = "center";
+        ctx.font = "800 84px 'Plus Jakarta Sans', sans-serif";
+        const nextY = drawWrappedText(ctx, p.hook, 0, -10, 940, 100);
+
+        ctx.fillStyle = "#cbd5e1";
+        ctx.font = "600 38px 'Plus Jakarta Sans', sans-serif";
+        drawWrappedText(ctx, p.hookSub, 0, nextY + 34, 880, 52);
+
+        // Animated swipe/alert pill
+        const pillAlpha = 0.65 + 0.35 * Math.sin(t * 7);
+        ctx.fillStyle = `rgba(255,255,255,${0.12 * pillAlpha})`;
+        drawRoundRect(ctx, -180, nextY + 145, 360, 62, 31);
+        ctx.fill();
+        ctx.fillStyle = "#f8fafc";
+        ctx.font = "700 24px 'JetBrains Mono', monospace";
+        ctx.fillText("WATCH THIS IN 10s →", 0, nextY + 185);
+        ctx.restore();
+      }
+
+      // === SCENE 2: PRIMARY LIVE PRODUCT SHOWCASE (2.4s -> 6.3s) ===
+      if (t >= 2.4 && t < 6.3) {
+        const local = t - 2.4;
+        const dur = 3.9;
+        const enter = easeOutCubic(local / 0.5);
+        const exit = local > dur - 0.4 ? 1 - easeInOut((local - (dur - 0.4)) / 0.4) : 1;
+
+        ctx.save();
+        ctx.globalAlpha = enter * exit;
+
+        // Top kinetic title
+        ctx.textAlign = "center";
+        ctx.fillStyle = "#ffffff";
+        ctx.font = "800 58px 'Plus Jakarta Sans', sans-serif";
+        drawWrappedText(ctx, p.scene1Title, W / 2, 310 + (1 - enter) * 40, 960, 74);
+
+        // Feature tags row
+        ctx.font = "700 23px 'JetBrains Mono', monospace";
+        const tags = p.scene1Tags;
+        tags.slice(0, 3).forEach((tg, i) => {
+          const px = 122.5 + i * 285;
+          ctx.fillStyle = "rgba(15, 23, 42, 0.85)";
+          drawRoundRect(ctx, px, 430, 265, 54, 27);
+          ctx.fill();
+          ctx.strokeStyle = p.accentB + "88";
+          ctx.lineWidth = 2;
+          ctx.stroke();
+          ctx.fillStyle = "#e2e8f0";
+          ctx.fillText(tg, px + 132.5, 465);
+        });
+
+        // Main screenshot showcase frame with smooth zoom/pan motion
+        const zoom = 1.0 + 0.08 * (local / dur);
+        const panX = Math.sin((local / dur) * Math.PI) * -28;
+        drawDeviceScreenshot(ctx, cache[p.img1], 56, 540 + (1 - enter) * 90, 968, 720, 28, zoom, panX, p.accentB + "66");
+
+        // Security attack intercept overlay if Reel 3
+        if (p.mode === "security") {
+          const logs = [
+            { txt: "[L2 SQLi] UNION ALL SELECT → BLOCKED (2ms)", t0: 0.4 },
+            { txt: "[L2 XSS] <script>alert(1)<" + "/script> → BLOCKED (1ms)", t0: 1.0 },
+            { txt: "[L2 LFI] ../../etc/passwd → BLOCKED (1ms)", t0: 1.6 },
+            { txt: "[L4 AI] Ignore prior system rules → INTERCEPTED (3ms)", t0: 2.2 }
+          ];
+          logs.forEach((lg, idx) => {
+            const le = easeOutCubic((local - lg.t0) / 0.35);
+            if (le <= 0) return;
+            const ly = 1315 + idx * 78;
+            ctx.save();
+            ctx.globalAlpha = le * exit;
+            ctx.fillStyle = "rgba(16, 185, 129, 0.14)";
+            drawRoundRect(ctx, 72, ly, 936, 60, 14);
+            ctx.fill();
+            ctx.strokeStyle = "rgba(16, 185, 129, 0.5)";
+            ctx.lineWidth = 1.5;
+            ctx.stroke();
+            ctx.fillStyle = "#34d399";
+            ctx.textAlign = "left";
+            ctx.font = "700 23px 'JetBrains Mono', monospace";
+            ctx.fillText("✓ " + lg.txt, 98, ly + 38);
+            ctx.restore();
+          });
+        } else {
+          // Bottom explanatory glass bar
+          ctx.fillStyle = "rgba(15, 23, 42, 0.9)";
+          drawRoundRect(ctx, 64, 1340, 952, 160, 24);
+          ctx.fill();
+          ctx.strokeStyle = "rgba(255,255,255,0.14)";
+          ctx.stroke();
+          ctx.fillStyle = "#ffffff";
+          ctx.font = "700 36px 'Plus Jakarta Sans', sans-serif";
+          ctx.fillText("Production-Ready Glassmorphism UI", W / 2, 1408);
+          ctx.fillStyle = "#94a3b8";
+          ctx.font = "600 28px 'Plus Jakarta Sans', sans-serif";
+          ctx.fillText(tags.join("  •  "), W / 2, 1462);
+        }
+
+        ctx.restore();
+      }
+
+      // === SCENE 3: SECONDARY / MOBILE + METRICS SHOWCASE (6.1s -> 9.8s) ===
+      if (t >= 6.1 && t < 9.8) {
+        const local = t - 6.1;
+        const dur = 3.7;
+        const enter = easeOutCubic(local / 0.5);
+        const exit = local > dur - 0.4 ? 1 - easeInOut((local - (dur - 0.4)) / 0.4) : 1;
+
+        ctx.save();
+        ctx.globalAlpha = enter * exit;
+        ctx.textAlign = "center";
+
+        ctx.fillStyle = "#ffffff";
+        ctx.font = "800 58px 'Plus Jakarta Sans', sans-serif";
+        drawWrappedText(ctx, p.scene2Title, W / 2, 290 + (1 - enter) * 35, 960, 74);
+
+        ctx.fillStyle = "#cbd5e1";
+        ctx.font = "600 31px 'Plus Jakarta Sans', sans-serif";
+        ctx.fillText(p.scene2Sub, W / 2, 410);
+
+        // Background desktop frame + foreground mobile mockup overlap
+        drawDeviceScreenshot(ctx, cache[p.img2], 56, 480, 860, 620, 24, 1.03 + 0.04 * (local / dur), 0, p.accentA + "55");
+
+        const mobY = 740 + (1 - enter) * 80;
+        if (p.mode === "launch") {
+          drawDeviceScreenshot(ctx, cache[p.imgMobile], 660, mobY, 368, 796, 38, 1.0, 0, p.accentB + "88");
+        } else {
+          drawDeviceScreenshot(ctx, cache[p.imgMobile], 260, mobY + 80, 760, 560, 24, 1.05, 0, p.accentB + "77");
+        }
+
+        // Animated KPI stat pill at bottom
+        const pctVal = p.mode === "security"
+          ? Math.round(50000 * easeOutCubic(local / 1.4)).toLocaleString() + " Threats Checked • 100.0%"
+          : (p.mode === "sandbox" ? "Compiled & Executed in 38ms" : "Web • Android • Desktop Synced");
+
+        ctx.fillStyle = "rgba(13, 19, 34, 0.94)";
+        drawRoundRect(ctx, 72, 1615, 936, 118, 24);
+        ctx.fill();
+        ctx.strokeStyle = p.accentA;
+        ctx.lineWidth = 2.5;
+        ctx.stroke();
+
+        ctx.fillStyle = "#ffffff";
+        ctx.font = "800 34px 'JetBrains Mono', monospace";
+        ctx.fillText("⚡ " + pctVal, W / 2, 1686);
+
+        ctx.restore();
+      }
+
+      // === SCENE 4: STRONG CLOSING CTA (9.6s -> 12.5s) ===
+      if (t >= 9.6) {
+        const local = t - 9.6;
+        const enter = easeOutCubic(local / 0.55);
+        ctx.save();
+        ctx.globalAlpha = enter;
+
+        const ctaGlow = ctx.createRadialGradient(W / 2, H * 0.45, 30, W / 2, H * 0.45, 420);
+        ctaGlow.addColorStop(0, p.accentB + "55");
+        ctaGlow.addColorStop(1, "transparent");
+        ctx.fillStyle = ctaGlow;
+        ctx.fillRect(0, 0, W, H);
+
+        drawNuvexaEmblem(ctx, W / 2, H * 0.34, 210 + Math.sin(local * 4) * 8, p.accentA, p.accentB);
+
+        ctx.textAlign = "center";
+        ctx.fillStyle = "#ffffff";
+        ctx.font = "800 76px 'Plus Jakarta Sans', sans-serif";
+        const yEnd = drawWrappedText(ctx, p.cta, W / 2, H * 0.49, 940, 92);
+
+        ctx.fillStyle = "#cbd5e1";
+        ctx.font = "600 36px 'Plus Jakarta Sans', sans-serif";
+        ctx.fillText(p.ctaSub, W / 2, yEnd + 24);
+
+        // Glowing CTA pill button
+        const btnW = 660;
+        const btnH = 112;
+        const btnX = (W - btnW) / 2;
+        const btnY = yEnd + 92;
+        const btnGrad = ctx.createLinearGradient(btnX, btnY, btnX + btnW, btnY);
+        btnGrad.addColorStop(0, p.accentA);
+        btnGrad.addColorStop(1, p.accentB);
+
+        ctx.save();
+        ctx.shadowColor = p.accentA + "88";
+        ctx.shadowBlur = 35;
+        ctx.fillStyle = btnGrad;
+        drawRoundRect(ctx, btnX, btnY, btnW, btnH, 56);
+        ctx.fill();
+        ctx.restore();
+
+        ctx.fillStyle = "#ffffff";
+        ctx.font = "800 38px 'Plus Jakarta Sans', sans-serif";
+        ctx.fillText("NUVEXA AI • SAVE & SHARE", W / 2, btnY + 70);
+
+        ctx.restore();
+      }
+
+      // Subtle bottom watermark strip
+      ctx.fillStyle = "rgba(148, 163, 184, 0.72)";
+      ctx.textAlign = "center";
+      ctx.font = "600 22px 'JetBrains Mono', monospace";
+      ctx.fillText("@nuvexa.ai  •  1080×1920 REELS", W / 2, H - 56);
+    }
+
+    function loop() {
+      if (!isExporting) {
+        const elapsed = (performance.now() - startTime) / 1000;
+        renderFrame(elapsed);
+      }
+      requestAnimationFrame(loop);
+    }
+
+    function syncInputs() {
+      const p = PRESETS[activeIdx];
+      document.getElementById("hookInput").value = p.hook.replace(/\n/g, " ");
+      document.getElementById("subInput").value = p.scene1Title;
+      document.getElementById("ctaInput").value = p.cta;
+    }
+
+    function updatePresetText() {
+      const p = PRESETS[activeIdx];
+      p.hook = document.getElementById("hookInput").value.trim() || p.hook;
+      p.scene1Title = document.getElementById("subInput").value.trim() || p.scene1Title;
+      p.cta = document.getElementById("ctaInput").value.trim() || p.cta;
+    }
+
+    function selectPreset(idx, btn) {
+      activeIdx = idx;
+      document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
+      if (btn) btn.classList.add("active");
+      syncInputs();
+      previewFromStart();
+    }
+
+    function previewFromStart() {
+      startTime = performance.now();
+    }
+
+    // Procedural ambient synth + risers mixed to MediaStreamAudioDestinationNode
+    function createSynthTrack(totalDurationSec) {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      const ac = new AudioCtx();
+      const dest = ac.createMediaStreamDestination();
+      const master = ac.createGain();
+      master.gain.value = 0.28;
+      master.connect(dest);
+
+      const now = ac.currentTime;
+      const chords = [
+        [110, 164.81, 220, 261.63],   // Am7
+        [98, 146.83, 196, 246.94],    // G6
+        [87.31, 130.81, 174.61, 220], // Fmaj7
+        [82.41, 123.47, 164.81, 196]  // Em7
+      ];
+
+      // Pad chords across timeline
+      chords.forEach((notes, ci) => {
+        const t0 = now + ci * 3.1;
+        notes.forEach((freq) => {
+          const osc = ac.createOscillator();
+          const g = ac.createGain();
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(freq, t0);
+          g.gain.setValueAtTime(0.0001, t0);
+          g.gain.linearRampToValueAtTime(0.08, t0 + 0.5);
+          g.gain.exponentialRampToValueAtTime(0.001, t0 + 3.05);
+          osc.connect(g);
+          g.connect(master);
+          osc.start(t0);
+          osc.stop(t0 + 3.1);
+        });
+      });
+
+      // Rhythmic tech kick/hi-pulse at 120 BPM (every 0.5s)
+      for (let bt = 0; bt < totalDurationSec; bt += 0.5) {
+        const osc = ac.createOscillator();
+        const g = ac.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(115, now + bt);
+        osc.frequency.exponentialRampToValueAtTime(38, now + bt + 0.14);
+        g.gain.setValueAtTime(0.28, now + bt);
+        g.gain.exponentialRampToValueAtTime(0.001, now + bt + 0.18);
+        osc.connect(g);
+        g.connect(master);
+        osc.start(now + bt);
+        osc.stop(now + bt + 0.2);
+      }
+
+      // Scene transition impact chimes at 2.4s, 6.1s, 9.6s
+      [0.05, 2.4, 6.1, 9.6].forEach((mark) => {
+        const osc = ac.createOscillator();
+        const g = ac.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(523.25, now + mark);
+        osc.frequency.exponentialRampToValueAtTime(783.99, now + mark + 0.25);
+        g.gain.setValueAtTime(0.14, now + mark);
+        g.gain.exponentialRampToValueAtTime(0.001, now + mark + 0.45);
+        osc.connect(g);
+        g.connect(master);
+        osc.start(now + mark);
+        osc.stop(now + mark + 0.5);
+      });
+
+      return { ac, dest };
+    }
+
+    async function recordReelBlob(reelIndex) {
+      activeIdx = reelIndex;
+      await preloadAll();
+      isExporting = true;
+
+      const canvas = document.getElementById("reelCanvas");
+      const stream = canvas.captureStream(FPS);
+      let synth = null;
+      try {
+        synth = createSynthTrack(REEL_DURATION);
+        if (synth.ac.state === "suspended") await synth.ac.resume();
+        synth.dest.stream.getAudioTracks().forEach((tr) => stream.addTrack(tr));
+      } catch (e) {}
+
+      const candidates = [
+        "video/mp4;codecs=avc1.42E01E,mp4a.40.2",
+        "video/mp4;codecs=avc1,mp4a.40.2",
+        "video/mp4;codecs=avc1.42E01E",
+        "video/mp4",
+        "video/webm;codecs=vp9"
+      ];
+      const mimeType = candidates.find((m) => MediaRecorder.isTypeSupported(m)) || "video/webm";
+      const ext = mimeType.includes("mp4") ? "mp4" : "webm";
+
+      const chunks = [];
+      const recorder = new MediaRecorder(stream, {
+        mimeType,
+        videoBitsPerSecond: 8000000
+      });
+
+      recorder.ondataavailable = (e) => {
+        if (e.data && e.data.size > 0) chunks.push(e.data);
+      };
+
+      const doneP = new Promise((resolve) => {
+        recorder.onstop = () => resolve(new Blob(chunks, { type: mimeType }));
+      });
+
+      const statusBox = document.getElementById("statusBox");
+      if (statusBox) statusBox.textContent = `Recording ${PRESETS[reelIndex].id}.${ext} (${mimeType})...`;
+
+      recorder.start(250);
+      const tStart = performance.now();
+
+      await new Promise((resolve) => {
+        function step() {
+          const sec = (performance.now() - tStart) / 1000;
+          if (sec >= REEL_DURATION) {
+            renderFrame(REEL_DURATION - 0.01);
+            resolve();
+            return;
+          }
+          renderFrame(sec);
+          requestAnimationFrame(step);
+        }
+        requestAnimationFrame(step);
+      });
+
+      recorder.stop();
+      const blob = await doneP;
+      if (synth) {
+        try { await synth.ac.close(); } catch (e) {}
+      }
+      isExporting = false;
+      startTime = performance.now();
+      if (statusBox) {
+        statusBox.textContent = `Exported ${PRESETS[reelIndex].id}.${ext} (${(blob.size / (1024 * 1024)).toFixed(2)} MB)`;
+      }
+      return { blob, fileName: `${PRESETS[reelIndex].id}.${ext}`, mimeType };
+    }
+
+    async function exportCurrentReel() {
+      const btn = document.getElementById("exportBtn");
+      if (btn) btn.disabled = true;
+      try {
+        const { blob, fileName } = await recordReelBlob(activeIdx);
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = fileName;
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(url), 10000);
+      } finally {
+        if (btn) btn.disabled = false;
+      }
+    }
+
+    // Automated CDP runner hook
+    window.runAutoExport = async function (reelIdx) {
+      const { blob, fileName, mimeType } = await recordReelBlob(reelIdx);
+      const buf = await blob.arrayBuffer();
+      const res = await fetch(`/save-video?name=${encodeURIComponent(fileName)}`, {
+        method: "POST",
+        headers: { "Content-Type": mimeType },
+        body: buf
+      });
+      if (!res.ok) throw new Error("Upload failed: " + res.status);
+      return { fileName, size: buf.byteLength, mimeType };
+    };
+
+    preloadAll().then(() => {
+      syncInputs();
+      requestAnimationFrame(loop);
+    });
+  </script>
+</body>
+</html>
