@@ -1,11 +1,10 @@
 apply plugin: 'com.android.application'
 
 android {
-    namespace = ""io.github.dhyangandhi.mindhelixai"
-"
-    compileSdk = rootProject.ext.compileSdkVersion
+    namespace = "github.dhyangandhi.mindhelixai"
+     compileSdk = rootProject.ext.compileSdkVersion
     defaultConfig {
-        applicationId "io.github.dhyangandhi.mindhelixai"
+        applicationId "github.dhyangandhi.mindhelixai"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
         versionCode 1
