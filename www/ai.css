@@ -165,14 +165,6 @@ html, body {
     color: var(--primary-red);
 }
 
-.brand-tier-badge {
-    font-size: 9px;
-    font-weight: 700;
-    letter-spacing: 0.8px;
-    color: var(--secondary-purple);
-    text-transform: uppercase;
-}
-
 .sidebar-collapse-btn {
     width: 30px;
     height: 30px;
@@ -339,17 +331,6 @@ html, body {
 
 .quick-nav-link:hover i {
     color: var(--primary-red);
-}
-
-.nav-pill-waf {
-    margin-left: auto;
-    background: rgba(239, 41, 41, 0.15);
-    border: 1px solid rgba(239, 41, 41, 0.3);
-    color: var(--primary-red);
-    font-size: 10px;
-    font-weight: 700;
-    border-radius: 4px;
-    padding: 2px 6px;
 }
 
 /* Sessions List & Date Grouping */
@@ -744,15 +725,6 @@ html, body {
     animation: pulseDot 2s infinite ease-in-out;
 }
 
-.status-latency-pill {
-    font-size: 10px;
-    font-family: var(--font-mono);
-    color: var(--text-muted);
-    background: rgba(255, 255, 255, 0.05);
-    padding: 1px 5px;
-    border-radius: 4px;
-}
-
 /* Model Selector in Navbar */
 .nav-center-cluster {
     position: relative;
@@ -799,13 +771,6 @@ html, body {
     display: flex;
     flex-direction: column;
     text-align: left;
-}
-
-.model-caption {
-    font-size: 8.5px;
-    font-weight: 700;
-    color: var(--secondary-purple);
-    letter-spacing: 0.6px;
 }
 
 .model-display-name {
@@ -1518,9 +1483,16 @@ html, body {
     color: var(--text-primary);
 }
 
+.composer-tool-btn:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+    pointer-events: none;
+}
+
 .composer-tool-btn.mic-btn.recording {
     color: var(--primary-red);
     background: var(--primary-red-subtle);
+    border: 1px solid var(--primary-red-border);
     animation: micPulse 1.2s infinite ease-in-out;
 }
 

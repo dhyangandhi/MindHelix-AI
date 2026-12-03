@@ -19,7 +19,7 @@ module.exports = {
       "X-Content-Type-Options": "nosniff",
       "Strict-Transport-Security": "max-age=31536000; includeSubDomains; preload",
       "Referrer-Policy": "strict-origin-when-cross-origin",
-      "Permissions-Policy": "camera=(), microphone=(), geolocation=()",
+      "Permissions-Policy": "camera=(), microphone=(self), geolocation=()",
       "X-XSS-Protection": "1; mode=block",
       "X-Firewall-Architecture": "NUVEXA-4Layers-v2.0"
     },

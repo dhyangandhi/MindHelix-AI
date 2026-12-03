@@ -1,4 +1,4 @@
-const { app, BrowserWindow } = require("electron");
+const { app, BrowserWindow, session } = require("electron");
 const path = require("path");
 const http = require("http");
 
@@ -42,5 +42,14 @@ function createWindow() {
 }
 
 app.whenReady().then(() => {
+  if (session && session.defaultSession) {
+    const allowedPermissions = new Set(["media", "audioCapture", "clipboard-read", "clipboard-sanitized-write", "fullscreen"]);
+    session.defaultSession.setPermissionCheckHandler((webContents, permission) => {
+      return allowedPermissions.has(permission);
+    });
+    session.defaultSession.setPermissionRequestHandler((webContents, permission, callback) => {
+      callback(allowedPermissions.has(permission));
+    });
+  }
   createWindow();
 });

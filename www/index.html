@@ -758,7 +758,29 @@
             }
         }
 
+        function updateAuthActionButtons() {
+            var loginBtn = document.getElementById('navLoginBtn');
+            var registerBtn = document.getElementById('navRegisterBtn');
+            var accountLoginBtn = document.getElementById('navAccountLoginBtn');
+            var mobileLogin = document.getElementById('mobileLoginBtn');
+            var mobileReg = document.getElementById('mobileRegisterBtn');
+            var mobileAccountLogin = document.getElementById('mobileAccountLoginBtn');
+
+            if (loginBtn) {
+                loginBtn.style.display = '';
+                if (isUserLoggedIn()) loginBtn.title = 'Sign In or Switch Account';
+                else loginBtn.removeAttribute('title');
+            }
+            if (registerBtn) registerBtn.style.display = '';
+            if (accountLoginBtn) accountLoginBtn.style.display = 'none';
+
+            if (mobileLogin) mobileLogin.style.display = '';
+            if (mobileReg) mobileReg.style.display = '';
+            if (mobileAccountLogin) mobileAccountLogin.style.display = 'none';
+        }
+
         async function syncAuthButtons() {
+            updateAuthActionButtons();
             var isAdmin = false;
             try {
                 var res = await fetch('/api/auth/me', { credentials: 'same-origin' });
@@ -777,41 +799,7 @@
                 el.style.display = isAdmin ? '' : 'none';
             });
 
-            var loginBtn = document.getElementById('navLoginBtn');
-            var registerBtn = document.getElementById('navRegisterBtn');
-            var accountLoginBtn = document.getElementById('navAccountLoginBtn');
-            var mobileLogin = document.getElementById('mobileLoginBtn');
-            var mobileReg = document.getElementById('mobileRegisterBtn');
-            var mobileAccountLogin = document.getElementById('mobileAccountLoginBtn');
-
-            if (!isUserLoggedIn()) {
-                if (accountLoginBtn) accountLoginBtn.style.display = 'none';
-                if (mobileAccountLogin) mobileAccountLogin.style.display = 'none';
-                return;
-            }
-
-            if (loginBtn) {
-                loginBtn.href = '/dashboard';
-                loginBtn.innerHTML = '<i class="bx bx-grid-alt"></i> Dashboard';
-            }
-            if (registerBtn) {
-                registerBtn.href = '/ai';
-                registerBtn.innerHTML = '<i class="bx bxs-rocket"></i> Open Studio';
-            }
-            if (accountLoginBtn) {
-                accountLoginBtn.style.display = 'inline-flex';
-            }
-            if (mobileLogin) {
-                mobileLogin.href = '/dashboard';
-                mobileLogin.textContent = 'Dashboard';
-            }
-            if (mobileReg) {
-                mobileReg.href = '/ai';
-                mobileReg.textContent = 'Open Studio';
-            }
-            if (mobileAccountLogin) {
-                mobileAccountLogin.style.display = 'inline-flex';
-            }
+            updateAuthActionButtons();
         }
 
         /* ====================================================================
